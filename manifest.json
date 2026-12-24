@@ -8,13 +8,13 @@
 "theme_color": "#122e22",
 "icons": [
 {
-"src": "https://cdni.iconscout.com/illustration/free/thumb/free-mountain-icon-1835932-1556060.png?f=webp&w=256",
+"src": "https://cdn-icons-png.flaticon.com/256/9140/9140319.png",
 "sizes": "256x256",
 "type": "image/png",
-"purpose": "any maskable"
+"purpose": "any"
 },
 {
-"src": "https://cdni.iconscout.com/illustration/free/thumb/free-mountain-icon-1835932-1556060.png?f=webp&w=512",
+"src": "https://cdn-icons-png.flaticon.com/512/9140/9140319.png",
 "sizes": "512x512",
 "type": "image/png",
 "purpose": "any maskable"
