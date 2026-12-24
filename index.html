@@ -4,6 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sabah 2027: Climb, Camp, City & Sea</title>
+
+  <!-- PWA / Installable App Meta Tags (Android Chrome & iOS Safari/Chrome) -->
+  <meta name="theme-color" content="#122e22" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sabah 2027" />
+
+  <!-- Inline SVG App Icon (used for both favicon & home screen icon) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%231b4332'/%3E%3Cpath d='M36 138l44-68 28 42 20-28 28 54H36z' fill='%23abddd9'/%3E%3Ccircle cx='138' cy='54' r='16' fill='%23fef3c7'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%231b4332'/%3E%3Cpath d='M36 138l44-68 28 42 20-28 28 54H36z' fill='%23abddd9'/%3E%3Ccircle cx='138' cy='54' r='16' fill='%23fef3c7'/%3E%3C/svg%3E" />
+
+  <!-- Inline Web App Manifest (for Android Chrome & modern browsers) -->
+  <link id="pwaManifest" rel="manifest" />
+
   <!-- Load Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -1490,6 +1505,31 @@
     renderAll();
     initLanding();
     loadContentFromGoogleSheet();
+
+    // Inject self-contained Web App Manifest
+    (function setupPWAManifest() {
+      try {
+        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%231b4332'/%3E%3Cpath d='M36 138l44-68 28 42 20-28 28 54H36z' fill='%23abddd9'/%3E%3Ccircle cx='138' cy='54' r='16' fill='%23fef3c7'/%3E%3C/svg%3E";
+        const manifest = {
+          name: 'Sabah 2027: Climb, Camp, City & Sea',
+          short_name: 'Sabah 2027',
+          description: 'Group travel guide for Sabah 2027 (March 19–29, 2027).',
+          start_url: window.location.href,
+          display: 'standalone',
+          background_color: '#f8f6f2',
+          theme_color: '#122e22',
+          icons: [
+            { src: iconSvg, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconSvg, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const manifestEl = document.getElementById('pwaManifest');
+        if (manifestEl) manifestEl.href = URL.createObjectURL(blob);
+      } catch (e) {
+        console.warn('Manifest injection skipped:', e);
+      }
+    })();
   </script>
 </body>
 </html>
