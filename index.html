@@ -12,12 +12,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Sabah 2027" />
 
-  <!-- Inline SVG App Icon (used for both favicon & home screen icon) -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%231b4332'/%3E%3Cpath d='M36 138l44-68 28 42 20-28 28 54H36z' fill='%23abddd9'/%3E%3Ccircle cx='138' cy='54' r='16' fill='%23fef3c7'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%231b4332'/%3E%3Cpath d='M36 138l44-68 28 42 20-28 28 54H36z' fill='%23abddd9'/%3E%3Ccircle cx='138' cy='54' r='16' fill='%23fef3c7'/%3E%3C/svg%3E" />
+  <!-- App Icon (IconScout Mountain Icon) -->
+  <link rel="icon" type="image/png" href="https://cdni.iconscout.com/illustration/free/thumb/free-mountain-icon-1835932-1556060.png?f=webp&w=256" />
+  <link rel="apple-touch-icon" href="https://cdni.iconscout.com/illustration/free/thumb/free-mountain-icon-1835932-1556060.png?f=webp&w=512" />
 
-  <!-- Inline Web App Manifest (for Android Chrome & modern browsers) -->
-  <link id="pwaManifest" rel="manifest" />
+  <!-- Standalone Web App Manifest (for badge-free Android PWA installation) -->
+  <link rel="manifest" href="./manifest.json" />
 
   <!-- Load Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1673,30 +1673,14 @@
     initLanding();
     loadContentFromGoogleSheet();
 
-    // Inject self-contained Web App Manifest
-    (function setupPWAManifest() {
-      try {
-        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%231b4332'/%3E%3Cpath d='M36 138l44-68 28 42 20-28 28 54H36z' fill='%23abddd9'/%3E%3Ccircle cx='138' cy='54' r='16' fill='%23fef3c7'/%3E%3C/svg%3E";
-        const manifest = {
-          name: 'Sabah 2027: Climb, Camp, City & Sea',
-          short_name: 'Sabah 2027',
-          description: 'Group travel guide for Sabah 2027 (March 19–29, 2027).',
-          start_url: window.location.href,
-          display: 'standalone',
-          background_color: '#f8f6f2',
-          theme_color: '#122e22',
-          icons: [
-            { src: iconSvg, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-            { src: iconSvg, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-          ]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-        const manifestEl = document.getElementById('pwaManifest');
-        if (manifestEl) manifestEl.href = URL.createObjectURL(blob);
-      } catch (e) {
-        console.warn('Manifest injection skipped:', e);
-      }
-    })();
+    // Register minimal Service Worker for standalone PWA installability
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => {
+          console.warn('Service worker registration skipped:', err);
+        });
+      });
+    }
   </script>
 </body>
 </html>
