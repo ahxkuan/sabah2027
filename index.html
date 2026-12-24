@@ -102,7 +102,7 @@
       width: 100%;
       min-width: 0;
       grid-template-columns: 62px repeat(5, minmax(0, 1fr));
-      grid-template-rows: auto repeat(11, minmax(58px, auto));
+      grid-template-rows: auto auto repeat(11, minmax(58px, auto));
     }
     .gantt-col-loc {
       display: none;
@@ -137,7 +137,7 @@
     @media (min-width: 768px) {
       .gantt-grid {
         grid-template-columns: 86px 265px repeat(5, minmax(96px, 1fr));
-        grid-template-rows: auto repeat(11, minmax(68px, auto));
+        grid-template-rows: auto auto repeat(11, minmax(68px, auto));
         min-width: 831px;
       }
       .gantt-col-loc {
@@ -314,11 +314,6 @@
     </div>
   </header>
 
-  <!-- Pop-up Dialog: Edit Name & Selected Itinerary (Dropdown Selection) -->
-  <div id="profileEditModal" onclick="closeProfileEditModal()" class="fixed inset-0 z-50 items-end justify-center bg-forest-900/55 p-4 backdrop-blur-[1px] sm:items-center">
-    <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-2xl border border-sand-200 bg-white p-5 shadow-xl sm:p-6">
-      <div class="flex items-start justify-between gap-3">
-        <div>
   <!-- Pop-up Dialog: Edit Selected Itinerary (Locked to Logged-in User) -->
   <div id="profileEditModal" onclick="closeProfileEditModal()" class="fixed inset-0 z-50 items-end justify-center bg-forest-900/55 p-4 backdrop-blur-[1px] sm:items-center">
     <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-2xl border border-sand-200 bg-white p-5 shadow-xl sm:p-6">
@@ -384,10 +379,22 @@
             <div style="grid-row: 1;" data-group-header="E" class="gantt-col-e gantt-header-btn flex items-center justify-center bg-forest-900 px-1 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white md:px-2">
               <span class="md:hidden">E</span><span class="hidden md:inline">Group E</span>
             </div>
+            <!-- Row 2: Dynamic Group Members Row -->
+            <div style="grid-row: 2; grid-column: 1;" class="sticky left-0 z-20 flex items-center justify-center border-b border-r border-sand-300 bg-sand-100 px-1.5 py-2 text-[10px] font-bold uppercase tracking-wider text-forest-800 md:justify-start md:px-3">
+              Crew
+            </div>
+            <div style="grid-row: 2; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 items-center border-b border-r border-sand-300 bg-sand-100 px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider text-forest-800 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+              Members in Each Group
+            </div>
+            <div id="ganttMembersA" style="grid-row: 2;" class="gantt-col-a flex flex-wrap items-center justify-center gap-1 border-b border-r border-sand-300 bg-forest-50/70 px-1 py-2 text-center text-[10px] font-semibold text-forest-900"></div>
+            <div id="ganttMembersB" style="grid-row: 2;" class="gantt-col-b flex flex-wrap items-center justify-center gap-1 border-b border-r border-sand-300 bg-teal-50/70 px-1 py-2 text-center text-[10px] font-semibold text-teal-950"></div>
+            <div id="ganttMembersC" style="grid-row: 2;" class="gantt-col-c flex flex-wrap items-center justify-center gap-1 border-b border-r border-sand-300 bg-emerald-50/70 px-1 py-2 text-center text-[10px] font-semibold text-emerald-950"></div>
+            <div id="ganttMembersD" style="grid-row: 2;" class="gantt-col-d flex flex-wrap items-center justify-center gap-1 border-b border-r border-sand-300 bg-sky-50/70 px-1 py-2 text-center text-[10px] font-semibold text-sky-950"></div>
+            <div id="ganttMembersE" style="grid-row: 2;" class="gantt-col-e flex flex-wrap items-center justify-center gap-1 border-b border-sand-300 bg-amber-50/70 px-1 py-2 text-center text-[10px] font-semibold text-amber-950"></div>
             <!-- Dynamic Date & Location Rows -->
             <div id="ganttDynamicRows" class="contents"></div>
             <!-- Capsule Bars (read-only; change group via Edit pop-up) -->
-            <div style="grid-row: 2 / 13;" data-group-bar="A" class="gantt-col-a gantt-bar-wrap group-selected">
+            <div style="grid-row: 3 / 14;" data-group-bar="A" class="gantt-col-a gantt-bar-wrap group-selected">
               <div class="gantt-bar border border-forest-800/40 text-forest-900 shadow-sm" style="background: rgba(34, 84, 61, 0.42);">
                 <div class="gantt-bar-text drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
                   <span class="gantt-bar-title">11D10N</span>
@@ -395,7 +402,7 @@
                 </div>
               </div>
             </div>
-            <div style="grid-row: 2 / 10;" data-group-bar="B" class="gantt-col-b gantt-bar-wrap">
+            <div style="grid-row: 3 / 11;" data-group-bar="B" class="gantt-col-b gantt-bar-wrap">
               <div class="gantt-bar border border-teal-700/40 text-teal-950 shadow-sm" style="background: rgba(13, 148, 136, 0.40);">
                 <div class="gantt-bar-text drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
                   <span class="gantt-bar-title">8D7N</span>
@@ -403,7 +410,7 @@
                 </div>
               </div>
             </div>
-            <div style="grid-row: 2 / 8;" data-group-bar="C" class="gantt-col-c gantt-bar-wrap">
+            <div style="grid-row: 3 / 9;" data-group-bar="C" class="gantt-col-c gantt-bar-wrap">
               <div class="gantt-bar border border-emerald-700/40 text-emerald-950 shadow-sm" style="background: rgba(5, 150, 105, 0.38);">
                 <div class="gantt-bar-text drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
                   <span class="gantt-bar-title">6D5N</span>
@@ -411,7 +418,7 @@
                 </div>
               </div>
             </div>
-            <div style="grid-row: 5 / 13;" data-group-bar="D" class="gantt-col-d gantt-bar-wrap">
+            <div style="grid-row: 6 / 14;" data-group-bar="D" class="gantt-col-d gantt-bar-wrap">
               <div class="gantt-bar border border-sky-700/40 text-sky-950 shadow-sm" style="background: rgba(2, 132, 199, 0.36);">
                 <div class="gantt-bar-text drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
                   <span class="gantt-bar-title">8D7N</span>
@@ -419,7 +426,7 @@
                 </div>
               </div>
             </div>
-            <div style="grid-row: 5 / 10;" data-group-bar="E" class="gantt-col-e gantt-bar-wrap">
+            <div style="grid-row: 6 / 11;" data-group-bar="E" class="gantt-col-e gantt-bar-wrap">
               <div class="gantt-bar border border-amber-600/45 text-amber-950 shadow-sm" style="background: rgba(217, 119, 6, 0.34);">
                 <div class="gantt-bar-text drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
                   <span class="gantt-bar-title">5D4N</span>
@@ -438,7 +445,7 @@
     </section>
 
     <!-- Mobile Pop-up Dialog for Overview Date Details -->
-    <div id="dayDetailModal" onclick="closeDayModal()" class="fixed inset-0 z-50 items-end justify-center bg-forest-900/50 p-4 backdrop-blur-[1px] sm:items-center">
+    <div id="dayDetailModal" onclick="closeDayModal()" class="fixed inset-0 z-50 items-start justify-center bg-forest-900/50 p-4 pt-12 backdrop-blur-[1px] sm:items-center sm:pt-4">
       <div onclick="event.stopPropagation()" class="w-full max-w-sm rounded-2xl border border-sand-200 bg-white p-5 shadow-xl">
         <div class="flex items-start justify-between gap-3">
           <div>
@@ -744,6 +751,46 @@
     }
     initDefaultStayOptions();
 
+    /**
+     * Automatically includes all non-selectable stays (single-option stays)
+     * belonging to the user's active itinerary group in their stayChoices.
+     */
+    function applyAutoStayChoicesForGroup(groupKey, memberName = '') {
+      const cfg = GROUP_CONFIG[groupKey];
+      if (!cfg) return;
+
+      const updatedChoices = { ...(selectedStayOptions || {}) };
+      let changed = false;
+
+      staysData.forEach(s => {
+        if (s.isCheckout) return;
+        if (!cfg.activeStayIds.includes(s.id)) return;
+        const options = Array.isArray(s.options) ? s.options : [];
+        if (options.length === 1 && updatedChoices[s.id] !== 0) {
+          updatedChoices[s.id] = 0;
+          changed = true;
+        }
+      });
+
+      selectedStayOptions = updatedChoices;
+
+      const targetName = (memberName || localStorage.getItem(LS_KEYS.name) || '').trim();
+      if (targetName) {
+        const idx = membersData.findIndex(
+          m => String(m.name || '').trim().toLowerCase() === targetName.toLowerCase()
+        );
+        if (idx >= 0) {
+          membersData[idx].stayChoices = {
+            ...(membersData[idx].stayChoices || {}),
+            ...updatedChoices
+          };
+        }
+        if (changed) {
+          syncStayChoicesToGoogleSheet(targetName, selectedStayOptions);
+        }
+      }
+    }
+
     // ============================================================
     // DATE FORMATTING HELPERS (ISO timestamps -> clean labels)
     // ============================================================
@@ -836,7 +883,7 @@
       };
 
       container.innerHTML = daysData.slice(0, 11).map((d, i) => {
-        const row = i + 2;
+        const row = i + 3;
         const b = bandStyles[d.band] || bandStyles.slate;
         const isLast = i === 10;
         const bBottom = isLast ? '' : `border-b ${b.border}`;
@@ -862,6 +909,25 @@
           </div>
         `;
       }).join('');
+    }
+
+    function renderGanttMembersRow() {
+      const groups = ['A', 'B', 'C', 'D', 'E'];
+      groups.forEach(g => {
+        const el = document.getElementById(`ganttMembers${g}`);
+        if (!el) return;
+        const names = membersData
+          .filter(m => String(m.group || '').trim().toUpperCase() === g && m.name)
+          .map(m => toStartCase(m.name));
+
+        if (names.length === 0) {
+          el.innerHTML = `<span class="text-[10px] font-medium text-stone-400">—</span>`;
+        } else {
+          el.innerHTML = names.map(name =>
+            `<span class="inline-block rounded-full bg-white/90 px-1.5 py-0.5 text-[10px] font-bold leading-tight shadow-xs ring-1 ring-black/10">${name}</span>`
+          ).join('');
+        }
+      });
     }
 
     function selectGroup(groupKey) {
@@ -900,6 +966,22 @@
       const stay = staysData.find(s => s.id === stayId);
       if (!stay || stay.options.length <= 1) return;
       selectedStayOptions[stayId] = optionIndex;
+
+      // Update logged-in member's stayChoices in memory & sync to Google Sheets
+      const savedName = localStorage.getItem(LS_KEYS.name) || '';
+      if (savedName) {
+        const idx = membersData.findIndex(
+          m => String(m.name || '').trim().toLowerCase() === savedName.trim().toLowerCase()
+        );
+        if (idx >= 0) {
+          if (!membersData[idx].stayChoices || typeof membersData[idx].stayChoices !== 'object') {
+            membersData[idx].stayChoices = {};
+          }
+          membersData[idx].stayChoices[stayId] = optionIndex;
+        }
+        syncStayChoicesToGoogleSheet(savedName, selectedStayOptions);
+      }
+
       renderStays();
     }
 
@@ -1103,7 +1185,6 @@
                         <span>📅 ${formatStayDateLabel(dt)}</span>
                       </button>
                     `).join('')}
-                    ${remarks.map(r => `<span class="rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${r.cls || 'bg-sky-100 text-sky-800 ring-sky-200'}">${r.label}</span>`).join('')}
                     ${!isActive ? `<span class="rounded-full bg-stone-200 px-2.5 py-1 text-[11px] font-bold text-stone-600">Not in Group ${selectedGroup}</span>` : ''}
                   </div>
                   <h3 class="mt-2 hidden text-lg font-extrabold leading-snug text-forest-900 md:block">${s.name}</h3>
@@ -1130,14 +1211,38 @@
                         ? 'cursor-pointer border border-sand-200 bg-sand-50/75 hover:border-tealaccent-600/60 hover:bg-tealaccent-50/35'
                         : 'border border-sand-200 bg-sand-50/75');
                   const clickAttr = canSelect ? `onclick="selectStayOption('${s.id}', ${idx})"` : '';
-                  const tagHtml = opt.tag
-                    ? `<span class="inline-block rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ring-1 ${isSelected ? 'bg-tealaccent-600 text-white ring-tealaccent-600' : 'bg-tealaccent-50 text-tealaccent-800 ring-tealaccent-200'}">${opt.tag}</span>`
+                  const tagText = String(opt.tag || '').trim();
+                  const showTag = tagText && tagText.toLowerCase() !== 'included';
+                  const tagHtml = showTag
+                    ? `<span class="inline-block rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ring-1 ${isSelected ? 'bg-tealaccent-600 text-white ring-tealaccent-600' : 'bg-tealaccent-50 text-tealaccent-800 ring-tealaccent-200'}">${tagText}</span>`
                     : '';
                   return `
                     <div ${clickAttr} class="flex flex-col justify-between rounded-xl p-3 transition ${boxClasses}">
                       <div>
                         ${(tagHtml || isSelected) ? `<div class="mb-1.5 flex items-center justify-between gap-2">${tagHtml || '<span></span>'}${isSelected ? '<span class="text-[11px] font-bold text-tealaccent-700">✓ Selected</span>' : ''}</div>` : ''}
                         <p class="text-xs font-bold text-forest-900 sm:text-sm">${opt.title}</p>
+                        ${(() => {
+                          const stayGroupCfg = GROUP_CONFIG[s.id] ? null : GROUP_CONFIG;
+                          const voters = membersData
+                            .filter(m => {
+                              if (!m.name) return false;
+                              const choices = m.stayChoices || {};
+                              const choiceVal = choices[s.id];
+                              if (choiceVal !== undefined && choiceVal !== null && choiceVal !== '') {
+                                return Number(choiceVal) === idx;
+                              }
+                              // Fallback for non-selectable (single-option) stays: show group members
+                              if (!hasMultipleOptions && idx === 0 && stayGroupCfg) {
+                                const mGroup = String(m.group || '').trim().toUpperCase();
+                                const gCfg = stayGroupCfg[mGroup];
+                                return !!(gCfg && Array.isArray(gCfg.activeStayIds) && gCfg.activeStayIds.includes(s.id));
+                              }
+                              return false;
+                            })
+                            .map(m => toStartCase(m.name));
+                          if (voters.length === 0) return '';
+                          return `<div class="mt-2 flex flex-wrap gap-1">${voters.map(v => `<span class="inline-block rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-forest-900 shadow-xs ring-1 ring-tealaccent-200">${v}</span>`).join('')}</div>`;
+                        })()}
                       </div>
                       <div class="mt-2 border-t border-sand-200/80 pt-2">
                         <p class="text-sm font-extrabold text-tealaccent-700">${opt.price}</p>
@@ -1185,6 +1290,7 @@
 
     function renderAll() {
       applySiteConfig();
+      renderGanttMembersRow();
       renderGanttRows();
       renderItinerary();
       renderStays();
@@ -1227,7 +1333,26 @@
           activitiesData = payload.activities;
         }
         if (Array.isArray(payload.members)) {
-          membersData = payload.members;
+          membersData = payload.members.map(m => {
+            let parsedChoices = {};
+            if (m.stayChoices && typeof m.stayChoices === 'object') {
+              parsedChoices = m.stayChoices;
+            } else if (typeof m.stayChoices === 'string' && m.stayChoices.trim()) {
+              try { parsedChoices = JSON.parse(m.stayChoices); } catch (e) {}
+            }
+            return { ...m, stayChoices: parsedChoices };
+          });
+
+          // Hydrate the logged-in member's saved stay option choices
+          const savedName = localStorage.getItem(LS_KEYS.name) || '';
+          if (savedName) {
+            const me = membersData.find(
+              m => String(m.name || '').trim().toLowerCase() === savedName.trim().toLowerCase()
+            );
+            if (me && me.stayChoices && typeof me.stayChoices === 'object') {
+              selectedStayOptions = { ...selectedStayOptions, ...me.stayChoices };
+            }
+          }
         }
 
         renderAll();
@@ -1358,6 +1483,26 @@
             name,
             group: groupKey,
             itinerary: GROUP_CONFIG[groupKey] ? GROUP_CONFIG[groupKey].label : groupKey,
+            stayChoices: JSON.stringify(selectedStayOptions || {}),
+            updatedAt: new Date().toISOString()
+          })
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    function syncStayChoicesToGoogleSheet(name, choicesObj) {
+      if (!GOOGLE_SHEET_WEBHOOK_URL) return;
+      const savedGroup = localStorage.getItem(LS_KEYS.group) || selectedGroup;
+      try {
+        fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name,
+            group: savedGroup,
+            itinerary: GROUP_CONFIG[savedGroup] ? GROUP_CONFIG[savedGroup].label : savedGroup,
+            stayChoices: JSON.stringify(choicesObj || {}),
             updatedAt: new Date().toISOString()
           })
         }).catch(() => {});
@@ -1489,7 +1634,14 @@
       err.classList.add('hidden');
       const name = localStorage.getItem(LS_KEYS.name) || '';
       localStorage.setItem(LS_KEYS.group, pendingLandingGroup);
+      const memberRecord = membersData.find(m => String(m.name || '').trim().toLowerCase() === name.trim().toLowerCase());
+      if (memberRecord) {
+        memberRecord.group = pendingLandingGroup;
+        memberRecord.itinerary = GROUP_CONFIG[pendingLandingGroup] ? GROUP_CONFIG[pendingLandingGroup].label : pendingLandingGroup;
+      }
       selectGroup(pendingLandingGroup);
+      applyAutoStayChoicesForGroup(pendingLandingGroup, name);
+      renderGanttMembersRow();
       syncMemberToGoogleSheet(name, pendingLandingGroup);
       updateHeaderProfileBadge();
       document.getElementById('landingOverlay').classList.remove('open');
@@ -1517,7 +1669,14 @@
       const savedName = localStorage.getItem(LS_KEYS.name) || '';
       if (!savedName) return;
       localStorage.setItem(LS_KEYS.group, pendingEditGroup);
+      const memberRecord = membersData.find(m => String(m.name || '').trim().toLowerCase() === savedName.trim().toLowerCase());
+      if (memberRecord) {
+        memberRecord.group = pendingEditGroup;
+        memberRecord.itinerary = GROUP_CONFIG[pendingEditGroup] ? GROUP_CONFIG[pendingEditGroup].label : pendingEditGroup;
+      }
       selectGroup(pendingEditGroup);
+      applyAutoStayChoicesForGroup(pendingEditGroup, savedName);
+      renderGanttMembersRow();
       syncMemberToGoogleSheet(savedName, pendingEditGroup);
       updateHeaderProfileBadge();
       closeProfileEditModal();
