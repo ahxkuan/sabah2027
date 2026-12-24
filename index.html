@@ -89,7 +89,6 @@
       grid-template-columns: 62px repeat(5, minmax(0, 1fr));
       grid-template-rows: auto repeat(11, minmax(58px, auto));
     }
-    /* Hide Location column & shift Groups A-E into cols 2..6 on mobile */
     .gantt-col-loc {
       display: none;
     }
@@ -99,7 +98,6 @@
     .gantt-col-d { grid-column: 5; }
     .gantt-col-e { grid-column: 6; }
 
-    /* Vertical, bigger capsule bar text on mobile/narrow screens */
     .gantt-bar-text {
       writing-mode: vertical-rl;
       transform: rotate(180deg);
@@ -153,7 +151,6 @@
       }
     }
 
-    /* Mobile clickable date cue */
     .gantt-date-btn {
       cursor: pointer;
     }
@@ -213,44 +210,166 @@
       color: #ffffff;
     }
 
-    /* Overview Day Detail Pop-up Dialog */
-    #dayDetailModal {
+    #dayDetailModal, #landingOverlay, #profileEditModal {
       display: none;
     }
-    #dayDetailModal.open {
+    #dayDetailModal.open, #landingOverlay.open, #profileEditModal.open {
       display: flex;
-      animation: fadeIn 0.16s ease-out;
+      animation: fadeIn 0.18s ease-out;
     }
   </style>
 </head>
 <body class="min-h-screen bg-sand-50 text-stone-800 antialiased pb-28">
 
+  <!-- ============================================================ -->
+  <!-- LANDING ONBOARDING FLOW (Passcode -> Name -> Itinerary)      -->
+  <!-- ============================================================ -->
+  <div id="landingOverlay" class="fixed inset-0 z-50 items-center justify-center overflow-y-auto bg-gradient-to-br from-forest-900 via-forest-800 to-tealaccent-800 p-4 sm:p-6">
+    <div class="w-full max-w-md rounded-3xl border border-white/15 bg-white p-6 shadow-2xl sm:p-8">
+      <div class="mb-5 text-center">
+        <p id="landingBadge" class="text-[11px] font-bold uppercase tracking-[0.2em] text-tealaccent-700">Sabah 2027 · Member Landing</p>
+        <h2 id="landingTitle" class="mt-1.5 text-xl font-extrabold text-forest-900 sm:text-2xl">Enter Passcode</h2>
+        <p id="landingSubtitle" class="mt-1 text-xs text-stone-500 sm:text-sm">Enter the 6-digit invite passcode to unlock the trip guide.</p>
+      </div>
+
+      <div class="mb-6 flex items-center justify-center gap-2">
+        <span data-step-dot="1" class="h-2 w-8 rounded-full bg-tealaccent-600 transition-all"></span>
+        <span data-step-dot="2" class="h-2 w-2 rounded-full bg-sand-200 transition-all"></span>
+        <span data-step-dot="3" class="h-2 w-2 rounded-full bg-sand-200 transition-all"></span>
+      </div>
+
+      <!-- STEP 1: 6-DIGIT PASSCODE -->
+      <div id="landingStep1" class="space-y-4">
+        <div>
+          <label for="passcodeInput" class="sr-only">6-digit passcode</label>
+          <input
+            id="passcodeInput"
+            type="text"
+            inputmode="numeric"
+            maxlength="6"
+            autocomplete="one-time-code"
+            placeholder="••••••"
+            class="w-full rounded-2xl border-2 border-sand-200 bg-sand-50 px-4 py-3.5 text-center text-2xl font-extrabold tracking-[0.45em] text-forest-900 outline-none transition focus:border-tealaccent-600 focus:bg-white"
+          />
+          <p id="passcodeError" class="mt-2 hidden text-center text-xs font-semibold text-red-600">Incorrect passcode. Please check with the trip organizer.</p>
+        </div>
+        <button type="button" onclick="verifyPasscode()" class="w-full rounded-2xl bg-forest-800 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-forest-900 active:scale-[0.99]">
+          Verify &amp; Continue
+        </button>
+      </div>
+
+      <!-- STEP 2: MEMBER NAME -->
+      <div id="landingStep2" class="hidden space-y-4">
+        <div>
+          <label for="memberNameInput" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-forest-800">Your Name</label>
+          <input
+            id="memberNameInput"
+            type="text"
+            placeholder="e.g. Wei Ming"
+            class="w-full rounded-2xl border-2 border-sand-200 bg-sand-50 px-4 py-3.5 text-base font-semibold text-forest-900 outline-none transition focus:border-tealaccent-600 focus:bg-white"
+          />
+          <p class="mt-1.5 text-[11px] text-stone-500">Automatically formatted to Start Case and saved for the group sheet.</p>
+          <p id="nameError" class="mt-1.5 hidden text-xs font-semibold text-red-600">Please enter your name to continue.</p>
+        </div>
+        <button type="button" onclick="submitMemberName()" class="w-full rounded-2xl bg-forest-800 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-forest-900 active:scale-[0.99]">
+          Next: Choose Itinerary →
+        </button>
+      </div>
+
+      <!-- STEP 3: CHOOSE 1 OF 5 ITINERARY OPTIONS -->
+      <div id="landingStep3" class="hidden space-y-3">
+        <div id="landingGroupOptions" class="max-h-[52vh] space-y-2.5 overflow-y-auto pr-0.5"></div>
+        <p id="groupError" class="hidden text-center text-xs font-semibold text-red-600">Please choose one itinerary option.</p>
+        <button type="button" onclick="confirmLandingGroup()" class="mt-1 w-full rounded-2xl bg-tealaccent-600 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-tealaccent-700 active:scale-[0.99]">
+          Enter Sabah 2027 Guide →
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Minimal Sleek Hero Header -->
   <header class="bg-gradient-to-br from-forest-900 via-forest-800 to-tealaccent-800 text-white">
     <div class="mx-auto max-w-5xl px-5 py-9 sm:px-8 sm:py-12">
-      <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-tealaccent-200">Group Travel Guide</p>
-      <h1 class="mt-2 text-2xl font-extrabold tracking-tight sm:text-4xl">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <p id="siteTagline" class="text-[11px] font-bold uppercase tracking-[0.2em] text-tealaccent-200">Group Travel Guide</p>
+          <span id="sheetSyncStatus" class="hidden items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-tealaccent-100 ring-1 ring-white/15">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+            <span id="sheetSyncText">Live Sheet</span>
+          </span>
+        </div>
+
+        <button
+          id="editProfileBtn"
+          type="button"
+          onclick="openProfileEditModal()"
+          class="hidden items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 active:scale-95"
+        >
+          <svg class="h-3.5 w-3.5 shrink-0 text-tealaccent-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          <span id="headerProfileText">Guest · Group A</span>
+          <span class="rounded-md bg-tealaccent-600/80 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">Edit</span>
+        </button>
+      </div>
+      <h1 id="siteName" class="mt-2 text-2xl font-extrabold tracking-tight sm:text-4xl">
         Sabah 2027: Climb, Camp, City &amp; Sea
       </h1>
-      <p class="mt-2 text-sm font-medium text-forest-100/90 sm:text-base">
+      <p id="siteSubtitle" class="mt-2 text-sm font-medium text-forest-100/90 sm:text-base">
         March 19–29, 2027 · Kundasang · Kota Belud · Kokol Hill · Kota Kinabalu
       </p>
     </div>
   </header>
 
-  <!-- Main Content Area (Only ONE subpage visible at a time) -->
+  <!-- Pop-up Dialog: Edit Name & Selected Itinerary -->
+  <div id="profileEditModal" onclick="closeProfileEditModal()" class="fixed inset-0 z-50 items-end justify-center bg-forest-900/55 p-4 backdrop-blur-[1px] sm:items-center">
+    <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-2xl border border-sand-200 bg-white p-5 shadow-xl sm:p-6">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-tealaccent-700">Member Profile</p>
+          <h3 class="mt-0.5 text-lg font-extrabold text-forest-900">Edit Name &amp; Itinerary</h3>
+        </div>
+        <button type="button" onclick="closeProfileEditModal()" aria-label="Close dialog" class="flex h-8 w-8 items-center justify-center rounded-full bg-sand-100 text-lg font-bold text-stone-600 transition hover:bg-sand-200">
+          &times;
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-4">
+        <div>
+          <label for="editNameInput" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-forest-800">Your Name</label>
+          <input
+            id="editNameInput"
+            type="text"
+            class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3.5 py-2.5 text-sm font-semibold text-forest-900 outline-none transition focus:border-tealaccent-600 focus:bg-white"
+          />
+          <p id="editNameError" class="mt-1 hidden text-xs font-semibold text-red-600">Name cannot be empty.</p>
+        </div>
+
+        <div>
+          <p class="mb-1.5 text-xs font-bold uppercase tracking-wider text-forest-800">Selected Itinerary</p>
+          <div id="editGroupOptions" class="max-h-[38vh] space-y-2 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeProfileEditModal()" class="rounded-xl border border-sand-200 bg-sand-50 px-4 py-2.5 text-xs font-bold text-stone-600 transition hover:bg-sand-100">
+            Cancel
+          </button>
+          <button type="button" onclick="saveProfileEdit()" class="rounded-xl bg-tealaccent-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-tealaccent-700">
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
   <main class="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
 
-    <!-- ============================================================ -->
-    <!-- SUBPAGE 1: OVERVIEW                                          -->
-    <!-- ============================================================ -->
+    <!-- SUBPAGE 1: OVERVIEW -->
     <section id="page-overview" class="subpage active space-y-6">
-      <!-- Gantt-style Entry x Exit Matrix (CSS Grid so horizontal gridlines show through semi-transparent bars) -->
       <div class="overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-sm">
         <div class="overflow-x-hidden md:overflow-x-auto">
           <div class="gantt-grid text-left text-xs sm:text-sm">
-
-            <!-- HEADER ROW (Row 1) -->
             <div style="grid-row: 1; grid-column: 1;" class="sticky left-0 z-30 flex items-center justify-center border-r border-forest-800 bg-forest-900 px-2 py-3.5 text-[11px] font-bold uppercase tracking-wider text-forest-100 md:items-end md:justify-start md:px-3">
               Date
             </div>
@@ -273,160 +392,28 @@
               <span class="md:hidden">E</span><span class="hidden md:inline">Group E</span>
             </div>
 
-            <!-- FULL-WIDTH BACKGROUND BANDS + HORIZONTAL GRIDLINES (Rows 2..12) -->
-            <!-- Band 1: 3/19 - 3/21 (soft slate-blue) -->
+            <!-- Background bands -->
             <div style="grid-row: 2; grid-column: 1 / -1;" class="z-0 border-b border-slate-300/90 bg-[#f0f4f8]"></div>
             <div style="grid-row: 3; grid-column: 1 / -1;" class="z-0 border-b border-slate-300/90 bg-[#f0f4f8]"></div>
             <div style="grid-row: 4; grid-column: 1 / -1;" class="z-0 border-b border-slate-300/90 bg-[#f0f4f8]"></div>
-            <!-- Band 2: 3/22 - 3/23 (soft amber) -->
             <div style="grid-row: 5; grid-column: 1 / -1;" class="z-0 border-b border-amber-300/90 bg-[#fffbeb]"></div>
             <div style="grid-row: 6; grid-column: 1 / -1;" class="z-0 border-b border-amber-300/90 bg-[#fffbeb]"></div>
-            <!-- Band 3: 3/24 - 3/25 (soft emerald) -->
             <div style="grid-row: 7; grid-column: 1 / -1;" class="z-0 border-b border-emerald-300/90 bg-[#ecfdf5]"></div>
             <div style="grid-row: 8; grid-column: 1 / -1;" class="z-0 border-b border-emerald-300/90 bg-[#ecfdf5]"></div>
-            <!-- Band 4: 3/26 - 3/29 (soft cyan) -->
             <div style="grid-row: 9; grid-column: 1 / -1;" class="z-0 border-b border-cyan-300/90 bg-[#ecfeff]"></div>
             <div style="grid-row: 10; grid-column: 1 / -1;" class="z-0 border-b border-cyan-300/90 bg-[#ecfeff]"></div>
             <div style="grid-row: 11; grid-column: 1 / -1;" class="z-0 border-b border-cyan-300/90 bg-[#ecfeff]"></div>
             <div style="grid-row: 12; grid-column: 1 / -1;" class="z-0 bg-[#ecfeff]"></div>
 
-            <!-- VERTICAL COLUMN DIVIDERS (spans full body height underneath bars) -->
             <div style="grid-row: 2 / 13;" class="gantt-col-a z-0 border-r border-stone-300/50"></div>
             <div style="grid-row: 2 / 13;" class="gantt-col-b z-0 border-r border-stone-300/50"></div>
             <div style="grid-row: 2 / 13;" class="gantt-col-c z-0 border-r border-stone-300/50"></div>
             <div style="grid-row: 2 / 13;" class="gantt-col-d z-0 border-r border-stone-300/50"></div>
 
-            <!-- STICKY DATE & LOCATION CELLS (z-20) -->
-            <!-- 3/19 Fri -->
-            <div style="grid-row: 2; grid-column: 1;" onclick="openDayModal('3/19 Fri', 'Arrival (KKIA) → Bundu Tuhan', 'stay-konunukan', 'Konunukan Garden')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-1.5 py-2.5 font-bold text-slate-900 md:items-start md:px-3 md:py-3">
-              <span class="gantt-date-label">3/19</span><span class="text-[10px] font-semibold text-slate-500 md:text-[11px]">Fri</span>
-            </div>
-            <div style="grid-row: 2; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
-              <p class="font-bold text-slate-900">Arrival (KKIA) → Bundu Tuhan</p>
-              <button type="button" onclick="goToStay('stay-konunukan')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/85 px-2 py-0.5 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
-                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20h14V9.5M9 20v-5h6v5"/></svg>
-                <span>Konunukan Garden</span>
-              </button>
-            </div>
+            <!-- Dynamic Gantt Date/Location rows injected here -->
+            <div id="ganttDynamicRows" class="contents"></div>
 
-            <!-- 3/20 Sat -->
-            <div style="grid-row: 3; grid-column: 1;" onclick="openDayModal('3/20 Sat', 'Mt Kinabalu (Day 1)', 'stay-panalaban', 'Panalaban basecamp')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-1.5 py-2.5 font-bold text-slate-900 md:items-start md:px-3 md:py-3">
-              <span class="gantt-date-label">3/20</span><span class="text-[10px] font-semibold text-slate-500 md:text-[11px]">Sat</span>
-            </div>
-            <div style="grid-row: 3; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
-              <p class="font-bold text-slate-900">Mt Kinabalu (Day 1)</p>
-              <button type="button" onclick="goToStay('stay-panalaban')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/85 px-2 py-0.5 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
-                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20h14V9.5M9 20v-5h6v5"/></svg>
-                <span>Panalaban basecamp</span>
-              </button>
-            </div>
-
-            <!-- 3/21 Sun -->
-            <div style="grid-row: 4; grid-column: 1;" onclick="openDayModal('3/21 Sun', 'Mt Kinabalu (Day 2)', 'stay-layang', 'Layang-layang basecamp')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-1.5 py-2.5 font-bold text-slate-900 md:items-start md:px-3 md:py-3">
-              <span class="gantt-date-label">3/21</span><span class="text-[10px] font-semibold text-slate-500 md:text-[11px]">Sun</span>
-            </div>
-            <div style="grid-row: 4; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
-              <p class="font-bold text-slate-900">Mt Kinabalu (Day 2)</p>
-              <button type="button" onclick="goToStay('stay-layang')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/85 px-2 py-0.5 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
-                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20h14V9.5M9 20v-5h6v5"/></svg>
-                <span>Layang-layang basecamp</span>
-              </button>
-            </div>
-
-            <!-- 3/22 Mon -->
-            <div style="grid-row: 5; grid-column: 1;" onclick="openDayModal('3/22 Mon', 'Mt Kinabalu (Day 3) → Bundu Tuhan', 'stay-konunukan', 'Konunukan Garden')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-b border-r border-amber-300/90 bg-[#fffbeb] px-1.5 py-2.5 font-bold text-amber-950 md:items-start md:px-3 md:py-3">
-              <span class="gantt-date-label">3/22</span><span class="text-[10px] font-semibold text-amber-700 md:text-[11px]">Mon</span>
-            </div>
-            <div style="grid-row: 5; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-b border-r border-amber-300/90 bg-[#fffbeb] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
-              <p class="font-bold text-amber-950">Mt Kinabalu (Day 3) → Bundu Tuhan</p>
-              <button type="button" onclick="goToStay('stay-konunukan')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-amber-900 ring-1 ring-amber-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
-                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20h14V9.5M9 20v-5h6v5"/></svg>
-                <span>Konunukan Garden</span>
-              </button>
-            </div>
-
-            <!-- 3/23 Tue -->
-            <div style="grid-row: 6; grid-column: 1;" onclick="openDayModal('3/23 Tue', 'Bundu Tuhan → Kundasang', 'stay-alawa', 'Alawa D\' Kundasang')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-b border-r border-amber-300/90 bg-[#fffbeb] px-1.5 py-2.5 font-bold text-amber-950 md:items-start md:px-3 md:py-3">
-              <span class="gantt-date-label">3/23</span><span class="text-[10px] font-semibold text-amber-700 md:text-[11px]">Tue</span>
-            </div>
-            <div style="grid-row: 6; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-b border-r border-amber-300/90 bg-[#fffbeb] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
-              <p class="font-bold text-amber-950">Bundu Tuhan → Kundasang</p>
-              <button type="button" onclick="goToStay('stay-alawa')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-amber-900 ring-1 ring-amber-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
-                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 19L12 5l9 14H3zm9-14v14"/></svg>
-                <span>Alawa D' Kundasang</span>
-              </button>
-            </div>
-
-            <!-- 3/24 Wed -->
-            <div style="grid-row: 7; grid-column: 1;" onclick="openDayModal('3/24 Wed', 'Kundasang → Melangkap', 'stay-polumpung', 'Polumpung Melangkap campsite')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-b border-r border-emerald-300/90 bg-[#ecfdf5] px-1.5 py-2.5 font-bold text-emerald-950 md:items-start md:px-3 md:py-3">
-              <span class="gantt-date-label">3/24</span><span class="text-[10px] font-semibold text-emerald-700 md:text-[11px]">Wed</span>
-            </div>
-            <div style="grid-row: 7; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-b border-r border-emerald-300/90 bg-[#ecfdf5] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
-              <p class="font-bold text-emerald-950">Kundasang → Melangkap</p>
-              <button type="button" onclick="goToStay('stay-polumpung')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-emerald-900 ring-1 ring-emerald-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
-                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 19L12 5l9 14H3zm9-14v14"/></svg>
-                <span>Polumpung Melangkap campsite</span>
-              </button>
-            </div>
-
-            <!-- 3/25 Thu -->
-            <div style="grid-row: 8; grid-column: 1;" onclick="openDayModal('3/25 Thu', 'Melangkap → Kokol', 'stay-kokol', 'Kokolmamahill campsite')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-b border-r border-emerald-300/90 bg-[#ecfdf5] px-1.5 py-2.5 font-bold text-emerald-950 md:items-start md:px-3 md:py-3">
-              <span class="gantt-date-label">3/25</span><span class="text-[10px] font-semibold text-emerald-700 md:text-[11px]">Thu</span>
-            </div>
-            <div style="grid-row: 8; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-b border-r border-emerald-300/90 bg-[#ecfdf5] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
-              <p class="font-bold text-emerald-950">Melangkap → Kokol</p>
-              <button type="button" onclick="goToStay('stay-kokol')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-emerald-900 ring-1 ring-emerald-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
-                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 19L12 5l9 14H3zm9-14v14"/></svg>
-                <span>Kokolmamahill campsite</span>
-              </button>
-            </div>
-
-            <!-- 3/26 Fri -->
-            <div style="grid-row: 9; grid-column: 1;" onclick="openDayModal('3/26 Fri', 'Kokol → Kota Kinabalu', 'stay-imago', 'M14@Imago Loft D')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-1.5 py-2.5 font-bold text-cyan-950 md:items-start md:px-3 md:py-3">
-              <span class="gantt-date-label">3/26</span><span class="text-[10px] font-semibold text-cyan-700 md:text-[11px]">Fri</span>
-            </div>
-            <div style="grid-row: 9; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
-              <p class="font-bold text-cyan-950">Kokol → Kota Kinabalu</p>
-              <button type="button" onclick="goToStay('stay-imago')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-cyan-900 ring-1 ring-cyan-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
-                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 21V5a2 2 0 012-2h12a2 2 0 012 2v16M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1M2 21h20"/></svg>
-                <span>M14@Imago Loft D</span>
-              </button>
-            </div>
-
-            <!-- 3/27 Sat -->
-            <div style="grid-row: 10; grid-column: 1;" onclick="openDayModal('3/27 Sat', 'Kota Kinabalu (Mengalum Island)', 'stay-imago', 'M14@Imago Loft D')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-1.5 py-2.5 font-bold text-cyan-950 md:items-start md:px-3 md:py-3">
-              <span class="gantt-date-label">3/27</span><span class="text-[10px] font-semibold text-cyan-700 md:text-[11px]">Sat</span>
-            </div>
-            <div style="grid-row: 10; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
-              <p class="font-bold text-cyan-950">Kota Kinabalu (Mengalum Island)</p>
-              <button type="button" onclick="goToStay('stay-imago')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-cyan-900 ring-1 ring-cyan-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
-                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 21V5a2 2 0 012-2h12a2 2 0 012 2v16M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1M2 21h20"/></svg>
-                <span>M14@Imago Loft D</span>
-              </button>
-            </div>
-
-            <!-- 3/28 Sun -->
-            <div style="grid-row: 11; grid-column: 1;" onclick="openDayModal('3/28 Sun', 'Kota Kinabalu', 'stay-imago', 'M14@Imago Loft D')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-1.5 py-2.5 font-bold text-cyan-950 md:items-start md:px-3 md:py-3">
-              <span class="gantt-date-label">3/28</span><span class="text-[10px] font-semibold text-cyan-700 md:text-[11px]">Sun</span>
-            </div>
-            <div style="grid-row: 11; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
-              <p class="font-bold text-cyan-950">Kota Kinabalu</p>
-              <button type="button" onclick="goToStay('stay-imago')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-cyan-900 ring-1 ring-cyan-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
-                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 21V5a2 2 0 012-2h12a2 2 0 012 2v16M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1M2 21h20"/></svg>
-                <span>M14@Imago Loft D</span>
-              </button>
-            </div>
-
-            <!-- 3/29 Mon -->
-            <div style="grid-row: 12; grid-column: 1;" onclick="openDayModal('3/29 Mon', 'Departure (KKIA)', '', '')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-r border-cyan-300/90 bg-[#ecfeff] px-1.5 py-2.5 font-bold text-cyan-950 md:items-start md:px-3 md:py-3">
-              <span class="gantt-date-label">3/29</span><span class="text-[10px] font-semibold text-cyan-700 md:text-[11px]">Mon</span>
-            </div>
-            <div style="grid-row: 12; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-r border-cyan-300/90 bg-[#ecfeff] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
-              <p class="font-bold text-cyan-950">Departure (KKIA)</p>
-            </div>
-
-            <!-- SEMI-TRANSPARENT OVERLAY CAPSULE BARS (Gridlines clearly visible underneath!) -->
-            <!-- Group A: 3/19 (row 2) to FULL BOTTOM of 3/29 (row 13 line) -->
+            <!-- Capsule Bars -->
             <div style="grid-row: 2 / 13;" data-group-bar="A" onclick="selectGroup('A')" class="gantt-col-a gantt-bar-wrap group-selected">
               <div class="gantt-bar border border-forest-800/40 text-forest-900 shadow-sm" style="background: rgba(34, 84, 61, 0.42);">
                 <div class="gantt-bar-text drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
@@ -435,8 +422,6 @@
                 </div>
               </div>
             </div>
-
-            <!-- Group B: 3/19 (row 2) to FULL BOTTOM of 3/26 (row 10 line) -->
             <div style="grid-row: 2 / 10;" data-group-bar="B" onclick="selectGroup('B')" class="gantt-col-b gantt-bar-wrap">
               <div class="gantt-bar border border-teal-700/40 text-teal-950 shadow-sm" style="background: rgba(13, 148, 136, 0.40);">
                 <div class="gantt-bar-text drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
@@ -445,8 +430,6 @@
                 </div>
               </div>
             </div>
-
-            <!-- Group C: 3/19 (row 2) to FULL BOTTOM of 3/24 (row 8 line) -->
             <div style="grid-row: 2 / 8;" data-group-bar="C" onclick="selectGroup('C')" class="gantt-col-c gantt-bar-wrap">
               <div class="gantt-bar border border-emerald-700/40 text-emerald-950 shadow-sm" style="background: rgba(5, 150, 105, 0.38);">
                 <div class="gantt-bar-text drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
@@ -455,8 +438,6 @@
                 </div>
               </div>
             </div>
-
-            <!-- Group D: 3/22 (row 5) to FULL BOTTOM of 3/29 (row 13 line) -->
             <div style="grid-row: 5 / 13;" data-group-bar="D" onclick="selectGroup('D')" class="gantt-col-d gantt-bar-wrap">
               <div class="gantt-bar border border-sky-700/40 text-sky-950 shadow-sm" style="background: rgba(2, 132, 199, 0.36);">
                 <div class="gantt-bar-text drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
@@ -465,8 +446,6 @@
                 </div>
               </div>
             </div>
-
-            <!-- Group E: 3/22 (row 5) to FULL BOTTOM of 3/26 (row 10 line) -->
             <div style="grid-row: 5 / 10;" data-group-bar="E" onclick="selectGroup('E')" class="gantt-col-e gantt-bar-wrap">
               <div class="gantt-bar border border-amber-600/45 text-amber-950 shadow-sm" style="background: rgba(217, 119, 6, 0.34);">
                 <div class="gantt-bar-text drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
@@ -475,7 +454,6 @@
                 </div>
               </div>
             </div>
-
           </div>
         </div>
       </div>
@@ -503,9 +481,7 @@
       </div>
     </div>
 
-    <!-- ============================================================ -->
-    <!-- SUBPAGE 2: DAILY ITINERARY                                   -->
-    <!-- ============================================================ -->
+    <!-- SUBPAGE 2: DAILY ITINERARY -->
     <section id="page-itinerary" class="subpage space-y-5">
       <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -513,26 +489,16 @@
           <p class="text-xs text-stone-500 sm:text-sm">Tap any <span class="font-semibold text-tealaccent-700">teal activity link</span> to jump straight to pricing &amp; details.</p>
         </div>
       </div>
-
-      <div id="itineraryList" class="space-y-4">
-        <!-- Rendered by JS -->
-      </div>
+      <div id="itineraryList" class="space-y-4"></div>
     </section>
 
-    <!-- ============================================================ -->
-    <!-- SUBPAGE 3: ACCOMMODATIONS                                    -->
-    <!-- ============================================================ -->
+    <!-- SUBPAGE 3: ACCOMMODATIONS -->
     <section id="page-accommodations" class="subpage space-y-5">
       <div>
         <h2 class="text-xl font-extrabold text-forest-900 sm:text-2xl">Accommodations &amp; Campsites</h2>
         <p class="mt-1 text-xs text-stone-500 sm:text-sm">Listed sequentially by date (3/19–3/29). Tap any stay date badge to jump to that day in the Itinerary.</p>
       </div>
-
-      <div id="staysGrid" class="space-y-4">
-        <!-- Rendered by JS -->
-      </div>
-
-      <!-- Total Accommodation Only Summary Card -->
+      <div id="staysGrid" class="space-y-4"></div>
       <div class="rounded-2xl border-2 border-tealaccent-600 bg-forest-900 p-5 text-white shadow-sm sm:p-6">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -548,71 +514,67 @@
       </div>
     </section>
 
-    <!-- ============================================================ -->
-    <!-- SUBPAGE 4: FLIGHT & TRANSPORTATION                           -->
+    <!-- SUBPAGE 4: TRANSPORT -->
+    <section id="page-transport" class="subpage space-y-5">
+      <div>
+        <h2 class="text-xl font-extrabold text-forest-900 sm:text-2xl">Flight &amp; Transportation</h2>
+        <p class="mt-1 text-xs text-stone-500 sm:text-sm">Airport transfers and group MPV rental references.</p>
+      </div>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="rounded-2xl border border-sand-200 bg-white p-5 shadow-sm">
+          <span class="rounded-full bg-sky-100 px-2.5 py-1 text-[11px] font-bold text-sky-800">3/19 · Group 1</span>
+          <h3 class="mt-3 text-base font-extrabold text-forest-900">Private Transfer (KKIA → Bundu Tuhan)</h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-stone-600">GrabCar 6-seater or private driver (~RM 150–250 one-way). Grocery stop &amp; lunch near KKIA before driving up.</p>
+        </div>
+        <div class="rounded-2xl border border-sand-200 bg-white p-5 shadow-sm">
+          <span class="rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-800">3/22 – 3/29 · All Groups</span>
+          <h3 class="mt-3 text-base font-extrabold text-forest-900">2 × 7-Seater MPV Rentals</h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-stone-600">Pick up at KKIA (BKI), drive up to Kundasang &amp; camps, and return at KKIA before departure.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUBPAGE 5: ACTIVITIES -->
     <section id="page-activities" class="subpage space-y-5">
       <div>
         <h2 class="text-xl font-extrabold text-forest-900 sm:text-2xl">Key Activities &amp; Pricing</h2>
         <p class="mt-1 text-xs text-stone-500 sm:text-sm">Tap any <span class="font-semibold text-forest-800">Date Badge</span> to jump directly back to that day in the Itinerary.</p>
       </div>
-
-      <div id="activitiesGrid" class="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <!-- Rendered by JS -->
-      </div>
+      <div id="activitiesGrid" class="grid grid-cols-1 gap-5 md:grid-cols-2"></div>
     </section>
 
   </main>
 
-  <!-- Fixed Bottom Navigation Bar (5 Independent Subpage Tabs) -->
+  <!-- Fixed Bottom Navigation Bar -->
   <nav aria-label="Bottom navigation" class="bottom-nav-shadow fixed bottom-0 left-0 right-0 z-40 border-t border-sand-200 bg-white/95 backdrop-blur-md">
     <div class="mx-auto grid max-w-2xl grid-cols-5">
       <button type="button" data-tab="overview" class="nav-tab flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-bold text-forest-800 transition">
         <span class="nav-icon-wrap flex h-8 w-12 items-center justify-center rounded-full bg-forest-100 text-forest-800 transition">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="3" y="3" width="7" height="7" rx="1.5" />
-            <rect x="14" y="3" width="7" height="7" rx="1.5" />
-            <rect x="3" y="14" width="7" height="7" rx="1.5" />
-            <rect x="14" y="14" width="7" height="7" rx="1.5" />
-          </svg>
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
         </span>
         <span>Overview</span>
       </button>
-
       <button type="button" data-tab="itinerary" class="nav-tab flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-semibold text-stone-500 transition">
         <span class="nav-icon-wrap flex h-8 w-12 items-center justify-center rounded-full transition">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="3" y="4" width="18" height="17" rx="2" />
-            <path stroke-linecap="round" d="M8 2v4M16 2v4M3 10h18" />
-          </svg>
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2" /><path stroke-linecap="round" d="M8 2v4M16 2v4M3 10h18" /></svg>
         </span>
         <span>Itinerary</span>
       </button>
-
       <button type="button" data-tab="accommodations" class="nav-tab flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-semibold text-stone-500 transition">
         <span class="nav-icon-wrap flex h-8 w-12 items-center justify-center rounded-full transition">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 18v-5a2 2 0 012-2h14a2 2 0 012 2v5M3 15h18M7 11V9a2 2 0 012-2h6a2 2 0 012 2v2" />
-          </svg>
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 18v-5a2 2 0 012-2h14a2 2 0 012 2v5M3 15h18M7 11V9a2 2 0 012-2h6a2 2 0 012 2v2" /></svg>
         </span>
         <span>Stays</span>
       </button>
-
       <button type="button" data-tab="transport" class="nav-tab flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-semibold text-stone-500 transition">
         <span class="nav-icon-wrap flex h-8 w-12 items-center justify-center rounded-full transition">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l2-5h10l2 5M4 13h16v4a1 1 0 01-1 1h-1a1 1 0 01-1-1v-1H7v1a1 1 0 01-1 1H5a1 1 0 01-1-1v-4z" />
-            <circle cx="7.5" cy="15" r="0.75" fill="currentColor" />
-            <circle cx="16.5" cy="15" r="0.75" fill="currentColor" />
-          </svg>
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l2-5h10l2 5M4 13h16v4a1 1 0 01-1 1h-1a1 1 0 01-1-1v-1H7v1a1 1 0 01-1 1H5a1 1 0 01-1-1v-4z" /><circle cx="7.5" cy="15" r="0.75" fill="currentColor" /><circle cx="16.5" cy="15" r="0.75" fill="currentColor" /></svg>
         </span>
         <span>Transport</span>
       </button>
-
       <button type="button" data-tab="activities" class="nav-tab flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-semibold text-stone-500 transition">
         <span class="nav-icon-wrap flex h-8 w-12 items-center justify-center rounded-full transition">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 19l6-10 4 6 3-4 5 8H3z" />
-          </svg>
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 19l6-10 4 6 3-4 5 8H3z" /></svg>
         </span>
         <span>Activities</span>
       </button>
@@ -620,7 +582,16 @@
   </nav>
 
   <script>
-    // Helper to generate clickable teal activity pill
+    // ============================================================
+    // GOOGLE SHEETS CMS CONFIGURATION
+    // ============================================================
+    // Paste your deployed Google Apps Script Web App URL here (ends with /exec).
+    // When set, the app reads ALL site content dynamically via GET and saves members via POST.
+    const GOOGLE_SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzPmAbURTTTRsQkqPZxiDMoTUFeZg9SHdVoZzDk7mrY6pX6Q-NtmXzDUVxM-pYA4LC6/exec';
+
+    // Default Passcode (overridden by Config tab row "passcode" when Google Sheet loads)
+    let ACCESS_PASSCODE = '202703';
+
     function actPill(id, label) {
       return `<button type="button" onclick="goToActivity('${id}')" class="inline-flex items-center gap-1 rounded-full border border-tealaccent-200 bg-tealaccent-50 px-2.5 py-0.5 text-xs font-semibold text-tealaccent-700 transition hover:bg-tealaccent-600 hover:text-white active:scale-95">
         <span>${label}</span>
@@ -628,100 +599,120 @@
       </button>`;
     }
 
-    // --- 11-Day Daily Itinerary Data (NO Group Note) ---
-    const daysData = [
+    // --- Default / Fallback Site Config ---
+    let siteConfig = {
+      siteName: 'Sabah 2027: Climb, Camp, City & Sea',
+      tagline: 'Group Travel Guide',
+      subtitle: 'March 19–29, 2027 · Kundasang · Kota Belud · Kokol Hill · Kota Kinabalu',
+      landingBadge: 'Sabah 2027 · Member Landing',
+      passcode: '202703'
+    };
+
+    // --- Default / Fallback Daily Itinerary Data ---
+    let daysData = [
       {
-        id: 'day-3-19', day: 1, date: 'Fri, 3/19', title: 'Arrival (KKIA) → Bundu Tuhan',
+        id: 'day-3-19', day: 1, date: 'Fri, 3/19', shortDate: '3/19', shortDay: 'Fri', title: 'Arrival (KKIA) → Bundu Tuhan',
         morning: 'Arrive KKIA (BKI), pick up rental car / transfer.',
         afternoon: 'Drive to Bundu Tuhan (~2 hrs), stop at Pekan Nabalu viewpoint & snacks.',
         night: 'Early dinner, pack check & rest before climb.',
         overnight: 'Konunukan Garden',
-        stayId: 'stay-konunukan'
+        stayId: 'stay-konunukan',
+        band: 'slate'
       },
       {
-        id: 'day-3-20', day: 2, date: 'Sat, 3/20', title: 'Mt Kinabalu (Day 1)',
+        id: 'day-3-20', day: 2, date: 'Sat, 3/20', shortDate: '3/20', shortDay: 'Sat', title: 'Mt Kinabalu (Day 1)',
         morning: `Kinabalu Park HQ registration & transfer to Timpohon Gate for ${actPill('act-kinabalu', 'Mount Kinabalu 3D2N Climb')}.`,
         afternoon: `${actPill('act-kinabalu', 'Mount Kinabalu Climb Day 1')} — hike 6 km to Panalaban Basecamp (3,272m).`,
         night: 'Buffet dinner & early sleep at Panalaban.',
         overnight: 'Panalaban basecamp',
-        stayId: 'stay-panalaban'
+        stayId: 'stay-panalaban',
+        band: 'slate'
       },
       {
-        id: 'day-3-21', day: 3, date: 'Sun, 3/21', title: 'Mt Kinabalu (Day 2)',
+        id: 'day-3-21', day: 3, date: 'Sun, 3/21', shortDate: '3/21', shortDay: 'Sun', title: 'Mt Kinabalu (Day 2)',
         morning: `2:00 AM summit push to Low’s Peak (4,095.2m) for sunrise · ${actPill('act-kinabalu', 'Mount Kinabalu 3D2N Climb')}.`,
         afternoon: 'Descend ~4.7 km back to Layang-layang basecamp (KM 4, 2,072m).',
         night: 'Hot shower, heated bed & recovery dinner.',
         overnight: 'Layang-layang basecamp',
-        stayId: 'stay-panalaban'
+        stayId: 'stay-panalaban',
+        band: 'slate'
       },
       {
-        id: 'day-3-22', day: 4, date: 'Mon, 3/22', title: 'Mt Kinabalu (Day 3) → Bundu Tuhan',
+        id: 'day-3-22', day: 4, date: 'Mon, 3/22', shortDate: '3/22', shortDay: 'Mon', title: 'Mt Kinabalu (Day 3) → Bundu Tuhan',
         morning: `Finish remaining 4 km descent to Timpohon Gate · ${actPill('act-kinabalu', 'Mount Kinabalu 3D2N Climb')}.`,
         afternoon: 'Kinabalu Park HQ certificate collection & lunch; reunite at Bundu Tuhan.',
         night: 'Relaxed celebration dinner.',
         overnight: 'Konunukan Garden',
-        stayId: 'stay-konunukan-2'
+        stayId: 'stay-konunukan-2',
+        band: 'amber'
       },
       {
-        id: 'day-3-23', day: 5, date: 'Tue, 3/23', title: 'Bundu Tuhan → Kundasang',
+        id: 'day-3-23', day: 5, date: 'Tue, 3/23', shortDate: '3/23', shortDay: 'Tue', title: 'Bundu Tuhan → Kundasang',
         morning: `${actPill('act-desa', 'Desa Dairy Farm')} & ${actPill('act-sosodikon', 'Sosodikon Hill')} (optional nearby stop: ${actPill('act-poring', 'Poring Hot Spring')}).`,
         afternoon: "Check in at Alawa D' Kundasang (pre-pitched tent / dome / room).",
         night: 'BBQ & highland sunset dinner.',
         overnight: "Alawa D' Kundasang",
-        stayId: 'stay-alawa'
+        stayId: 'stay-alawa',
+        band: 'amber'
       },
       {
-        id: 'day-3-24', day: 6, date: 'Wed, 3/24', title: 'Kundasang → Melangkap',
+        id: 'day-3-24', day: 6, date: 'Wed, 3/24', shortDate: '3/24', shortDay: 'Wed', title: 'Kundasang → Melangkap',
         morning: 'Pack down Alawa; early-exit group heads to KKIA.',
         afternoon: 'Drive to Melangkap (Kota Belud) & check in at Polumpung Melangkap campsite.',
         night: 'River swim, BBQ/cooking & campfire.',
         overnight: 'Polumpung Melangkap campsite',
-        stayId: 'stay-polumpung'
+        stayId: 'stay-polumpung',
+        band: 'emerald'
       },
       {
-        id: 'day-3-25', day: 7, date: 'Thu, 3/25', title: 'Melangkap → Kokol',
+        id: 'day-3-25', day: 7, date: 'Thu, 3/25', shortDate: '3/25', shortDay: 'Thu', title: 'Melangkap → Kokol',
         morning: 'Morning river views of Mt. Kinabalu & pack down.',
         afternoon: 'Drive south to Kokol Hill & check in at Kokolmamahill campsite.',
         night: 'KK city lights panorama, sunset & hilltop camping.',
         overnight: 'Kokolmamahill campsite',
-        stayId: 'stay-kokol'
+        stayId: 'stay-kokol',
+        band: 'emerald'
       },
       {
-        id: 'day-3-26', day: 8, date: 'Fri, 3/26', title: 'Kokol → Kota Kinabalu',
+        id: 'day-3-26', day: 8, date: 'Fri, 3/26', shortDate: '3/26', shortDay: 'Fri', title: 'Kokol → Kota Kinabalu',
         morning: 'Pack down Kokolmamahill campsite; early-exit group heads to KKIA.',
         afternoon: 'Drive to KK, check in M14@Imago Loft D (3:00 PM), hot showers, laundry & Imago Mall.',
         night: `${actPill('act-tanjungaru', 'Tanjung Aru Beach Sunset')} (5:30 PM) → Welcome / Sasa Seafood → ${actPill('act-apiapi', 'Api-Api Night Market')}.`,
         overnight: 'M14@Imago Loft D',
-        stayId: 'stay-imago'
+        stayId: 'stay-imago',
+        band: 'cyan'
       },
       {
-        id: 'day-3-27', day: 9, date: 'Sat, 3/27', title: 'Kota Kinabalu (Mengalum Island)',
+        id: 'day-3-27', day: 9, date: 'Sat, 3/27', shortDate: '3/27', shortDay: 'Sat', title: 'Kota Kinabalu (Mengalum Island)',
         morning: `7:15 AM drive 2 vehicles to departure jetty (South Jetty / Sutera Harbour / DBKK per voucher) → 8:00 AM speedboat to ${actPill('act-mengalum', 'Mengalum Island')}.`,
         afternoon: `2 guided snorkelling sessions, buffet lunch, beach & kayaks; return ~3:30–4:30 PM (${actPill('act-mengalum', 'Details')}).`,
         night: `Hot showers & nap at M14@Imago Loft D → Sin Kee Bak Kut Teh / Port View Seafood → optional ${actPill('act-apiapi', 'Api-Api Night Market')}.`,
         overnight: 'M14@Imago Loft D',
-        stayId: 'stay-imago'
+        stayId: 'stay-imago',
+        band: 'cyan'
       },
       {
-        id: 'day-3-28', day: 10, date: 'Sun, 3/28', title: 'Kota Kinabalu',
+        id: 'day-3-28', day: 10, date: 'Sun, 3/28', shortDate: '3/28', shortDay: 'Sun', title: 'Kota Kinabalu',
         morning: `${actPill('act-gaya', 'Gaya Street Sunday Market')} (7:30–10:30 AM) + kopitiam breakfast (Yee Fung Laksa / Fatt Kee).`,
         afternoon: `Option A: ${actPill('act-marimari', 'Mari Mari Cultural Village')} (2:00 PM session) / Option B: Signal Hill, Sabah State Museum, KK City Mosque, cafes & massages.`,
         night: 'Filipino Handicraft Market → farewell dinner near Imago / Waterfront → pack up.',
         overnight: 'M14@Imago Loft D',
-        stayId: 'stay-imago'
+        stayId: 'stay-imago',
+        band: 'cyan'
       },
       {
-        id: 'day-3-29', day: 11, date: 'Mon, 3/29', title: 'Departure (KKIA)',
+        id: 'day-3-29', day: 11, date: 'Mon, 3/29', shortDate: '3/29', shortDay: 'Mon', title: 'Departure (KKIA)',
         morning: 'Sleep in → brunch (Foo Phing Dim Sum / Borneo Pan Mee / Sri Latha Curry House) + last-minute Imago snacks.',
         afternoon: '11:30 AM checkout from M14@Imago Loft D → return cars at KKIA (BKI) → 2:50 PM flight home.',
         night: '—',
         overnight: 'Home (Flight KUL)',
-        stayId: null
+        stayId: null,
+        band: 'cyan'
       }
     ];
 
-    // --- Accommodations Data (Sequential by Date: 3/19 – 3/29) ---
-    const staysData = [
+    // --- Default / Fallback Accommodations Data ---
+    let staysData = [
       {
         id: 'stay-konunukan',
         name: 'Konunukan Gardenstay',
@@ -730,9 +721,7 @@
         dates: [{ label: 'Fri 3/19', id: 'day-3-19' }],
         remarks: [{ label: 'Entry 1 on 3/19', cls: 'bg-sky-100 text-sky-800 ring-sky-200' }],
         fixedCost: 40,
-        options: [
-          { tag: '', title: '5 × Dorm Bed', price: 'RM 40 / pax', sub: '', cost: 40 }
-        ],
+        options: [{ tag: '', title: '5 × Dorm Bed', price: 'RM 40 / pax', sub: '', cost: 40 }],
         mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Konunukan+Garden+Bundu+Tuhan+Sabah'
       },
       {
@@ -744,9 +733,7 @@
         dates: [{ label: 'Sat 3/20', id: 'day-3-20' }, { label: 'Sun 3/21', id: 'day-3-21' }],
         remarks: [{ label: '3D2N Climb Package', cls: 'bg-slate-200 text-slate-800 ring-slate-300' }],
         fixedCost: 0,
-        options: [
-          { tag: 'Included', title: 'Dorm Bed (Panalaban & Layang-Layang)', price: 'RM 1,302 pkg', sub: 'Excluded from subtotal below', cost: 0 }
-        ],
+        options: [{ tag: 'Included', title: 'Dorm Bed (Panalaban & Layang-Layang)', price: 'RM 1,302 pkg', sub: 'Excluded from subtotal below', cost: 0 }],
         mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Panalaban+Base+Camp+Mount+Kinabalu'
       },
       {
@@ -798,9 +785,7 @@
         dates: [{ label: 'Thu 3/25', id: 'day-3-25' }],
         remarks: [],
         fixedCost: 40,
-        options: [
-          { tag: '', title: 'Camping', price: 'RM 40 / pax', sub: 'Hilltop city view', cost: 40 }
-        ],
+        options: [{ tag: '', title: 'Camping', price: 'RM 40 / pax', sub: 'Hilltop city view', cost: 40 }],
         mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Kokol+MamaHill+Menggatal+Sabah'
       },
       {
@@ -808,149 +793,16 @@
         name: 'Mari2 Homestay M14 (3BR) @ Imago The Loft D',
         img: 'https://a0.muscache.com/im/pictures/hosting/Hosting-801840646552587959/original/d7f38ab2-331a-4846-9769-eb9fa083d968.jpeg',
         fallbackGrad: 'from-tealaccent-700 to-forest-800',
-        dates: [
-          { label: 'Fri 3/26', id: 'day-3-26' },
-          { label: 'Sat 3/27', id: 'day-3-27' },
-          { label: 'Sun 3/28', id: 'day-3-28' }
-        ],
+        dates: [{ label: 'Fri 3/26', id: 'day-3-26' }, { label: 'Sat 3/27', id: 'day-3-27' }, { label: 'Sun 3/28', id: 'day-3-28' }],
         remarks: [{ label: 'Exit 2 on 3/26', cls: 'bg-emerald-100 text-emerald-800 ring-emerald-200' }],
         fixedCost: 150,
-        options: [
-          { tag: '', title: 'Airbnb Whole Apartment (3 Bedrooms)', price: 'RM 150 / pax', sub: 'RM 50 / pax / night × 3 nights', cost: 150 }
-        ],
+        options: [{ tag: '', title: 'Airbnb Whole Apartment (3 Bedrooms)', price: 'RM 150 / pax', sub: 'RM 50 / pax / night × 3 nights', cost: 150 }],
         mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Imago+Shopping+Mall+Kota+Kinabalu'
       }
     ];
 
-    // Default selections: Opt A (index 0) for every stay that has multiple options
-    const selectedStayOptions = {};
-    staysData.forEach(s => {
-      if (s.options && s.options.length > 1) {
-        selectedStayOptions[s.id] = 0;
-      }
-    });
-
-    // --- Group A–E Selection State (syncs Overview -> Stays & Itinerary) ---
-    const GROUP_CONFIG = {
-      A: {
-        label: 'Group A (11D10N · 3/19–3/29)',
-        activeDayIds: ['day-3-19', 'day-3-20', 'day-3-21', 'day-3-22', 'day-3-23', 'day-3-24', 'day-3-25', 'day-3-26', 'day-3-27', 'day-3-28', 'day-3-29'],
-        activeStayIds: ['stay-konunukan', 'stay-panalaban', 'stay-konunukan-2', 'stay-alawa', 'stay-polumpung', 'stay-kokol', 'stay-imago'],
-        entryBeforeStayId: 'stay-konunukan',
-        entryDate: { label: 'Fri 3/19', id: 'day-3-19' },
-        entryRemark: { label: 'Entry 1 on 3/19', cls: 'bg-sky-100 text-sky-800 ring-sky-200' },
-        exitAfterStayId: 'stay-imago',
-        exitDate: { label: 'Mon 3/29', id: 'day-3-29' },
-        exitRemark: { label: 'Exit 3 on 3/29', cls: 'bg-emerald-100 text-emerald-800 ring-emerald-200' }
-      },
-      B: {
-        label: 'Group B (8D7N · 3/19–3/26)',
-        activeDayIds: ['day-3-19', 'day-3-20', 'day-3-21', 'day-3-22', 'day-3-23', 'day-3-24', 'day-3-25', 'day-3-26'],
-        activeStayIds: ['stay-konunukan', 'stay-panalaban', 'stay-konunukan-2', 'stay-alawa', 'stay-polumpung', 'stay-kokol'],
-        entryBeforeStayId: 'stay-konunukan',
-        entryDate: { label: 'Fri 3/19', id: 'day-3-19' },
-        entryRemark: { label: 'Entry 1 on 3/19', cls: 'bg-sky-100 text-sky-800 ring-sky-200' },
-        exitAfterStayId: 'stay-kokol',
-        exitDate: { label: 'Fri 3/26', id: 'day-3-26' },
-        exitRemark: { label: 'Exit 2 on 3/26', cls: 'bg-emerald-100 text-emerald-800 ring-emerald-200' }
-      },
-      C: {
-        label: 'Group C (6D5N · 3/19–3/24)',
-        activeDayIds: ['day-3-19', 'day-3-20', 'day-3-21', 'day-3-22', 'day-3-23', 'day-3-24'],
-        activeStayIds: ['stay-konunukan', 'stay-panalaban', 'stay-konunukan-2', 'stay-alawa'],
-        entryBeforeStayId: 'stay-konunukan',
-        entryDate: { label: 'Fri 3/19', id: 'day-3-19' },
-        entryRemark: { label: 'Entry 1 on 3/19', cls: 'bg-sky-100 text-sky-800 ring-sky-200' },
-        exitAfterStayId: 'stay-alawa',
-        exitDate: { label: 'Wed 3/24', id: 'day-3-24' },
-        exitRemark: { label: 'Exit 1 on 3/24', cls: 'bg-emerald-100 text-emerald-800 ring-emerald-200' }
-      },
-      D: {
-        label: 'Group D (8D7N · 3/22–3/29)',
-        activeDayIds: ['day-3-22', 'day-3-23', 'day-3-24', 'day-3-25', 'day-3-26', 'day-3-27', 'day-3-28', 'day-3-29'],
-        activeStayIds: ['stay-konunukan-2', 'stay-alawa', 'stay-polumpung', 'stay-kokol', 'stay-imago'],
-        entryBeforeStayId: 'stay-konunukan-2',
-        entryDate: { label: 'Mon 3/22', id: 'day-3-22' },
-        entryRemark: { label: 'Entry 2 on 3/22', cls: 'bg-sky-100 text-sky-800 ring-sky-200' },
-        exitAfterStayId: 'stay-imago',
-        exitDate: { label: 'Mon 3/29', id: 'day-3-29' },
-        exitRemark: { label: 'Exit 3 on 3/29', cls: 'bg-emerald-100 text-emerald-800 ring-emerald-200' }
-      },
-      E: {
-        label: 'Group E (5D4N · 3/22–3/26)',
-        activeDayIds: ['day-3-22', 'day-3-23', 'day-3-24', 'day-3-25', 'day-3-26'],
-        activeStayIds: ['stay-konunukan-2', 'stay-alawa', 'stay-polumpung', 'stay-kokol'],
-        entryBeforeStayId: 'stay-konunukan-2',
-        entryDate: { label: 'Mon 3/22', id: 'day-3-22' },
-        entryRemark: { label: 'Entry 2 on 3/22', cls: 'bg-sky-100 text-sky-800 ring-sky-200' },
-        exitAfterStayId: 'stay-kokol',
-        exitDate: { label: 'Fri 3/26', id: 'day-3-26' },
-        exitRemark: { label: 'Exit 2 on 3/26', cls: 'bg-emerald-100 text-emerald-800 ring-emerald-200' }
-      }
-    };
-
-    let selectedGroup = 'A';
-    const expandedInactiveDays = new Set();
-
-    function selectGroup(groupKey) {
-      if (!GROUP_CONFIG[groupKey]) return;
-      selectedGroup = groupKey;
-      expandedInactiveDays.clear();
-
-      // Update Overview header & capsule bar highlight states
-      document.querySelectorAll('[data-group-header]').forEach(el => {
-        el.classList.toggle('group-selected', el.dataset.groupHeader === groupKey);
-      });
-      document.querySelectorAll('[data-group-bar]').forEach(el => {
-        const isSelected = el.dataset.groupBar === groupKey;
-        el.classList.toggle('group-selected', isSelected);
-        el.classList.toggle('group-dimmed', !isSelected);
-      });
-
-      const labelEl = document.getElementById('overviewSelectedGroupLabel');
-      if (labelEl) labelEl.textContent = GROUP_CONFIG[groupKey].label;
-
-      renderItinerary();
-      renderStays();
-    }
-
-    function toggleInactiveDay(dayId) {
-      if (expandedInactiveDays.has(dayId)) {
-        expandedInactiveDays.delete(dayId);
-      } else {
-        expandedInactiveDays.add(dayId);
-      }
-      renderItinerary();
-    }
-
-    function selectStayOption(stayId, optionIndex) {
-      const cfg = GROUP_CONFIG[selectedGroup];
-      if (!cfg.activeStayIds.includes(stayId)) return;
-      const stay = staysData.find(s => s.id === stayId);
-      if (!stay || stay.options.length <= 1) return;
-      selectedStayOptions[stayId] = optionIndex;
-      renderStays();
-    }
-
-    function updateTotalAccommodation() {
-      const cfg = GROUP_CONFIG[selectedGroup];
-      let total = 0;
-      staysData.forEach(s => {
-        if (s.isCheckout || !s.options || s.options.length === 0) return;
-        if (!cfg.activeStayIds.includes(s.id)) return;
-        if (s.options.length > 1) {
-          const idx = selectedStayOptions[s.id] ?? 0;
-          total += s.options[idx].cost || 0;
-        } else {
-          total += s.fixedCost ?? (s.options[0].cost || 0);
-        }
-      });
-      const el = document.getElementById('totalAccommodationAmount');
-      if (el) el.textContent = `RM ${total.toLocaleString()}`;
-    }
-
-    // --- Activities Data ---
-    const activitiesData = [
+    // --- Default / Fallback Activities Data ---
+    let activitiesData = [
       {
         id: 'act-kinabalu',
         title: 'Mount Kinabalu 3D2N Climb',
@@ -1064,26 +916,204 @@
       }
     ];
 
-    // --- Render Functions ---
+    const selectedStayOptions = {};
+    function initDefaultStayOptions() {
+      staysData.forEach(s => {
+        if (s.options && s.options.length > 1 && selectedStayOptions[s.id] === undefined) {
+          selectedStayOptions[s.id] = 0;
+        }
+      });
+    }
+    initDefaultStayOptions();
+
+    const GROUP_CONFIG = {
+      A: {
+        label: 'Group A (11D10N · 3/19–3/29)',
+        activeDayIds: ['day-3-19', 'day-3-20', 'day-3-21', 'day-3-22', 'day-3-23', 'day-3-24', 'day-3-25', 'day-3-26', 'day-3-27', 'day-3-28', 'day-3-29'],
+        activeStayIds: ['stay-konunukan', 'stay-panalaban', 'stay-konunukan-2', 'stay-alawa', 'stay-polumpung', 'stay-kokol', 'stay-imago'],
+        entryBeforeStayId: 'stay-konunukan',
+        entryDate: { label: 'Fri 3/19', id: 'day-3-19' },
+        entryRemark: { label: 'Entry 1 on 3/19', cls: 'bg-sky-100 text-sky-800 ring-sky-200' },
+        exitAfterStayId: 'stay-imago',
+        exitDate: { label: 'Mon 3/29', id: 'day-3-29' },
+        exitRemark: { label: 'Exit 3 on 3/29', cls: 'bg-emerald-100 text-emerald-800 ring-emerald-200' }
+      },
+      B: {
+        label: 'Group B (8D7N · 3/19–3/26)',
+        activeDayIds: ['day-3-19', 'day-3-20', 'day-3-21', 'day-3-22', 'day-3-23', 'day-3-24', 'day-3-25', 'day-3-26'],
+        activeStayIds: ['stay-konunukan', 'stay-panalaban', 'stay-konunukan-2', 'stay-alawa', 'stay-polumpung', 'stay-kokol'],
+        entryBeforeStayId: 'stay-konunukan',
+        entryDate: { label: 'Fri 3/19', id: 'day-3-19' },
+        entryRemark: { label: 'Entry 1 on 3/19', cls: 'bg-sky-100 text-sky-800 ring-sky-200' },
+        exitAfterStayId: 'stay-kokol',
+        exitDate: { label: 'Fri 3/26', id: 'day-3-26' },
+        exitRemark: { label: 'Exit 2 on 3/26', cls: 'bg-emerald-100 text-emerald-800 ring-emerald-200' }
+      },
+      C: {
+        label: 'Group C (6D5N · 3/19–3/24)',
+        activeDayIds: ['day-3-19', 'day-3-20', 'day-3-21', 'day-3-22', 'day-3-23', 'day-3-24'],
+        activeStayIds: ['stay-konunukan', 'stay-panalaban', 'stay-konunukan-2', 'stay-alawa'],
+        entryBeforeStayId: 'stay-konunukan',
+        entryDate: { label: 'Fri 3/19', id: 'day-3-19' },
+        entryRemark: { label: 'Entry 1 on 3/19', cls: 'bg-sky-100 text-sky-800 ring-sky-200' },
+        exitAfterStayId: 'stay-alawa',
+        exitDate: { label: 'Wed 3/24', id: 'day-3-24' },
+        exitRemark: { label: 'Exit 1 on 3/24', cls: 'bg-emerald-100 text-emerald-800 ring-emerald-200' }
+      },
+      D: {
+        label: 'Group D (8D7N · 3/22–3/29)',
+        activeDayIds: ['day-3-22', 'day-3-23', 'day-3-24', 'day-3-25', 'day-3-26', 'day-3-27', 'day-3-28', 'day-3-29'],
+        activeStayIds: ['stay-konunukan-2', 'stay-alawa', 'stay-polumpung', 'stay-kokol', 'stay-imago'],
+        entryBeforeStayId: 'stay-konunukan-2',
+        entryDate: { label: 'Mon 3/22', id: 'day-3-22' },
+        entryRemark: { label: 'Entry 2 on 3/22', cls: 'bg-sky-100 text-sky-800 ring-sky-200' },
+        exitAfterStayId: 'stay-imago',
+        exitDate: { label: 'Mon 3/29', id: 'day-3-29' },
+        exitRemark: { label: 'Exit 3 on 3/29', cls: 'bg-emerald-100 text-emerald-800 ring-emerald-200' }
+      },
+      E: {
+        label: 'Group E (5D4N · 3/22–3/26)',
+        activeDayIds: ['day-3-22', 'day-3-23', 'day-3-24', 'day-3-25', 'day-3-26'],
+        activeStayIds: ['stay-konunukan-2', 'stay-alawa', 'stay-polumpung', 'stay-kokol'],
+        entryBeforeStayId: 'stay-konunukan-2',
+        entryDate: { label: 'Mon 3/22', id: 'day-3-22' },
+        entryRemark: { label: 'Entry 2 on 3/22', cls: 'bg-sky-100 text-sky-800 ring-sky-200' },
+        exitAfterStayId: 'stay-kokol',
+        exitDate: { label: 'Fri 3/26', id: 'day-3-26' },
+        exitRemark: { label: 'Exit 2 on 3/26', cls: 'bg-emerald-100 text-emerald-800 ring-emerald-200' }
+      }
+    };
+
+    let selectedGroup = 'A';
+    const expandedInactiveDays = new Set();
+
+    // ============================================================
+    // DYNAMIC RENDERING
+    // ============================================================
+    function applySiteConfig() {
+      document.title = siteConfig.siteName || 'Sabah 2027';
+      const elName = document.getElementById('siteName');
+      const elTag = document.getElementById('siteTagline');
+      const elSub = document.getElementById('siteSubtitle');
+      const elBadge = document.getElementById('landingBadge');
+      if (elName) elName.textContent = siteConfig.siteName || '';
+      if (elTag) elTag.textContent = siteConfig.tagline || '';
+      if (elSub) elSub.textContent = siteConfig.subtitle || '';
+      if (elBadge) elBadge.textContent = siteConfig.landingBadge || '';
+      if (siteConfig.passcode) ACCESS_PASSCODE = String(siteConfig.passcode).trim();
+    }
+
+    function renderGanttRows() {
+      const container = document.getElementById('ganttDynamicRows');
+      if (!container) return;
+
+      const bandStyles = {
+        slate:   { bg: 'bg-[#f0f4f8]', border: 'border-slate-300/90', text: 'text-slate-900', sub: 'text-slate-500', btn: 'text-slate-700 ring-slate-200 bg-white/85' },
+        amber:   { bg: 'bg-[#fffbeb]', border: 'border-amber-300/90', text: 'text-amber-950', sub: 'text-amber-700', btn: 'text-amber-900 ring-amber-200 bg-white/90' },
+        emerald: { bg: 'bg-[#ecfdf5]', border: 'border-emerald-300/90', text: 'text-emerald-950', sub: 'text-emerald-700', btn: 'text-emerald-900 ring-emerald-200 bg-white/90' },
+        cyan:    { bg: 'bg-[#ecfeff]', border: 'border-cyan-300/90', text: 'text-cyan-950', sub: 'text-cyan-700', btn: 'text-cyan-900 ring-cyan-200 bg-white/90' }
+      };
+
+      container.innerHTML = daysData.slice(0, 11).map((d, i) => {
+        const row = i + 2;
+        const b = bandStyles[d.band] || bandStyles.slate;
+        const isLast = i === 10;
+        const bBottom = isLast ? '' : `border-b ${b.border}`;
+        const shortDate = d.shortDate || (d.date.includes(',') ? d.date.split(',')[1].trim() : d.date);
+        const shortDay = d.shortDay || (d.date.includes(',') ? d.date.split(',')[0].trim() : '');
+        const safeTitle = String(d.title || '').replace(/'/g, "\\'");
+        const safeOvernight = String(d.overnight || '').replace(/'/g, "\\'");
+        const safeStayId = d.stayId ? d.stayId : '';
+
+        return `
+          <div style="grid-row: ${row}; grid-column: 1;" onclick="openDayModal('${shortDate} ${shortDay}', '${safeTitle}', '${safeStayId}', '${safeOvernight}')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center ${bBottom} border-r ${b.border} ${b.bg} px-1.5 py-2.5 font-bold ${b.text} md:items-start md:px-3 md:py-3">
+            <span class="gantt-date-label">${shortDate}</span><span class="text-[10px] font-semibold ${b.sub} md:text-[11px]">${shortDay}</span>
+          </div>
+          <div style="grid-row: ${row}; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center ${bBottom} border-r ${b.border} ${b.bg} px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+            <p class="font-bold ${b.text}">${d.title}</p>
+            ${d.stayId ? `
+              <button type="button" onclick="goToStay('${d.stayId}')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-semibold ring-1 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600 ${b.btn}">
+                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20h14V9.5M9 20v-5h6v5"/></svg>
+                <span>${d.overnight}</span>
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectGroup(groupKey) {
+      if (!GROUP_CONFIG[groupKey]) return;
+      selectedGroup = groupKey;
+      expandedInactiveDays.clear();
+
+      document.querySelectorAll('[data-group-header]').forEach(el => {
+        el.classList.toggle('group-selected', el.dataset.groupHeader === groupKey);
+      });
+      document.querySelectorAll('[data-group-bar]').forEach(el => {
+        const isSelected = el.dataset.groupBar === groupKey;
+        el.classList.toggle('group-selected', isSelected);
+        el.classList.toggle('group-dimmed', !isSelected);
+      });
+
+      const labelEl = document.getElementById('overviewSelectedGroupLabel');
+      if (labelEl) labelEl.textContent = GROUP_CONFIG[groupKey].label;
+
+      renderItinerary();
+      renderStays();
+    }
+
+    function toggleInactiveDay(dayId) {
+      if (expandedInactiveDays.has(dayId)) {
+        expandedInactiveDays.delete(dayId);
+      } else {
+        expandedInactiveDays.add(dayId);
+      }
+      renderItinerary();
+    }
+
+    function selectStayOption(stayId, optionIndex) {
+      const cfg = GROUP_CONFIG[selectedGroup];
+      if (!cfg.activeStayIds.includes(stayId)) return;
+      const stay = staysData.find(s => s.id === stayId);
+      if (!stay || stay.options.length <= 1) return;
+      selectedStayOptions[stayId] = optionIndex;
+      renderStays();
+    }
+
+    function updateTotalAccommodation() {
+      const cfg = GROUP_CONFIG[selectedGroup];
+      let total = 0;
+      staysData.forEach(s => {
+        if (s.isCheckout || !s.options || s.options.length === 0) return;
+        if (!cfg.activeStayIds.includes(s.id)) return;
+        if (s.options.length > 1) {
+          const idx = selectedStayOptions[s.id] ?? 0;
+          total += Number(s.options[idx].cost) || 0;
+        } else {
+          total += Number(s.fixedCost ?? s.options[0].cost) || 0;
+        }
+      });
+      const el = document.getElementById('totalAccommodationAmount');
+      if (el) el.textContent = `RM ${total.toLocaleString()}`;
+    }
+
     function renderItinerary() {
       const container = document.getElementById('itineraryList');
+      if (!container) return;
       const cfg = GROUP_CONFIG[selectedGroup];
 
-      // Group-specific overrides for shared entry/exit transition days
       const getGroupDayText = (d) => {
-        let morning = d.morning;
-        let afternoon = d.afternoon;
-        let night = d.night;
-        let stayId = d.stayId;
-        let overnight = d.overnight;
+        let morning = d.morning || '';
+        let afternoon = d.afternoon || '';
+        let night = d.night || '';
+        let stayId = d.stayId || null;
+        let overnight = d.overnight || '';
 
-        // Groups D & E: Fly in on 3/22 afternoon (skip Mt Kinabalu Day 3 descent in the morning)
         if ((selectedGroup === 'D' || selectedGroup === 'E') && d.id === 'day-3-22') {
           morning = 'Fly in & arrive at KKIA (BKI).';
           afternoon = 'Pick up rental car / transfer from KKIA, drive up to Bundu Tuhan & reunite with climbers at Konunukan Gardenstay.';
         }
-
-        // Group C: Check out Alawa D' Kundasang on 3/24 & go straight to KKIA (skip Melangkap)
         if (selectedGroup === 'C' && d.id === 'day-3-24') {
           morning = "Check out from Alawa D' Kundasang.";
           afternoon = 'Drive directly to KKIA (BKI).';
@@ -1091,8 +1121,6 @@
           stayId = null;
           overnight = 'Home (Flight KUL)';
         }
-
-        // Groups B & E: Check out Kokol MamaHill on 3/26, lunch in KK together, then head to KKIA
         if ((selectedGroup === 'B' || selectedGroup === 'E') && d.id === 'day-3-26') {
           morning = 'Pack down & check out from Kokol MamaHill campsite.';
           afternoon = 'Drive down to KK, have lunch together in KK, then head to KKIA (BKI) for departure.';
@@ -1100,7 +1128,6 @@
           stayId = null;
           overnight = 'Home (Flight KUL)';
         }
-
         return { morning, afternoon, night, stayId, overnight };
       };
 
@@ -1130,7 +1157,6 @@
         const isExpanded = isActive || expandedInactiveDays.has(d.id);
         const isEntryDay = d.id === cfg.entryDate.id;
         const isExitDay = d.id === cfg.exitDate.id;
-
         const dayText = getGroupDayText(d);
 
         if (isEntryDay) cards.push(flyInCard);
@@ -1162,12 +1188,8 @@
                   <h3 class="text-sm font-bold text-forest-900 sm:text-base">${d.title}</h3>
                 </div>
               </div>
-
-              <div class="flex items-center gap-2">
-                ${stayPillHtml}
-              </div>
+              <div class="flex items-center gap-2">${stayPillHtml}</div>
             </div>
-
             ${isExpanded ? `
               <div class="grid grid-cols-1 gap-3 p-4 md:grid-cols-3 sm:p-5">
                 <div class="rounded-xl border border-sand-200 bg-sand-50/60 p-3.5">
@@ -1195,7 +1217,9 @@
 
     function renderStays() {
       const container = document.getElementById('staysGrid');
+      if (!container) return;
       const cfg = GROUP_CONFIG[selectedGroup];
+
       const arrivalHtml = `
         <article id="stay-arrival" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-sky-500/60 bg-sky-50/60 px-5 py-4 shadow-sm">
           <div class="flex flex-wrap items-center gap-2.5">
@@ -1209,6 +1233,7 @@
           </div>
         </article>
       `;
+
       const checkoutHtml = `
         <article id="stay-checkout" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-tealaccent-600/60 bg-tealaccent-50/40 px-5 py-4 shadow-sm">
           <div class="flex flex-wrap items-center gap-2.5">
@@ -1226,21 +1251,21 @@
       const cardsHtml = [];
       staysData.forEach(s => {
         if (s.isCheckout) return;
-
-        if (s.id === cfg.entryBeforeStayId) {
-          cardsHtml.push(arrivalHtml);
-        }
+        if (s.id === cfg.entryBeforeStayId) cardsHtml.push(arrivalHtml);
 
         const isActive = cfg.activeStayIds.includes(s.id);
-        const optCols = s.options.length === 1 ? 'grid-cols-1' : (s.options.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-3');
-        const hasMultipleOptions = s.options.length > 1;
+        const options = Array.isArray(s.options) ? s.options : [];
+        const optCols = options.length <= 1 ? 'grid-cols-1' : (options.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-3');
+        const hasMultipleOptions = options.length > 1;
         const dimClasses = isActive ? '' : 'opacity-45 grayscale';
+        const dates = Array.isArray(s.dates) ? s.dates : [];
+        const remarks = Array.isArray(s.remarks) ? s.remarks : [];
 
         cardsHtml.push(`
           <article id="${s.id}" class="flex flex-col overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-sm transition md:flex-row ${dimClasses}">
             ${s.extraId ? `<span id="${s.extraId}" class="sr-only"></span>` : ''}
-            <div class="relative h-44 w-full shrink-0 overflow-hidden bg-gradient-to-br ${s.fallbackGrad} md:h-auto md:w-56">
-              <img src="${s.img}" alt="${s.name}" loading="lazy" class="h-full w-full object-cover" onerror="this.style.display='none'" />
+            <div class="relative h-44 w-full shrink-0 overflow-hidden bg-gradient-to-br ${s.fallbackGrad || 'from-forest-800 to-forest-600'} md:h-auto md:w-56">
+              <img src="${s.img || ''}" alt="${s.name}" loading="lazy" class="h-full w-full object-cover" onerror="this.style.display='none'" />
               <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent"></div>
               <div class="absolute bottom-3 left-4 right-4 md:hidden">
                 <h3 class="text-base font-extrabold leading-snug text-white drop-shadow">${s.name}</h3>
@@ -1251,29 +1276,30 @@
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <div class="flex flex-wrap items-center gap-1.5">
-                    ${s.dates.map(dt => `
+                    ${dates.map(dt => `
                       <button type="button" onclick="goToDay('${dt.id}')" class="inline-flex items-center gap-1 rounded-full bg-forest-50 px-2.5 py-1 text-[11px] font-bold text-forest-800 ring-1 ring-forest-200 transition hover:bg-forest-800 hover:text-white">
                         <span>📅 ${dt.label}</span>
                       </button>
                     `).join('')}
-                    ${s.remarks.map(r => `<span class="rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${r.cls}">${r.label}</span>`).join('')}
+                    ${remarks.map(r => `<span class="rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${r.cls || 'bg-sky-100 text-sky-800 ring-sky-200'}">${r.label}</span>`).join('')}
                     ${!isActive ? `<span class="rounded-full bg-stone-200 px-2.5 py-1 text-[11px] font-bold text-stone-600">Not in Group ${selectedGroup}</span>` : ''}
                   </div>
                   <h3 class="mt-2 hidden text-lg font-extrabold leading-snug text-forest-900 md:block">${s.name}</h3>
                 </div>
 
-                <a href="${s.mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-tealaccent-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-tealaccent-700">
-                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z" />
-                    <circle cx="12" cy="11" r="2" />
-                  </svg>
-                  <span>Maps</span>
-                </a>
+                ${s.mapsUrl ? `
+                  <a href="${s.mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-tealaccent-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-tealaccent-700">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z" />
+                      <circle cx="12" cy="11" r="2" />
+                    </svg>
+                    <span>Maps</span>
+                  </a>
+                ` : ''}
               </div>
 
-              <!-- Horizontal Option Boxes -->
               <div class="mt-3.5 grid ${optCols} gap-2.5">
-                ${s.options.map((opt, idx) => {
+                ${options.map((opt, idx) => {
                   const isSelected = isActive && (hasMultipleOptions ? (selectedStayOptions[s.id] === idx) : true);
                   const canSelect = isActive && hasMultipleOptions;
                   const boxClasses = isSelected
@@ -1303,9 +1329,7 @@
           </article>
         `);
 
-        if (s.id === cfg.exitAfterStayId) {
-          cardsHtml.push(checkoutHtml);
-        }
+        if (s.id === cfg.exitAfterStayId) cardsHtml.push(checkoutHtml);
       });
 
       container.innerHTML = cardsHtml.join('');
@@ -1314,22 +1338,19 @@
 
     function renderActivities() {
       const container = document.getElementById('activitiesGrid');
+      if (!container) return;
       container.innerHTML = activitiesData.map(a => `
         <article id="${a.id}" class="flex flex-col rounded-2xl border border-sand-200 bg-white p-5 shadow-sm transition">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <button type="button" onclick="goToDay('${a.targetDay}')" class="inline-flex items-center gap-1 rounded-full border border-forest-200 bg-forest-50 px-3 py-1 text-xs font-bold text-forest-800 transition hover:bg-forest-800 hover:text-white active:scale-95">
               <span>📅 ${a.dateLabel}</span>
             </button>
-            <span class="rounded-full bg-tealaccent-50 px-3 py-1 text-xs font-bold text-tealaccent-800">
-              ${a.priceBadge}
-            </span>
+            <span class="rounded-full bg-tealaccent-50 px-3 py-1 text-xs font-bold text-tealaccent-800">${a.priceBadge}</span>
           </div>
-
           <h3 class="mt-3 text-lg font-extrabold text-forest-900">${a.title}</h3>
           <p class="mt-1.5 text-sm leading-relaxed text-stone-600">${a.summary}</p>
-
           <ul class="mt-3 space-y-2 border-t border-sand-100 pt-3 text-xs leading-relaxed text-stone-700 sm:text-sm">
-            ${a.bullets.map(b => `
+            ${(Array.isArray(a.bullets) ? a.bullets : []).map(b => `
               <li class="flex items-start gap-2">
                 <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-tealaccent-600"></span>
                 <span>${b}</span>
@@ -1340,7 +1361,59 @@
       `).join('');
     }
 
-    // --- Tab Switching Logic (Independent Subpages) ---
+    function renderAll() {
+      applySiteConfig();
+      renderGanttRows();
+      renderItinerary();
+      renderStays();
+      renderActivities();
+    }
+
+    // ============================================================
+    // FETCH ALL CONTENT DYNAMICALLY FROM GOOGLE SHEETS (GET)
+    // ============================================================
+    async function loadContentFromGoogleSheet() {
+      const badge = document.getElementById('sheetSyncStatus');
+      const statusText = document.getElementById('sheetSyncText');
+      if (!GOOGLE_SHEET_WEBHOOK_URL) return;
+
+      if (badge && statusText) {
+        badge.classList.remove('hidden');
+        badge.classList.add('inline-flex');
+        statusText.textContent = 'Syncing...';
+      }
+
+      try {
+        const res = await fetch(`${GOOGLE_SHEET_WEBHOOK_URL}?action=getAll&t=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('Network error');
+        const payload = await res.json();
+
+        if (payload.config && typeof payload.config === 'object') {
+          siteConfig = { ...siteConfig, ...payload.config };
+        }
+        if (Array.isArray(payload.itinerary) && payload.itinerary.length > 0) {
+          daysData = payload.itinerary;
+        }
+        if (Array.isArray(payload.stays) && payload.stays.length > 0) {
+          staysData = payload.stays;
+          initDefaultStayOptions();
+        }
+        if (Array.isArray(payload.activities) && payload.activities.length > 0) {
+          activitiesData = payload.activities;
+        }
+
+        renderAll();
+        if (statusText) statusText.textContent = 'Live Sheet';
+      } catch (err) {
+        console.warn('Could not load Google Sheet content, using local fallback:', err);
+        if (statusText) statusText.textContent = 'Offline Copy';
+      }
+    }
+
+    // --- Tab Switching & Cross-Linking ---
     function switchTab(tabName, scrollTop = true) {
       document.querySelectorAll('.subpage').forEach(page => page.classList.remove('active'));
       const targetPage = document.getElementById(`page-${tabName}`);
@@ -1359,12 +1432,9 @@
         }
       });
 
-      if (scrollTop) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // --- Cross-Linking: Itinerary -> Activities ---
     function goToActivity(activityId) {
       switchTab('activities', false);
       setTimeout(() => {
@@ -1378,7 +1448,6 @@
       }, 60);
     }
 
-    // --- Cross-Linking: Activities / Stays -> Itinerary Day ---
     function goToDay(dayId) {
       switchTab('itinerary', false);
       setTimeout(() => {
@@ -1392,7 +1461,6 @@
       }, 60);
     }
 
-    // --- Cross-Linking: Overview -> Stays Card ---
     function goToStay(stayId) {
       switchTab('accommodations', false);
       setTimeout(() => {
@@ -1406,7 +1474,6 @@
       }, 60);
     }
 
-    // --- Overview Mobile Date Detail Pop-up Dialog ---
     function openDayModal(dateLabel, locationText, stayId, stayName) {
       if (window.innerWidth >= 768) return;
       document.getElementById('modalDayDate').textContent = dateLabel;
@@ -1427,14 +1494,220 @@
       document.getElementById('dayDetailModal').classList.remove('open');
     }
 
-    // Attach Bottom Nav listeners
     document.querySelectorAll('.nav-tab').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab, true));
     });
 
-    // Initialize App
-    selectGroup('A');
-    renderActivities();
+    // ============================================================
+    // LANDING ONBOARDING STATE (Passcode -> Name -> Group A–E)
+    // ============================================================
+    const LS_KEYS = {
+      passcode: 'sabah2027_verified_passcode',
+      name: 'sabah2027_member_name',
+      group: 'sabah2027_member_group'
+    };
+
+    const LANDING_GROUP_OPTIONS = [
+      { key: 'A', title: 'Group A · 11D10N', dates: '3/19 – 3/29', desc: 'Full trip: Climb, Kundasang, Camps & KK Sea' },
+      { key: 'B', title: 'Group B · 8D7N',   dates: '3/19 – 3/26', desc: 'Climb, Kundasang, Melangkap & Kokol Hill' },
+      { key: 'C', title: 'Group C · 6D5N',   dates: '3/19 – 3/24', desc: 'Climb & Kundasang (Early Exit 1)' },
+      { key: 'D', title: 'Group D · 8D7N',   dates: '3/22 – 3/29', desc: 'Join after climb: Reunion, Camps & KK Sea' },
+      { key: 'E', title: 'Group E · 5D4N',   dates: '3/22 – 3/26', desc: 'Join after climb: Reunion, Kundasang & Camps' }
+    ];
+
+    let pendingLandingGroup = '';
+    let pendingEditGroup = 'A';
+
+    function toStartCase(str) {
+      return (str || '').trim().replace(/\s+/g, ' ').toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase());
+    }
+
+    function syncMemberToGoogleSheet(name, groupKey) {
+      if (!GOOGLE_SHEET_WEBHOOK_URL) return;
+      try {
+        fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name,
+            group: groupKey,
+            itinerary: GROUP_CONFIG[groupKey] ? GROUP_CONFIG[groupKey].label : groupKey,
+            updatedAt: new Date().toISOString()
+          })
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    function updateHeaderProfileBadge() {
+      const btn = document.getElementById('editProfileBtn');
+      const textEl = document.getElementById('headerProfileText');
+      const savedName = localStorage.getItem(LS_KEYS.name) || '';
+      const savedGroup = localStorage.getItem(LS_KEYS.group) || selectedGroup;
+      if (!btn || !textEl) return;
+      if (savedName) {
+        textEl.textContent = `${savedName} · Group ${savedGroup}`;
+        btn.classList.remove('hidden');
+        btn.classList.add('inline-flex');
+      } else {
+        btn.classList.add('hidden');
+        btn.classList.remove('inline-flex');
+      }
+    }
+
+    function showLandingStep(stepNum) {
+      const overlay = document.getElementById('landingOverlay');
+      document.getElementById('landingStep1').classList.toggle('hidden', stepNum !== 1);
+      document.getElementById('landingStep2').classList.toggle('hidden', stepNum !== 2);
+      document.getElementById('landingStep3').classList.toggle('hidden', stepNum !== 3);
+      overlay.classList.add('open');
+
+      document.querySelectorAll('[data-step-dot]').forEach(dot => {
+        const active = Number(dot.dataset.stepDot) === stepNum;
+        dot.classList.toggle('w-8', active);
+        dot.classList.toggle('bg-tealaccent-600', active);
+        dot.classList.toggle('w-2', !active);
+        dot.classList.toggle('bg-sand-200', !active);
+      });
+
+      const title = document.getElementById('landingTitle');
+      const subtitle = document.getElementById('landingSubtitle');
+      if (stepNum === 1) {
+        title.textContent = 'Enter Passcode';
+        subtitle.textContent = 'Enter the 6-digit invite passcode to unlock the trip guide.';
+        setTimeout(() => document.getElementById('passcodeInput').focus(), 80);
+      } else if (stepNum === 2) {
+        title.textContent = 'Welcome! What’s your name?';
+        subtitle.textContent = 'We’ll remember your name and sync it to the group sheet.';
+        setTimeout(() => document.getElementById('memberNameInput').focus(), 80);
+      } else if (stepNum === 3) {
+        title.textContent = 'Choose Your Itinerary';
+        subtitle.textContent = 'Select one of the 5 group schedules to personalize your guide.';
+        renderGroupCards('landingGroupOptions', pendingLandingGroup, 'selectLandingGroup');
+      }
+    }
+
+    function renderGroupCards(containerId, activeKey, handlerName) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = LANDING_GROUP_OPTIONS.map(opt => {
+        const isActive = opt.key === activeKey;
+        const classes = isActive
+          ? 'border-2 border-tealaccent-600 bg-tealaccent-50/80 ring-1 ring-tealaccent-200'
+          : 'border border-sand-200 bg-sand-50/70 hover:border-tealaccent-600/60 hover:bg-tealaccent-50/30';
+        return `
+          <button type="button" onclick="${handlerName}('${opt.key}')" class="w-full rounded-xl p-3 text-left transition ${classes}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-extrabold text-forest-900">${opt.title}</span>
+              <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${isActive ? 'bg-tealaccent-600 text-white' : 'bg-white text-stone-600 ring-1 ring-sand-200'}">${opt.dates}</span>
+            </div>
+            <p class="mt-1 text-xs text-stone-600">${opt.desc}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function verifyPasscode() {
+      const input = document.getElementById('passcodeInput');
+      const err = document.getElementById('passcodeError');
+      if ((input.value || '').trim() === ACCESS_PASSCODE) {
+        err.classList.add('hidden');
+        localStorage.setItem(LS_KEYS.passcode, ACCESS_PASSCODE);
+        const savedName = localStorage.getItem(LS_KEYS.name);
+        const savedGroup = localStorage.getItem(LS_KEYS.group);
+        if (!savedName) showLandingStep(2);
+        else if (!savedGroup || !GROUP_CONFIG[savedGroup]) showLandingStep(3);
+        else {
+          selectGroup(savedGroup);
+          updateHeaderProfileBadge();
+          document.getElementById('landingOverlay').classList.remove('open');
+        }
+      } else {
+        err.classList.remove('hidden');
+        input.focus();
+        input.select();
+      }
+    }
+
+    function submitMemberName() {
+      const input = document.getElementById('memberNameInput');
+      const err = document.getElementById('nameError');
+      const formatted = toStartCase(input.value);
+      if (!formatted) { err.classList.remove('hidden'); input.focus(); return; }
+      err.classList.add('hidden');
+      input.value = formatted;
+      localStorage.setItem(LS_KEYS.name, formatted);
+      showLandingStep(3);
+    }
+
+    function selectLandingGroup(groupKey) {
+      pendingLandingGroup = groupKey;
+      document.getElementById('groupError').classList.add('hidden');
+      renderGroupCards('landingGroupOptions', pendingLandingGroup, 'selectLandingGroup');
+    }
+
+    function confirmLandingGroup() {
+      const err = document.getElementById('groupError');
+      if (!pendingLandingGroup || !GROUP_CONFIG[pendingLandingGroup]) { err.classList.remove('hidden'); return; }
+      err.classList.add('hidden');
+      localStorage.setItem(LS_KEYS.group, pendingLandingGroup);
+      selectGroup(pendingLandingGroup);
+      syncMemberToGoogleSheet(localStorage.getItem(LS_KEYS.name) || '', pendingLandingGroup);
+      updateHeaderProfileBadge();
+      document.getElementById('landingOverlay').classList.remove('open');
+    }
+
+    function openProfileEditModal() {
+      pendingEditGroup = localStorage.getItem(LS_KEYS.group) || selectedGroup;
+      document.getElementById('editNameInput').value = localStorage.getItem(LS_KEYS.name) || '';
+      document.getElementById('editNameError').classList.add('hidden');
+      renderGroupCards('editGroupOptions', pendingEditGroup, 'selectEditGroup');
+      document.getElementById('profileEditModal').classList.add('open');
+    }
+
+    function closeProfileEditModal() {
+      document.getElementById('profileEditModal').classList.remove('open');
+    }
+
+    function selectEditGroup(groupKey) {
+      pendingEditGroup = groupKey;
+      renderGroupCards('editGroupOptions', pendingEditGroup, 'selectEditGroup');
+    }
+
+    function saveProfileEdit() {
+      const input = document.getElementById('editNameInput');
+      const err = document.getElementById('editNameError');
+      const formatted = toStartCase(input.value);
+      if (!formatted) { err.classList.remove('hidden'); input.focus(); return; }
+      err.classList.add('hidden');
+      localStorage.setItem(LS_KEYS.name, formatted);
+      localStorage.setItem(LS_KEYS.group, pendingEditGroup);
+      selectGroup(pendingEditGroup);
+      syncMemberToGoogleSheet(formatted, pendingEditGroup);
+      updateHeaderProfileBadge();
+      closeProfileEditModal();
+    }
+
+    document.getElementById('passcodeInput').addEventListener('keydown', e => { if (e.key === 'Enter') verifyPasscode(); });
+    document.getElementById('memberNameInput').addEventListener('keydown', e => { if (e.key === 'Enter') submitMemberName(); });
+    document.getElementById('memberNameInput').addEventListener('blur', e => { e.target.value = toStartCase(e.target.value); });
+    document.getElementById('editNameInput').addEventListener('blur', e => { e.target.value = toStartCase(e.target.value); });
+
+    function initLanding() {
+      const verifiedCode = localStorage.getItem(LS_KEYS.passcode);
+      const savedName = localStorage.getItem(LS_KEYS.name);
+      const savedGroup = localStorage.getItem(LS_KEYS.group);
+      if (verifiedCode !== ACCESS_PASSCODE) { showLandingStep(1); return; }
+      if (!savedName) { showLandingStep(2); return; }
+      if (!savedGroup || !GROUP_CONFIG[savedGroup]) { showLandingStep(3); return; }
+      selectGroup(savedGroup);
+      updateHeaderProfileBadge();
+    }
+
+    // Boot app with local fallback immediately, then fetch live data from Google Sheets
+    renderAll();
+    initLanding();
+    loadContentFromGoogleSheet();
   </script>
 </body>
 </html>
