@@ -1,8 +1,10 @@
 {
+"id": "./",
 "name": "Sabah 2027: Climb, Camp, City & Sea",
 "short_name": "Sabah 2027",
 "description": "Group travel guide for Sabah 2027 (March 19–29, 2027).",
-"start_url": "./index.html",
+"start_url": "./",
+"scope": "./",
 "display": "standalone",
 "background_color": "#f8f6f2",
 "theme_color": "#122e22",
@@ -17,7 +19,13 @@
 "src": "https://cdn-icons-png.flaticon.com/512/9140/9140319.png",
 "sizes": "512x512",
 "type": "image/png",
-"purpose": "any maskable"
+"purpose": "any"
+},
+{
+"src": "https://cdn-icons-png.flaticon.com/512/9140/9140319.png",
+"sizes": "512x512",
+"type": "image/png",
+"purpose": "maskable"
 }
 ]
 }
