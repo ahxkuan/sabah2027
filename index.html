@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sabah 2027: Climb, Camp & Sea</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            forest: {
+              50: '#f1f7f4',
+              100: '#dcebe3',
+              200: '#b8d7c6',
+              600: '#2d6a4f',
+              700: '#22543d',
+              800: '#1b4332',
+              900: '#122e22',
+            },
+            sand: {
+              50: '#f8f6f2',
+              100: '#f1ede4',
+              200: '#e5e0d5',
+              300: '#d4ccb9',
+            },
+            tealaccent: {
+              50: '#eef8f7',
+              100: '#d5eeec',
+              200: '#abddd9',
+              600: '#0f766e',
+              700: '#0d605a',
+              800: '#115e59',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f8f6f2;
+      color: #1f2937;
+    }
+    /* Hide inactive subpages */
+    .subpage {
+      display: none;
+      animation: fadeIn 0.22s ease-out;
+    }
+    .subpage.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Highlight pulse animation when cross-linking */
+    @keyframes highlightPulse {
+      0% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.55); border-color: #0f766e; }
+      50% { box-shadow: 0 0 0 8px rgba(15, 118, 110, 0.18); border-color: #0f766e; }
+      100% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0); }
+    }
+    .pulse-highlight {
+      animation: highlightPulse 1.3s ease-out 2;
+      border-color: #0f766e !important;
+    }
+    /* Bottom nav safe area spacing */
+    .bottom-nav-shadow {
+      box-shadow: 0 -6px 24px -8px rgba(18, 46, 34, 0.14);
+    }
+    /* Gantt Matrix CSS Grid with full-width visible horizontal gridlines */
+    .gantt-grid {
+      display: grid;
+      grid-template-columns: 86px 265px repeat(5, minmax(96px, 1fr));
+      grid-template-rows: auto repeat(11, minmax(68px, auto));
+      min-width: 831px;
+    }
+    .gantt-bar-wrap {
+      padding: 4px 6px;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .gantt-bar {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px 4px;
+      backdrop-filter: blur(1px);
+      -webkit-backdrop-filter: blur(1px);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-sand-50 text-stone-800 antialiased pb-28">
+
+  <!-- Minimal Sleek Hero Header -->
+  <header class="bg-gradient-to-br from-forest-900 via-forest-800 to-tealaccent-800 text-white">
+    <div class="mx-auto max-w-5xl px-5 py-9 sm:px-8 sm:py-12">
+      <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-tealaccent-200">Group Travel Guide</p>
+      <h1 class="mt-2 text-2xl font-extrabold tracking-tight sm:text-4xl">
+        Sabah 2027: Climb, Camp &amp; Sea
+      </h1>
+      <p class="mt-2 text-sm font-medium text-forest-100/90 sm:text-base">
+        March 19–29, 2027 · Kundasang · Kota Belud · Kokol Hill · Kota Kinabalu
+      </p>
+    </div>
+  </header>
+
+  <!-- Main Content Area (Only ONE subpage visible at a time) -->
+  <main class="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
+
+    <!-- ============================================================ -->
+    <!-- SUBPAGE 1: OVERVIEW                                          -->
+    <!-- ============================================================ -->
+    <section id="page-overview" class="subpage active space-y-6">
+      <!-- Gantt-style Entry x Exit Matrix (CSS Grid so horizontal gridlines show through semi-transparent bars) -->
+      <div class="overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+          <div class="gantt-grid text-left text-xs sm:text-sm">
+
+            <!-- HEADER ROW (Row 1) -->
+            <div style="grid-row: 1; grid-column: 1;" class="sticky left-0 z-30 flex items-end border-r border-forest-800 bg-forest-900 px-3 py-3.5 text-[11px] font-bold uppercase tracking-wider text-forest-100">
+              Date
+            </div>
+            <div style="grid-row: 1; grid-column: 2;" class="sticky left-[86px] z-30 flex items-end border-r border-forest-700 bg-forest-900 px-3.5 py-3.5 text-[11px] font-bold uppercase tracking-wider text-white shadow-[4px_0_12px_-4px_rgba(0,0,0,0.2)]">
+              Location &amp; Brief Activities
+            </div>
+            <div style="grid-row: 1; grid-column: 3;" class="flex items-center justify-center border-r border-forest-800 bg-forest-900 px-2 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white">Group A</div>
+            <div style="grid-row: 1; grid-column: 4;" class="flex items-center justify-center border-r border-forest-800 bg-forest-900 px-2 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white">Group B</div>
+            <div style="grid-row: 1; grid-column: 5;" class="flex items-center justify-center border-r border-forest-800 bg-forest-900 px-2 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white">Group C</div>
+            <div style="grid-row: 1; grid-column: 6;" class="flex items-center justify-center border-r border-forest-800 bg-forest-900 px-2 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white">Group D</div>
+            <div style="grid-row: 1; grid-column: 7;" class="flex items-center justify-center bg-forest-900 px-2 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white">Group E</div>
+
+            <!-- FULL-WIDTH BACKGROUND BANDS + HORIZONTAL GRIDLINES (Rows 2..12) -->
+            <!-- Band 1: 3/19 - 3/21 (soft slate-blue) -->
+            <div style="grid-row: 2; grid-column: 1 / -1;" class="z-0 border-b border-slate-300/90 bg-[#f0f4f8]"></div>
+            <div style="grid-row: 3; grid-column: 1 / -1;" class="z-0 border-b border-slate-300/90 bg-[#f0f4f8]"></div>
+            <div style="grid-row: 4; grid-column: 1 / -1;" class="z-0 border-b border-slate-300/90 bg-[#f0f4f8]"></div>
+            <!-- Band 2: 3/22 - 3/23 (soft amber) -->
+            <div style="grid-row: 5; grid-column: 1 / -1;" class="z-0 border-b border-amber-300/90 bg-[#fffbeb]"></div>
+            <div style="grid-row: 6; grid-column: 1 / -1;" class="z-0 border-b border-amber-300/90 bg-[#fffbeb]"></div>
+            <!-- Band 3: 3/24 - 3/25 (soft emerald) -->
+            <div style="grid-row: 7; grid-column: 1 / -1;" class="z-0 border-b border-emerald-300/90 bg-[#ecfdf5]"></div>
+            <div style="grid-row: 8; grid-column: 1 / -1;" class="z-0 border-b border-emerald-300/90 bg-[#ecfdf5]"></div>
+            <!-- Band 4: 3/26 - 3/29 (soft cyan) -->
+            <div style="grid-row: 9; grid-column: 1 / -1;" class="z-0 border-b border-cyan-300/90 bg-[#ecfeff]"></div>
+            <div style="grid-row: 10; grid-column: 1 / -1;" class="z-0 border-b border-cyan-300/90 bg-[#ecfeff]"></div>
+            <div style="grid-row: 11; grid-column: 1 / -1;" class="z-0 border-b border-cyan-300/90 bg-[#ecfeff]"></div>
+            <div style="grid-row: 12; grid-column: 1 / -1;" class="z-0 bg-[#ecfeff]"></div>
+
+            <!-- VERTICAL COLUMN DIVIDERS (spans full body height underneath bars) -->
+            <div style="grid-row: 2 / 13; grid-column: 3;" class="z-0 border-r border-stone-300/50"></div>
+            <div style="grid-row: 2 / 13; grid-column: 4;" class="z-0 border-r border-stone-300/50"></div>
+            <div style="grid-row: 2 / 13; grid-column: 5;" class="z-0 border-r border-stone-300/50"></div>
+            <div style="grid-row: 2 / 13; grid-column: 6;" class="z-0 border-r border-stone-300/50"></div>
+
+            <!-- STICKY DATE & LOCATION CELLS (z-20) -->
+            <!-- 3/19 Fri -->
+            <div style="grid-row: 2; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-3 py-3 font-bold text-slate-900">
+              3/19<span class="text-[11px] font-semibold text-slate-500">Fri</span>
+            </div>
+            <div style="grid-row: 2; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+              <p class="font-bold text-slate-900">Arrival (KKIA) → Bundu Tuhan</p>
+              <button type="button" onclick="goToStay('stay-konunukan')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/85 px-2 py-0.5 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
+                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20h14V9.5M9 20v-5h6v5"/></svg>
+                <span>Konunukan Garden</span>
+              </button>
+            </div>
+
+            <!-- 3/20 Sat -->
+            <div style="grid-row: 3; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-3 py-3 font-bold text-slate-900">
+              3/20<span class="text-[11px] font-semibold text-slate-500">Sat</span>
+            </div>
+            <div style="grid-row: 3; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+              <p class="font-bold text-slate-900">Mt Kinabalu (Day 1)</p>
+              <button type="button" onclick="goToStay('stay-panalaban')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/85 px-2 py-0.5 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
+                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20h14V9.5M9 20v-5h6v5"/></svg>
+                <span>Panalaban basecamp</span>
+              </button>
+            </div>
+
+            <!-- 3/21 Sun -->
+            <div style="grid-row: 4; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-3 py-3 font-bold text-slate-900">
+              3/21<span class="text-[11px] font-semibold text-slate-500">Sun</span>
+            </div>
+            <div style="grid-row: 4; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+              <p class="font-bold text-slate-900">Mt Kinabalu (Day 2)</p>
+              <button type="button" onclick="goToStay('stay-layang')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/85 px-2 py-0.5 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
+                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20h14V9.5M9 20v-5h6v5"/></svg>
+                <span>Layang-layang basecamp</span>
+              </button>
+            </div>
+
+            <!-- 3/22 Mon -->
+            <div style="grid-row: 5; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-b border-r border-amber-300/90 bg-[#fffbeb] px-3 py-3 font-bold text-amber-950">
+              3/22<span class="text-[11px] font-semibold text-amber-700">Mon</span>
+            </div>
+            <div style="grid-row: 5; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-b border-r border-amber-300/90 bg-[#fffbeb] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+              <p class="font-bold text-amber-950">Mt Kinabalu (Day 3) → Bundu Tuhan</p>
+              <button type="button" onclick="goToStay('stay-konunukan')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-amber-900 ring-1 ring-amber-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
+                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20h14V9.5M9 20v-5h6v5"/></svg>
+                <span>Konunukan Garden</span>
+              </button>
+            </div>
+
+            <!-- 3/23 Tue -->
+            <div style="grid-row: 6; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-b border-r border-amber-300/90 bg-[#fffbeb] px-3 py-3 font-bold text-amber-950">
+              3/23<span class="text-[11px] font-semibold text-amber-700">Tue</span>
+            </div>
+            <div style="grid-row: 6; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-b border-r border-amber-300/90 bg-[#fffbeb] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+              <p class="font-bold text-amber-950">Bundu Tuhan → Kundasang</p>
+              <button type="button" onclick="goToStay('stay-alawa')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-amber-900 ring-1 ring-amber-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
+                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 19L12 5l9 14H3zm9-14v14"/></svg>
+                <span>Alawa D' Kundasang</span>
+              </button>
+            </div>
+
+            <!-- 3/24 Wed -->
+            <div style="grid-row: 7; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-b border-r border-emerald-300/90 bg-[#ecfdf5] px-3 py-3 font-bold text-emerald-950">
+              3/24<span class="text-[11px] font-semibold text-emerald-700">Wed</span>
+            </div>
+            <div style="grid-row: 7; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-b border-r border-emerald-300/90 bg-[#ecfdf5] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+              <p class="font-bold text-emerald-950">Kundasang → Melangkap</p>
+              <button type="button" onclick="goToStay('stay-polumpung')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-emerald-900 ring-1 ring-emerald-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
+                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 19L12 5l9 14H3zm9-14v14"/></svg>
+                <span>Polumpung Melangkap campsite</span>
+              </button>
+            </div>
+
+            <!-- 3/25 Thu -->
+            <div style="grid-row: 8; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-b border-r border-emerald-300/90 bg-[#ecfdf5] px-3 py-3 font-bold text-emerald-950">
+              3/25<span class="text-[11px] font-semibold text-emerald-700">Thu</span>
+            </div>
+            <div style="grid-row: 8; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-b border-r border-emerald-300/90 bg-[#ecfdf5] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+              <p class="font-bold text-emerald-950">Melangkap → Kokol</p>
+              <button type="button" onclick="goToStay('stay-kokol')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-emerald-900 ring-1 ring-emerald-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
+                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 19L12 5l9 14H3zm9-14v14"/></svg>
+                <span>Kokolmamahill campsite</span>
+              </button>
+            </div>
+
+            <!-- 3/26 Fri -->
+            <div style="grid-row: 9; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-3 py-3 font-bold text-cyan-950">
+              3/26<span class="text-[11px] font-semibold text-cyan-700">Fri</span>
+            </div>
+            <div style="grid-row: 9; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+              <p class="font-bold text-cyan-950">Kokol → Kota Kinabalu</p>
+              <button type="button" onclick="goToStay('stay-imago')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-cyan-900 ring-1 ring-cyan-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
+                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 21V5a2 2 0 012-2h12a2 2 0 012 2v16M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1M2 21h20"/></svg>
+                <span>M14@Imago Loft D</span>
+              </button>
+            </div>
+
+            <!-- 3/27 Sat -->
+            <div style="grid-row: 10; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-3 py-3 font-bold text-cyan-950">
+              3/27<span class="text-[11px] font-semibold text-cyan-700">Sat</span>
+            </div>
+            <div style="grid-row: 10; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+              <p class="font-bold text-cyan-950">Kota Kinabalu (Mengalum Island)</p>
+              <button type="button" onclick="goToStay('stay-imago')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-cyan-900 ring-1 ring-cyan-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
+                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 21V5a2 2 0 012-2h12a2 2 0 012 2v16M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1M2 21h20"/></svg>
+                <span>M14@Imago Loft D</span>
+              </button>
+            </div>
+
+            <!-- 3/28 Sun -->
+            <div style="grid-row: 11; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-3 py-3 font-bold text-cyan-950">
+              3/28<span class="text-[11px] font-semibold text-cyan-700">Sun</span>
+            </div>
+            <div style="grid-row: 11; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+              <p class="font-bold text-cyan-950">Kota Kinabalu</p>
+              <button type="button" onclick="goToStay('stay-imago')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-cyan-900 ring-1 ring-cyan-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
+                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 21V5a2 2 0 012-2h12a2 2 0 012 2v16M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1M2 21h20"/></svg>
+                <span>M14@Imago Loft D</span>
+              </button>
+            </div>
+
+            <!-- 3/29 Mon -->
+            <div style="grid-row: 12; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-r border-cyan-300/90 bg-[#ecfeff] px-3 py-3 font-bold text-cyan-950">
+              3/29<span class="text-[11px] font-semibold text-cyan-700">Mon</span>
+            </div>
+            <div style="grid-row: 12; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-r border-cyan-300/90 bg-[#ecfeff] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+              <p class="font-bold text-cyan-950">Departure (KKIA)</p>
+            </div>
+
+            <!-- SEMI-TRANSPARENT OVERLAY CAPSULE BARS (Gridlines clearly visible underneath!) -->
+            <!-- Group A: 3/19 (row 2) to FULL BOTTOM of 3/29 (row 13 line) -->
+            <div style="grid-row: 2 / 13; grid-column: 3;" class="gantt-bar-wrap">
+              <div class="gantt-bar border border-forest-800/40 text-forest-900 shadow-sm" style="background: rgba(34, 84, 61, 0.42);">
+                <div class="leading-snug drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
+                  <span class="block text-xs font-extrabold tracking-wide">11D10N</span>
+                  <span class="mt-0.5 block text-[10px] font-bold">(3/19–3/29)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group B: 3/19 (row 2) to FULL BOTTOM of 3/26 (row 10 line) -->
+            <div style="grid-row: 2 / 10; grid-column: 4;" class="gantt-bar-wrap">
+              <div class="gantt-bar border border-teal-700/40 text-teal-950 shadow-sm" style="background: rgba(13, 148, 136, 0.40);">
+                <div class="leading-snug drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
+                  <span class="block text-xs font-extrabold tracking-wide">8D7N</span>
+                  <span class="mt-0.5 block text-[10px] font-bold">(3/19–3/26)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group C: 3/19 (row 2) to FULL BOTTOM of 3/24 (row 8 line) -->
+            <div style="grid-row: 2 / 8; grid-column: 5;" class="gantt-bar-wrap">
+              <div class="gantt-bar border border-emerald-700/40 text-emerald-950 shadow-sm" style="background: rgba(5, 150, 105, 0.38);">
+                <div class="leading-snug drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
+                  <span class="block text-xs font-extrabold tracking-wide">6D5N</span>
+                  <span class="mt-0.5 block text-[10px] font-bold">(3/19–3/24)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group D: 3/22 (row 5) to FULL BOTTOM of 3/29 (row 13 line) -->
+            <div style="grid-row: 5 / 13; grid-column: 6;" class="gantt-bar-wrap">
+              <div class="gantt-bar border border-sky-700/40 text-sky-950 shadow-sm" style="background: rgba(2, 132, 199, 0.36);">
+                <div class="leading-snug drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
+                  <span class="block text-xs font-extrabold tracking-wide">8D7N</span>
+                  <span class="mt-0.5 block text-[10px] font-bold">(3/22–3/29)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group E: 3/22 (row 5) to FULL BOTTOM of 3/26 (row 10 line) -->
+            <div style="grid-row: 5 / 10; grid-column: 7;" class="gantt-bar-wrap">
+              <div class="gantt-bar border border-amber-600/45 text-amber-950 shadow-sm" style="background: rgba(217, 119, 6, 0.34);">
+                <div class="leading-snug drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
+                  <span class="block text-xs font-extrabold tracking-wide">5D4N</span>
+                  <span class="mt-0.5 block text-[10px] font-bold">(3/22–3/26)</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SUBPAGE 2: DAILY ITINERARY                                   -->
+    <!-- ============================================================ -->
+    <section id="page-itinerary" class="subpage space-y-5">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 class="text-xl font-extrabold text-forest-900 sm:text-2xl">Daily Itinerary</h2>
+          <p class="text-xs text-stone-500 sm:text-sm">Tap any <span class="font-semibold text-tealaccent-700">teal activity link</span> to jump straight to pricing &amp; details.</p>
+        </div>
+      </div>
+
+      <div id="itineraryList" class="space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SUBPAGE 3: ACCOMMODATIONS                                    -->
+    <!-- ============================================================ -->
+    <section id="page-accommodations" class="subpage space-y-5">
+      <div>
+        <h2 class="text-xl font-extrabold text-forest-900 sm:text-2xl">Accommodations &amp; Campsites</h2>
+        <p class="mt-1 text-xs text-stone-500 sm:text-sm">All tent rentals are arranged on-site. Tap any stay date badge to jump to that day in the Itinerary.</p>
+      </div>
+
+      <div id="staysGrid" class="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SUBPAGE 4: FLIGHT & TRANSPORTATION                           -->
+    <!-- ============================================================ -->
+    <section id="page-transport" class="subpage space-y-6">
+      <div>
+        <h2 class="text-xl font-extrabold text-forest-900 sm:text-2xl">Flight &amp; Transportation</h2>
+        <p class="mt-1 text-xs text-stone-500 sm:text-sm">Fare matrix, side-by-side car rental comparison, and fuel/parking estimates.</p>
+      </div>
+
+      <!-- Section A: Flight Options by Entry/Exit Matrix -->
+      <div class="overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-sm">
+        <div class="border-b border-sand-200 px-5 py-4">
+          <h3 class="text-base font-bold text-forest-900">A. Flight Options by Entry / Exit Matrix</h3>
+          <p class="mt-0.5 text-xs text-stone-500">Reference booked fare: KUL–BKI round-trip <strong>RM 522/pax</strong> (incl. 10 kg checked baggage).</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[640px] text-left text-sm">
+            <thead class="bg-forest-800 text-xs font-semibold uppercase tracking-wider text-forest-100">
+              <tr>
+                <th class="px-5 py-3">Group</th>
+                <th class="px-5 py-3">Dates</th>
+                <th class="px-5 py-3">Reference Fare</th>
+                <th class="px-5 py-3">Flight Timing &amp; Notes</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-sand-200 text-xs sm:text-sm">
+              <tr>
+                <td class="px-5 py-3.5 font-bold text-forest-900">A · Full Trip</td>
+                <td class="whitespace-nowrap px-5 py-3.5 text-stone-600">3/19 – 3/29 (11D10N)</td>
+                <td class="whitespace-nowrap px-5 py-3.5 font-bold text-tealaccent-700">RM 522 / pax</td>
+                <td class="px-5 py-3.5 text-stone-600">Incl. 10 kg bag · Return flight Mon 3/29 at <strong>2:50 PM</strong></td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3.5 font-bold text-forest-900">B · Climb + Highland + Camp</td>
+                <td class="whitespace-nowrap px-5 py-3.5 text-stone-600">3/19 – 3/26 (8D7N)</td>
+                <td class="whitespace-nowrap px-5 py-3.5 font-bold text-tealaccent-700">RM 522 / pax*</td>
+                <td class="px-5 py-3.5 text-stone-600">Departs KKIA 3/26 after Kokolmamahill pack-down (*fare ref.)</td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3.5 font-bold text-forest-900">C · Climb + Highland</td>
+                <td class="whitespace-nowrap px-5 py-3.5 text-stone-600">3/19 – 3/24 (6D5N)</td>
+                <td class="whitespace-nowrap px-5 py-3.5 font-bold text-tealaccent-700">RM 522 / pax*</td>
+                <td class="px-5 py-3.5 text-stone-600">Departs KKIA 3/24 afternoon after Alawa pack-down (*fare ref.)</td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3.5 font-bold text-forest-900">D · Highland + Camp + City &amp; Sea</td>
+                <td class="whitespace-nowrap px-5 py-3.5 text-stone-600">3/22 – 3/29 (8D7N)</td>
+                <td class="whitespace-nowrap px-5 py-3.5 font-bold text-tealaccent-700">RM 522 / pax*</td>
+                <td class="px-5 py-3.5 text-stone-600">Arrives 3/22, reunites at Bundu Tuhan · Return Mon 3/29 at <strong>2:50 PM</strong></td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3.5 font-bold text-forest-900">E · Highland + Camp</td>
+                <td class="whitespace-nowrap px-5 py-3.5 text-stone-600">3/22 – 3/26 (5D4N)</td>
+                <td class="whitespace-nowrap px-5 py-3.5 font-bold text-tealaccent-700">RM 522 / pax*</td>
+                <td class="px-5 py-3.5 text-stone-600">Arrives 3/22, departs KKIA 3/26 after Kokolmamahill (*fare ref.)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section B: Car Rental Side-by-Side Comparison -->
+      <div class="space-y-3">
+        <h3 class="text-base font-bold text-forest-900">B. Car Rental — 2 Options Comparison</h3>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <!-- Option 1 -->
+          <div class="rounded-2xl border border-sand-200 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="rounded-full bg-sand-100 px-3 py-1 text-xs font-bold text-stone-700">Option 1</span>
+              <span class="text-xs font-semibold text-stone-500">7+7 Days + Transfer</span>
+            </div>
+            <h4 class="mt-3 text-lg font-bold text-forest-900">Avanza (7d) + Myvi (7d) + Transfer</h4>
+            <div class="mt-4 space-y-2.5 text-sm">
+              <div class="flex justify-between border-b border-sand-100 pb-2">
+                <span class="text-stone-600">Toyota Avanza (7 days × RM 220)</span>
+                <span class="font-semibold text-forest-900">RM 1,540</span>
+              </div>
+              <div class="flex justify-between border-b border-sand-100 pb-2">
+                <span class="text-stone-600">Perodua Myvi (7 days × RM 150)</span>
+                <span class="font-semibold text-forest-900">RM 1,050</span>
+              </div>
+              <div class="flex justify-between border-b border-sand-100 pb-2">
+                <span class="text-stone-600">Climbers’ transfer (3/19–3/22 est.)</span>
+                <span class="font-semibold text-forest-900">RM 300 – 450</span>
+              </div>
+              <div class="flex justify-between pt-1 text-base font-extrabold text-forest-900">
+                <span>Subtotal</span>
+                <span>RM 2,890 – 3,040</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Option 2 (Recommended) -->
+          <div class="relative rounded-2xl border-2 border-tealaccent-600 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="rounded-full bg-tealaccent-600 px-3 py-1 text-xs font-bold text-white">Option 2 · Recommended</span>
+              <span class="text-xs font-semibold text-tealaccent-700">Full Flexibility</span>
+            </div>
+            <h4 class="mt-3 text-lg font-bold text-forest-900">Avanza (10d) + Myvi (7d)</h4>
+            <div class="mt-4 space-y-2.5 text-sm">
+              <div class="flex justify-between border-b border-sand-100 pb-2">
+                <span class="text-stone-600">Toyota Avanza (10 days × RM 200)</span>
+                <span class="font-semibold text-forest-900">RM 2,000</span>
+              </div>
+              <div class="flex justify-between border-b border-sand-100 pb-2">
+                <span class="text-stone-600">Perodua Myvi (7 days × RM 150)</span>
+                <span class="font-semibold text-forest-900">RM 1,050</span>
+              </div>
+              <div class="flex justify-between border-b border-sand-100 pb-2">
+                <span class="text-stone-600">Climbers’ transfer (Avanza covers 3/19–3/29)</span>
+                <span class="font-semibold text-emerald-700">RM 0</span>
+              </div>
+              <div class="flex justify-between pt-1 text-base font-extrabold text-forest-900">
+                <span>Subtotal</span>
+                <span>RM 3,050</span>
+              </div>
+            </div>
+            <p class="mt-3 rounded-xl bg-tealaccent-50 px-3 py-2 text-xs font-medium text-tealaccent-800">
+              Lower daily Avanza rate (RM 200 vs RM 220) and zero hassle waiting for private transfers during 3/19–3/22.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section C: Petrol, Parking & Grand Total -->
+      <div class="rounded-2xl border border-sand-200 bg-white p-5 shadow-sm sm:p-6">
+        <h3 class="text-base font-bold text-forest-900">C. Estimated Petrol, Parking &amp; Grand Total</h3>
+        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="rounded-xl border border-sand-200 bg-sand-50/70 p-4 text-sm">
+            <p class="font-bold text-forest-900">Fuel Estimate (~650–800 km total)</p>
+            <p class="mt-1 text-xs text-stone-600">KK → Kundasang → Kota Belud → Kokol → KK + city driving (RON95 @ RM 2.05/L across 2 vehicles).</p>
+            <p class="mt-2 text-lg font-extrabold text-tealaccent-700">RM 220 – RM 280</p>
+            <p class="text-[11px] text-stone-500">~RM 110–140 per vehicle</p>
+          </div>
+          <div class="rounded-xl border border-sand-200 bg-sand-50/70 p-4 text-sm">
+            <p class="font-bold text-forest-900">Parking &amp; Jetty Fees</p>
+            <p class="mt-1 text-xs text-stone-600">Imago Mall, South Jetty / Sutera, Gaya St, Kinabalu Park &amp; viewpoints.</p>
+            <p class="mt-2 text-lg font-extrabold text-tealaccent-700">RM 80 – RM 120</p>
+            <p class="text-[11px] text-stone-500">Total across both vehicles</p>
+          </div>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 gap-3 border-t border-sand-200 pt-5 sm:grid-cols-2">
+          <div class="rounded-xl bg-sand-100 p-4">
+            <p class="text-xs font-bold uppercase tracking-wider text-stone-500">Grand Total · Option 1</p>
+            <p class="mt-1 text-xl font-extrabold text-forest-900">RM 3,190 – RM 3,440</p>
+            <p class="mt-0.5 text-xs text-stone-600">÷ 9 pax ≈ <strong>RM 354 – RM 382 / pax</strong></p>
+          </div>
+          <div class="rounded-xl bg-forest-900 p-4 text-white">
+            <p class="text-xs font-bold uppercase tracking-wider text-tealaccent-200">Grand Total · Option 2</p>
+            <p class="mt-1 text-xl font-extrabold">RM 3,350 – RM 3,450</p>
+            <p class="mt-0.5 text-xs text-forest-100/90">÷ 9 pax ≈ <strong>RM 372 – RM 383 / pax</strong></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SUBPAGE 5: ACTIVITIES                                        -->
+    <!-- ============================================================ -->
+    <section id="page-activities" class="subpage space-y-5">
+      <div>
+        <h2 class="text-xl font-extrabold text-forest-900 sm:text-2xl">Key Activities &amp; Pricing</h2>
+        <p class="mt-1 text-xs text-stone-500 sm:text-sm">Tap any <span class="font-semibold text-forest-800">Date Badge</span> to jump directly back to that day in the Itinerary.</p>
+      </div>
+
+      <div id="activitiesGrid" class="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Fixed Bottom Navigation Bar (5 Independent Subpage Tabs) -->
+  <nav aria-label="Bottom navigation" class="bottom-nav-shadow fixed bottom-0 left-0 right-0 z-40 border-t border-sand-200 bg-white/95 backdrop-blur-md">
+    <div class="mx-auto grid max-w-2xl grid-cols-5">
+      <button type="button" data-tab="overview" class="nav-tab flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-bold text-forest-800 transition">
+        <span class="nav-icon-wrap flex h-8 w-12 items-center justify-center rounded-full bg-forest-100 text-forest-800 transition">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+        </span>
+        <span>Overview</span>
+      </button>
+
+      <button type="button" data-tab="itinerary" class="nav-tab flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-semibold text-stone-500 transition">
+        <span class="nav-icon-wrap flex h-8 w-12 items-center justify-center rounded-full transition">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="17" rx="2" />
+            <path stroke-linecap="round" d="M8 2v4M16 2v4M3 10h18" />
+          </svg>
+        </span>
+        <span>Itinerary</span>
+      </button>
+
+      <button type="button" data-tab="accommodations" class="nav-tab flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-semibold text-stone-500 transition">
+        <span class="nav-icon-wrap flex h-8 w-12 items-center justify-center rounded-full transition">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 18v-5a2 2 0 012-2h14a2 2 0 012 2v5M3 15h18M7 11V9a2 2 0 012-2h6a2 2 0 012 2v2" />
+          </svg>
+        </span>
+        <span>Stays</span>
+      </button>
+
+      <button type="button" data-tab="transport" class="nav-tab flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-semibold text-stone-500 transition">
+        <span class="nav-icon-wrap flex h-8 w-12 items-center justify-center rounded-full transition">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l2-5h10l2 5M4 13h16v4a1 1 0 01-1 1h-1a1 1 0 01-1-1v-1H7v1a1 1 0 01-1 1H5a1 1 0 01-1-1v-4z" />
+            <circle cx="7.5" cy="15" r="0.75" fill="currentColor" />
+            <circle cx="16.5" cy="15" r="0.75" fill="currentColor" />
+          </svg>
+        </span>
+        <span>Transport</span>
+      </button>
+
+      <button type="button" data-tab="activities" class="nav-tab flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-semibold text-stone-500 transition">
+        <span class="nav-icon-wrap flex h-8 w-12 items-center justify-center rounded-full transition">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 19l6-10 4 6 3-4 5 8H3z" />
+          </svg>
+        </span>
+        <span>Activities</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // Helper to generate clickable teal activity pill
+    function actPill(id, label) {
+      return `<button type="button" onclick="goToActivity('${id}')" class="inline-flex items-center gap-1 rounded-full border border-tealaccent-200 bg-tealaccent-50 px-2.5 py-0.5 text-xs font-semibold text-tealaccent-700 transition hover:bg-tealaccent-600 hover:text-white active:scale-95">
+        <span>${label}</span>
+        <svg class="h-3 w-3 opacity-80" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </button>`;
+    }
+
+    // --- 11-Day Daily Itinerary Data (NO Group Note) ---
+    const daysData = [
+      {
+        id: 'day-3-19', day: 1, date: 'Fri, 3/19', title: 'Arrival (KKIA) → Bundu Tuhan',
+        morning: 'Arrive KKIA (BKI), pick up rental car / transfer.',
+        afternoon: 'Drive to Bundu Tuhan (~2 hrs), stop at Pekan Nabalu viewpoint & snacks.',
+        night: 'Early dinner, pack check & rest before climb.',
+        overnight: 'Konunukan Garden'
+      },
+      {
+        id: 'day-3-20', day: 2, date: 'Sat, 3/20', title: 'Mt Kinabalu (Day 1)',
+        morning: `Kinabalu Park HQ registration & transfer to Timpohon Gate for ${actPill('act-kinabalu', 'Mount Kinabalu 3D2N Climb')}.`,
+        afternoon: `${actPill('act-kinabalu', 'Mount Kinabalu Climb Day 1')} — hike 6 km to Panalaban Basecamp (3,272m).`,
+        night: 'Buffet dinner & early sleep at Panalaban.',
+        overnight: 'Panalaban basecamp'
+      },
+      {
+        id: 'day-3-21', day: 3, date: 'Sun, 3/21', title: 'Mt Kinabalu (Day 2)',
+        morning: `2:00 AM summit push to Low’s Peak (4,095.2m) for sunrise · ${actPill('act-kinabalu', 'Mount Kinabalu 3D2N Climb')}.`,
+        afternoon: 'Descend ~4.7 km back to Layang-layang basecamp (KM 4, 2,072m).',
+        night: 'Hot shower, heated bed & recovery dinner.',
+        overnight: 'Layang-layang basecamp'
+      },
+      {
+        id: 'day-3-22', day: 4, date: 'Mon, 3/22', title: 'Mt Kinabalu (Day 3) → Bundu Tuhan',
+        morning: `Finish remaining 4 km descent to Timpohon Gate · ${actPill('act-kinabalu', 'Mount Kinabalu 3D2N Climb')}.`,
+        afternoon: 'Kinabalu Park HQ certificate collection & lunch; reunite at Bundu Tuhan.',
+        night: 'Relaxed celebration dinner.',
+        overnight: 'Konunukan Garden'
+      },
+      {
+        id: 'day-3-23', day: 5, date: 'Tue, 3/23', title: 'Bundu Tuhan → Kundasang',
+        morning: `${actPill('act-desa', 'Desa Dairy Farm')} & ${actPill('act-sosodikon', 'Sosodikon Hill')} (optional nearby stop: ${actPill('act-poring', 'Poring Hot Spring')}).`,
+        afternoon: "Check in at Alawa D' Kundasang (pre-pitched tent / dome / room).",
+        night: 'BBQ & highland sunset dinner.',
+        overnight: "Alawa D' Kundasang"
+      },
+      {
+        id: 'day-3-24', day: 6, date: 'Wed, 3/24', title: 'Kundasang → Melangkap',
+        morning: 'Pack down Alawa; early-exit group heads to KKIA.',
+        afternoon: 'Drive to Melangkap (Kota Belud) & check in at Polumpung Melangkap campsite.',
+        night: 'River swim, BBQ/cooking & campfire.',
+        overnight: 'Polumpung Melangkap campsite'
+      },
+      {
+        id: 'day-3-25', day: 7, date: 'Thu, 3/25', title: 'Melangkap → Kokol',
+        morning: 'Morning river views of Mt. Kinabalu & pack down.',
+        afternoon: 'Drive south to Kokol Hill & check in at Kokolmamahill campsite.',
+        night: 'KK city lights panorama, sunset & hilltop camping.',
+        overnight: 'Kokolmamahill campsite'
+      },
+      {
+        id: 'day-3-26', day: 8, date: 'Fri, 3/26', title: 'Kokol → Kota Kinabalu',
+        morning: 'Pack down Kokolmamahill campsite; early-exit group heads to KKIA.',
+        afternoon: 'Drive to KK, check in M14@Imago Loft D (3:00 PM), hot showers, laundry & Imago Mall.',
+        night: `${actPill('act-tanjungaru', 'Tanjung Aru Beach Sunset')} (5:30 PM) → Welcome / Sasa Seafood → ${actPill('act-apiapi', 'Api-Api Night Market')}.`,
+        overnight: 'M14@Imago Loft D'
+      },
+      {
+        id: 'day-3-27', day: 9, date: 'Sat, 3/27', title: 'Kota Kinabalu (Mengalum Island)',
+        morning: `7:15 AM drive 2 vehicles to departure jetty (South Jetty / Sutera Harbour / DBKK per voucher) → 8:00 AM speedboat to ${actPill('act-mengalum', 'Mengalum Island')}.`,
+        afternoon: `2 guided snorkelling sessions, buffet lunch, beach & kayaks; return ~3:30–4:30 PM (${actPill('act-mengalum', 'Details')}).`,
+        night: `Hot showers & nap at M14@Imago Loft D → Sin Kee Bak Kut Teh / Port View Seafood → optional ${actPill('act-apiapi', 'Api-Api Night Market')}.`,
+        overnight: 'M14@Imago Loft D'
+      },
+      {
+        id: 'day-3-28', day: 10, date: 'Sun, 3/28', title: 'Kota Kinabalu',
+        morning: `${actPill('act-gaya', 'Gaya Street Sunday Market')} (7:30–10:30 AM) + kopitiam breakfast (Yee Fung Laksa / Fatt Kee).`,
+        afternoon: `Option A: ${actPill('act-marimari', 'Mari Mari Cultural Village')} (2:00 PM session) / Option B: Signal Hill, Sabah State Museum, KK City Mosque, cafes & massages.`,
+        night: 'Filipino Handicraft Market → farewell dinner near Imago / Waterfront → pack up.',
+        overnight: 'M14@Imago Loft D'
+      },
+      {
+        id: 'day-3-29', day: 11, date: 'Mon, 3/29', title: 'Departure (KKIA)',
+        morning: 'Sleep in → brunch (Foo Phing Dim Sum / Borneo Pan Mee / Sri Latha Curry House) + last-minute Imago snacks.',
+        afternoon: '11:30 AM checkout from M14@Imago Loft D → return cars at KKIA (BKI) → 2:50 PM flight home.',
+        night: '—',
+        overnight: 'Home (Flight KUL)'
+      }
+    ];
+
+    // --- Accommodations Data ---
+    const staysData = [
+      {
+        id: 'stay-konunukan',
+        name: 'Konunukan Garden',
+        img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=900&q=75',
+        fallbackGrad: 'from-forest-800 to-forest-600',
+        dates: [{ label: 'Fri 3/19', id: 'day-3-19' }, { label: 'Mon 3/22', id: 'day-3-22' }],
+        options: [
+          'Bundu Tuhan guesthouse / homestay options for the group',
+          'Est. RM 50 – RM 80 / pax / night'
+        ],
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Konunukan+Garden+Bundu+Tuhan+Sabah'
+      },
+      {
+        id: 'stay-panalaban',
+        name: 'Panalaban basecamp',
+        img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=75',
+        fallbackGrad: 'from-slate-800 to-forest-800',
+        dates: [{ label: 'Sat 3/20', id: 'day-3-20' }],
+        options: [
+          'Sabapak Eco 3D2N trial route — Night 1 (3,272m)',
+          'Bundled in Mount Kinabalu climb package'
+        ],
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Panalaban+Base+Camp+Mount+Kinabalu'
+      },
+      {
+        id: 'stay-layang',
+        name: 'Layang-layang basecamp',
+        img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=75',
+        fallbackGrad: 'from-slate-700 to-forest-900',
+        dates: [{ label: 'Sun 3/21', id: 'day-3-21' }],
+        options: [
+          'Sabapak Eco 3D2N trial route — Night 2 (2,072m)',
+          'Bundled in Mount Kinabalu climb package'
+        ],
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Layang-Layang+Hut+Mount+Kinabalu'
+      },
+      {
+        id: 'stay-alawa',
+        name: "Alawa D' Kundasang",
+        img: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=75',
+        fallbackGrad: 'from-emerald-900 to-forest-700',
+        dates: [{ label: 'Tue 3/23', id: 'day-3-23' }],
+        options: [
+          'Pre-pitched 2-pax & 4-pax tents with futons',
+          'Glamping domes & family rooms',
+          'Shared kitchen (stoves/kettles) & BBQ facilities'
+        ],
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Alawa+D+Kundasang+Sabah'
+      },
+      {
+        id: 'stay-polumpung',
+        name: 'Polumpung Melangkap campsite',
+        img: 'https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?auto=format&fit=crop&w=900&q=75',
+        fallbackGrad: 'from-tealaccent-800 to-emerald-700',
+        dates: [{ label: 'Wed 3/24', id: 'day-3-24' }],
+        options: [
+          'Tents (+RM 3 setup): 2p RM 10 · 4p RM 20 · 6p RM 30 · 8p RM 40',
+          'Pillow RM 3 · Sleeping bag RM 5 · Air mattress RM 10',
+          'Table RM 5 · Chair RM 1',
+          'Gas cooker RM 15 · Kitchen hut RM 40'
+        ],
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Polumpung+Melangkap+View+Camp+Site+Kota+Belud'
+      },
+      {
+        id: 'stay-kokol',
+        name: 'Kokolmamahill campsite',
+        img: 'https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=900&q=75',
+        fallbackGrad: 'from-amber-800 to-forest-900',
+        dates: [{ label: 'Thu 3/25', id: 'day-3-25' }],
+        options: [
+          'Camping fee ~RM 10 / pax / night',
+          'On-site tent / flysheet rental ~RM 15',
+          'Porter service available from parking area'
+        ],
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Kokol+MamaHill+Menggatal+Sabah'
+      },
+      {
+        id: 'stay-imago',
+        name: 'M14@Imago Loft D',
+        img: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=75',
+        fallbackGrad: 'from-tealaccent-700 to-forest-800',
+        dates: [
+          { label: 'Fri 3/26', id: 'day-3-26' },
+          { label: 'Sat 3/27', id: 'day-3-27' },
+          { label: 'Sun 3/28', id: 'day-3-28' }
+        ],
+        options: [
+          'Entire homestay apartment at Imago (3 nights)',
+          'Laundry, AC & hot showers for remaining group',
+          'Target budget: ~RM 50 / pax / night'
+        ],
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Imago+Shopping+Mall+Kota+Kinabalu'
+      }
+    ];
+
+    // --- Activities Data ---
+    const activitiesData = [
+      {
+        id: 'act-kinabalu',
+        title: 'Mount Kinabalu 3D2N Climb',
+        dateLabel: 'Sat 3/20 – Mon 3/22',
+        targetDay: 'day-3-20',
+        priceBadge: 'Bundled Package',
+        summary: 'Timpohon Gate → Panalaban Base Camp (3,272m) → Low’s Peak (4,095.2m) → Layang-Layang Hostel (2,072m) → Timpohon Gate.',
+        bullets: [
+          'Sabapak Eco 3D2N trial route for steadier recovery descent.',
+          'Bundled hut accommodation, climbing permit, insurance & mountain guide package.'
+        ]
+      },
+      {
+        id: 'act-desa',
+        title: 'Desa Dairy Farm',
+        dateLabel: 'Tue 3/23',
+        targetDay: 'day-3-23',
+        priceBadge: 'MY Adult RM 10 · Child RM 7',
+        summary: 'Highland cattle farm at the foot of Mount Kinabalu with fresh milk, gelato, and green pasture views.',
+        bullets: [
+          'Pricing: Malaysian Adult RM 10, Child (7–12) RM 7 · International Adult RM 20.',
+          'Open 8:00 AM–5:00 PM in 3 sessions (8–11 AM, 11 AM–2 PM, 2–5 PM).',
+          'Book online at farmbooking.desaplus.com · Best milking viewing 2–4 PM.'
+        ]
+      },
+      {
+        id: 'act-poring',
+        title: 'Poring Hot Spring',
+        dateLabel: 'Tue 3/23 (Optional)',
+        targetDay: 'day-3-23',
+        priceBadge: 'MY Adult RM 10 · Child RM 5',
+        summary: 'Optional nearby Ranau stop for natural sulfur hot springs and garden walks.',
+        bullets: [
+          'Conservation fee: MY Adult RM 10 / Child RM 5 (Int. RM 50 / RM 25).',
+          'Add-ons: Open-air tub RM 10 (3 hrs), Private Standard RM 25/hr, Deluxe RM 35/hr, Slide pool RM 5, Rafflesia viewing RM 15 (MY).',
+          'Note: Canopy Walkway closed since July 30, 2025. Open daily 8:00 AM–5:00 PM (last entry 3:00 PM).'
+        ]
+      },
+      {
+        id: 'act-sosodikon',
+        title: 'Sosodikon Hill',
+        dateLabel: 'Tue 3/23',
+        targetDay: 'day-3-23',
+        priceBadge: '~RM 3 – RM 5 / pax',
+        summary: 'Short morning hike delivering 360° views of the Kundasang valley and Mount Kinabalu.',
+        bullets: [
+          'Minimal entry fee collected on arrival (~RM 3–5/pax).',
+          'Best paired early morning with Desa Dairy Farm.'
+        ]
+      },
+      {
+        id: 'act-tanjungaru',
+        title: 'Tanjung Aru Beach Sunset',
+        dateLabel: 'Fri 3/26',
+        targetDay: 'day-3-26',
+        priceBadge: 'Free Entry',
+        summary: 'Kota Kinabalu’s signature South China Sea sunset strip with beachside stalls.',
+        bullets: [
+          'Free public beach access (parking and food extra).',
+          'Best arrival time: 5:30 PM before peak sunset colors.'
+        ]
+      },
+      {
+        id: 'act-mengalum',
+        title: 'Mengalum Island Snorkelling',
+        dateLabel: 'Sat 3/27',
+        targetDay: 'day-3-27',
+        priceBadge: 'RM 200 – RM 210 / pax',
+        summary: 'Full-day offshore island trip (~8:00 AM–3:30 PM) with clearer turquoise water and far lighter crowds than coastal marine park islands.',
+        bullets: [
+          'Meet-at-Jetty promo: RM 200–210/pax · Standard SIC w/ transfer: RM 220–255/pax.',
+          '60–90 min open-sea boat ride each way, 2 guided snorkelling sessions, buffet lunch & kayaks.',
+          'Confirm exact departure jetty (South Jetty / Sutera Harbour / DBKK) on your voucher.'
+        ]
+      },
+      {
+        id: 'act-gaya',
+        title: 'Gaya Street Sunday Market',
+        dateLabel: 'Sun 3/28',
+        targetDay: 'day-3-28',
+        priceBadge: 'Free Entry',
+        summary: 'KK’s biggest weekly open-air street market (Pasar Minggu) along historic Jalan Gaya.',
+        bullets: [
+          'Sundays ~6:00 AM–1:00 PM (best 7:30–10:30 AM before the heat).',
+          'Pair with classic kopitiam breakfast at Yee Fung Laksa or Fatt Kee.'
+        ]
+      },
+      {
+        id: 'act-marimari',
+        title: 'Mari Mari Cultural Village',
+        dateLabel: 'Sun 3/28 (Option A)',
+        targetDay: 'day-3-28',
+        priceBadge: 'MY Adult RM 110 · Child RM 100',
+        summary: 'Guided cultural experience through traditional houses of Sabah’s ethnic communities.',
+        bullets: [
+          'Without transport: MY Adult RM 110 / Child RM 100 (Int. RM 130 / RM 110).',
+          'Daily sessions at 10:00 AM & 2:00 PM — includes guided tour, demos, dance show & Sabahan buffet.'
+        ]
+      },
+      {
+        id: 'act-apiapi',
+        title: 'Api-Api Night Food Market',
+        dateLabel: 'Fri 3/26 & Sat 3/27',
+        targetDay: 'day-3-26',
+        priceBadge: 'Free Entry',
+        summary: 'Weekend night street-food market along Gaya Street with local snacks, drinks, and food trucks.',
+        bullets: [
+          'Open Fridays & Saturdays, typically 5:00/6:00 PM until midnight.',
+          'Great late-evening stroll after seafood dinner.'
+        ]
+      }
+    ];
+
+    // --- Render Functions ---
+    function renderItinerary() {
+      const container = document.getElementById('itineraryList');
+      container.innerHTML = daysData.map(d => `
+        <article id="${d.id}" class="overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-sm transition">
+          <div class="flex items-center gap-3 border-b border-sand-100 bg-forest-50/60 px-4 py-3.5 sm:px-5">
+            <span class="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-forest-800 text-white">
+              <span class="text-[9px] font-bold uppercase leading-none text-forest-200">Day</span>
+              <span class="text-base font-extrabold leading-tight">${d.day}</span>
+            </span>
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-tealaccent-700">${d.date}</p>
+              <h3 class="text-sm font-bold text-forest-900 sm:text-base">${d.title}</h3>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 sm:p-5">
+            <div class="rounded-xl border border-sand-200 bg-sand-50/60 p-3.5">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Morning</p>
+              <p class="mt-1.5 text-sm leading-relaxed text-stone-700">${d.morning}</p>
+            </div>
+            <div class="rounded-xl border border-sand-200 bg-sand-50/60 p-3.5">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-forest-700">Afternoon</p>
+              <p class="mt-1.5 text-sm leading-relaxed text-stone-700">${d.afternoon}</p>
+            </div>
+            <div class="rounded-xl border border-sand-200 bg-sand-50/60 p-3.5">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Night</p>
+              <p class="mt-1.5 text-sm leading-relaxed text-stone-700">${d.night}</p>
+            </div>
+            <div class="rounded-xl border border-tealaccent-200 bg-tealaccent-50/60 p-3.5">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-tealaccent-800">Overnight Stay</p>
+              <p class="mt-1.5 text-sm font-semibold leading-relaxed text-forest-900">${d.overnight}</p>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderStays() {
+      const container = document.getElementById('staysGrid');
+      container.innerHTML = staysData.map(s => `
+        <article id="${s.id}" class="flex flex-col overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-sm transition">
+          <div class="relative h-44 w-full overflow-hidden bg-gradient-to-br ${s.fallbackGrad}">
+            <img src="${s.img}" alt="${s.name}" loading="lazy" class="h-full w-full object-cover" onerror="this.style.display='none'" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent"></div>
+            <div class="absolute bottom-3 left-4 right-4">
+              <h3 class="text-base font-extrabold leading-snug text-white drop-shadow">${s.name}</h3>
+            </div>
+          </div>
+
+          <div class="flex flex-1 flex-col p-4 sm:p-5">
+            <div class="flex flex-wrap gap-1.5">
+              ${s.dates.map(dt => `
+                <button type="button" onclick="goToDay('${dt.id}')" class="inline-flex items-center gap-1 rounded-full bg-forest-50 px-2.5 py-1 text-[11px] font-bold text-forest-800 ring-1 ring-forest-200 transition hover:bg-forest-800 hover:text-white">
+                  <span>📅 ${dt.label}</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <ul class="mt-3.5 flex-1 space-y-2 text-xs leading-relaxed text-stone-700 sm:text-sm">
+              ${s.options.map(opt => `
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-tealaccent-600"></span>
+                  <span>${opt}</span>
+                </li>
+              `).join('')}
+            </ul>
+
+            <a href="${s.mapsUrl}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-tealaccent-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-tealaccent-700">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z" />
+                <circle cx="12" cy="11" r="2" />
+              </svg>
+              Open in Google Maps
+            </a>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderActivities() {
+      const container = document.getElementById('activitiesGrid');
+      container.innerHTML = activitiesData.map(a => `
+        <article id="${a.id}" class="flex flex-col rounded-2xl border border-sand-200 bg-white p-5 shadow-sm transition">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" onclick="goToDay('${a.targetDay}')" class="inline-flex items-center gap-1 rounded-full border border-forest-200 bg-forest-50 px-3 py-1 text-xs font-bold text-forest-800 transition hover:bg-forest-800 hover:text-white active:scale-95">
+              <span>📅 ${a.dateLabel}</span>
+            </button>
+            <span class="rounded-full bg-tealaccent-50 px-3 py-1 text-xs font-bold text-tealaccent-800">
+              ${a.priceBadge}
+            </span>
+          </div>
+
+          <h3 class="mt-3 text-lg font-extrabold text-forest-900">${a.title}</h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-stone-600">${a.summary}</p>
+
+          <ul class="mt-3 space-y-2 border-t border-sand-100 pt-3 text-xs leading-relaxed text-stone-700 sm:text-sm">
+            ${a.bullets.map(b => `
+              <li class="flex items-start gap-2">
+                <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-tealaccent-600"></span>
+                <span>${b}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </article>
+      `).join('');
+    }
+
+    // --- Tab Switching Logic (Independent Subpages) ---
+    function switchTab(tabName, scrollTop = true) {
+      document.querySelectorAll('.subpage').forEach(page => page.classList.remove('active'));
+      const targetPage = document.getElementById(`page-${tabName}`);
+      if (targetPage) targetPage.classList.add('active');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        const wrap = btn.querySelector('.nav-icon-wrap');
+        btn.classList.toggle('text-forest-800', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('text-stone-500', !active);
+        btn.classList.toggle('font-semibold', !active);
+        if (wrap) {
+          wrap.classList.toggle('bg-forest-100', active);
+          wrap.classList.toggle('text-forest-800', active);
+        }
+      });
+
+      if (scrollTop) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // --- Cross-Linking: Itinerary -> Activities ---
+    function goToActivity(activityId) {
+      switchTab('activities', false);
+      setTimeout(() => {
+        const el = document.getElementById(activityId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.remove('pulse-highlight');
+          void el.offsetWidth;
+          el.classList.add('pulse-highlight');
+        }
+      }, 60);
+    }
+
+    // --- Cross-Linking: Activities / Stays -> Itinerary Day ---
+    function goToDay(dayId) {
+      switchTab('itinerary', false);
+      setTimeout(() => {
+        const el = document.getElementById(dayId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.remove('pulse-highlight');
+          void el.offsetWidth;
+          el.classList.add('pulse-highlight');
+        }
+      }, 60);
+    }
+
+    // --- Cross-Linking: Overview -> Stays Card ---
+    function goToStay(stayId) {
+      switchTab('accommodations', false);
+      setTimeout(() => {
+        const el = document.getElementById(stayId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.remove('pulse-highlight');
+          void el.offsetWidth;
+          el.classList.add('pulse-highlight');
+        }
+      }, 60);
+    }
+    // Attach Bottom Nav listeners
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab, true));
+    });
+
+    // Initialize App
+    renderItinerary();
+    renderStays();
+    renderActivities();
+  </script>
+</body>
+</html>
