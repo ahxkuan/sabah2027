@@ -275,25 +275,16 @@
 
       <!-- STEP 2: MEMBER NAME -->
       <div id="landingStep2" class="hidden space-y-4">
-        <div id="memberRosterSection" class="hidden space-y-2">
-          <p class="text-xs font-bold uppercase tracking-wider text-forest-800">Select Your Name</p>
-          <div id="memberRosterGrid" class="grid max-h-[38vh] grid-cols-2 gap-2 overflow-y-auto pr-0.5"></div>
-          <div class="relative flex items-center py-1">
-            <div class="flex-grow border-t border-sand-200"></div>
-            <span class="mx-2 shrink-0 text-[10px] font-bold uppercase tracking-wider text-stone-400">Or enter a new name</span>
-            <div class="flex-grow border-t border-sand-200"></div>
-          </div>
-        </div>
         <div>
-          <label for="memberNameInput" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-forest-800">Your Name</label>
-          <input
-            id="memberNameInput"
-            type="text"
-            placeholder="e.g. Wei Ming"
+          <label for="memberNameSelect" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-forest-800">Your Name</label>
+          <select
+            id="memberNameSelect"
             class="w-full rounded-2xl border-2 border-sand-200 bg-sand-50 px-4 py-3.5 text-base font-semibold text-forest-900 outline-none transition focus:border-tealaccent-600 focus:bg-white"
-          />
-          <p class="mt-1.5 text-[11px] text-stone-500">Tap your name above if listed, or type a new name (Start Case auto-formatted).</p>
-          <p id="nameError" class="mt-1.5 hidden text-xs font-semibold text-red-600">Please select or enter your name to continue.</p>
+          >
+            <option value="">Loading members...</option>
+          </select>
+          <p class="mt-1.5 text-[11px] text-stone-500">Select your name from the group member list.</p>
+          <p id="nameError" class="mt-1.5 hidden text-xs font-semibold text-red-600">Please select your name to continue.</p>
         </div>
         <button type="button" onclick="submitMemberName()" class="w-full rounded-2xl bg-forest-800 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-forest-900 active:scale-[0.99]">
           Continue →
@@ -345,7 +336,7 @@
     </div>
   </header>
 
-  <!-- Pop-up Dialog: Edit Name & Selected Itinerary -->
+  <!-- Pop-up Dialog: Edit Name & Selected Itinerary (Dropdown Selection) -->
   <div id="profileEditModal" onclick="closeProfileEditModal()" class="fixed inset-0 z-50 items-end justify-center bg-forest-900/55 p-4 backdrop-blur-[1px] sm:items-center">
     <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-2xl border border-sand-200 bg-white p-5 shadow-xl sm:p-6">
       <div class="flex items-start justify-between gap-3">
@@ -360,13 +351,13 @@
 
       <div class="mt-4 space-y-4">
         <div>
-          <label for="editNameInput" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-forest-800">Your Name</label>
-          <input
-            id="editNameInput"
-            type="text"
+          <label for="editNameSelect" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-forest-800">Your Name</label>
+          <select
+            id="editNameSelect"
+            onchange="handleEditNameChange()"
             class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3.5 py-2.5 text-sm font-semibold text-forest-900 outline-none transition focus:border-tealaccent-600 focus:bg-white"
-          />
-          <p id="editNameError" class="mt-1 hidden text-xs font-semibold text-red-600">Name cannot be empty.</p>
+          ></select>
+          <p id="editNameError" class="mt-1 hidden text-xs font-semibold text-red-600">Please select a name.</p>
         </div>
 
         <div>
@@ -804,7 +795,6 @@
       if (!val) return null;
       if (val instanceof Date && !isNaN(val)) return val;
       const str = String(val).trim();
-      // Handle YYYY-MM-DD directly to avoid UTC timezone shifting
       const ymdMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
       if (ymdMatch) {
         return new Date(Number(ymdMatch[1]), Number(ymdMatch[2]) - 1, Number(ymdMatch[3]));
@@ -1280,7 +1270,18 @@
         }
         if (Array.isArray(payload.members)) {
           membersData = payload.members;
-          renderMemberRoster();
+          populateLandingNameDropdown();
+          // Refresh Step 2 subtitle if the user is currently viewing it
+          const step2El = document.getElementById('landingStep2');
+          const subtitleEl = document.getElementById('landingSubtitle');
+          if (step2El && !step2El.classList.contains('hidden') && subtitleEl && membersData.length > 0) {
+            subtitleEl.textContent = 'Select your name below. If your itinerary is already saved, you’ll jump straight in.';
+          }
+          // Refresh Edit dropdown if modal is open
+          const editModal = document.getElementById('profileEditModal');
+          if (editModal && editModal.classList.contains('open')) {
+            populateEditNameDropdown(document.getElementById('editNameSelect').value);
+          }
         }
 
         renderAll();
@@ -1457,12 +1458,9 @@
       } else if (stepNum === 2) {
         title.textContent = 'Welcome! Who are you?';
         subtitle.textContent = membersData.length > 0
-          ? 'Tap your name below. If your itinerary is already saved, you’ll jump straight in.'
-          : 'We’ll remember your name and sync it to the group sheet.';
-        renderMemberRoster();
-        if (membersData.length === 0) {
-          setTimeout(() => document.getElementById('memberNameInput').focus(), 80);
-        }
+          ? 'Select your name below. If your itinerary is already saved, you’ll jump straight in.'
+          : 'Loading member list from Google Sheet...';
+        populateLandingNameDropdown();
       } else if (stepNum === 3) {
         title.textContent = 'Choose Your Itinerary';
         subtitle.textContent = 'Select one of the 5 group schedules to personalize your guide.';
@@ -1470,57 +1468,27 @@
       }
     }
 
-    function renderMemberRoster() {
-      const section = document.getElementById('memberRosterSection');
-      const grid = document.getElementById('memberRosterGrid');
-      if (!section || !grid) return;
+    function populateLandingNameDropdown() {
+      const select = document.getElementById('memberNameSelect');
+      if (!select) return;
 
+      const currentVal = select.value || localStorage.getItem(LS_KEYS.name) || '';
       if (!Array.isArray(membersData) || membersData.length === 0) {
-        section.classList.add('hidden');
-        grid.innerHTML = '';
+        select.innerHTML = `<option value="">Loading members...</option>`;
         return;
       }
 
-      section.classList.remove('hidden');
-      grid.innerHTML = membersData.map((m, idx) => {
-        const name = String(m.name || '').trim();
+      const optionsHtml = membersData.map(m => {
+        const name = toStartCase(m.name || '');
         const grp = String(m.group || '').trim().toUpperCase();
-        const hasValidGroup = Boolean(grp && GROUP_CONFIG[grp]);
-        const badgeHtml = hasValidGroup
-          ? `<span class="rounded-full bg-tealaccent-100 px-2 py-0.5 text-[10px] font-bold text-tealaccent-800">Group ${grp}</span>`
-          : `<span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">Pick group</span>`;
-
-        return `
-          <button
-            type="button"
-            onclick="selectExistingMember(${idx})"
-            class="flex flex-col items-start justify-between gap-1.5 rounded-xl border border-sand-200 bg-sand-50/80 p-3 text-left transition hover:border-tealaccent-600 hover:bg-tealaccent-50/60 active:scale-[0.98]"
-          >
-            <span class="w-full truncate text-sm font-extrabold text-forest-900">${name}</span>
-            ${badgeHtml}
-          </button>
-        `;
+        const suffix = (grp && GROUP_CONFIG[grp]) ? ` (Group ${grp})` : '';
+        return `<option value="${name}">${name}${suffix}</option>`;
       }).join('');
-    }
 
-    function selectExistingMember(index) {
-      const member = membersData[index];
-      if (!member) return;
-      const formatted = toStartCase(member.name);
-      const grp = String(member.group || '').trim().toUpperCase();
-      if (!formatted) return;
-
-      document.getElementById('nameError').classList.add('hidden');
-      localStorage.setItem(LS_KEYS.name, formatted);
-
-      if (grp && GROUP_CONFIG[grp]) {
-        localStorage.setItem(LS_KEYS.group, grp);
-        selectGroup(grp);
-        updateHeaderProfileBadge();
-        document.getElementById('landingOverlay').classList.remove('open');
-      } else {
-        pendingLandingGroup = '';
-        showLandingStep(3);
+      select.innerHTML = `<option value="">— Select your name —</option>${optionsHtml}`;
+      if (currentVal) {
+        const exists = membersData.some(m => toStartCase(m.name || '').toLowerCase() === currentVal.toLowerCase());
+        if (exists) select.value = toStartCase(currentVal);
       }
     }
 
@@ -1567,15 +1535,14 @@
     }
 
     function submitMemberName() {
-      const input = document.getElementById('memberNameInput');
+      const select = document.getElementById('memberNameSelect');
       const err = document.getElementById('nameError');
-      const formatted = toStartCase(input.value);
-      if (!formatted) { err.classList.remove('hidden'); input.focus(); return; }
+      const formatted = toStartCase(select ? select.value : '');
+      if (!formatted) { err.classList.remove('hidden'); if (select) select.focus(); return; }
       err.classList.add('hidden');
-      input.value = formatted;
       localStorage.setItem(LS_KEYS.name, formatted);
 
-      // Check if this typed name matches a record in the Members database
+      // Check if this selected name matches a record in the Members database
       const matched = membersData.find(
         m => String(m.name || '').trim().toLowerCase() === formatted.toLowerCase()
       );
@@ -1608,9 +1575,58 @@
       document.getElementById('landingOverlay').classList.remove('open');
     }
 
+    function populateEditNameDropdown(selectedName) {
+      const select = document.getElementById('editNameSelect');
+      if (!select) return;
+
+      const names = [];
+      const seen = new Set();
+
+      if (Array.isArray(membersData)) {
+        membersData.forEach(m => {
+          const n = toStartCase(m.name || '');
+          if (n && !seen.has(n.toLowerCase())) {
+            seen.add(n.toLowerCase());
+            names.push(n);
+          }
+        });
+      }
+
+      const current = toStartCase(selectedName || '');
+      if (current && !seen.has(current.toLowerCase())) {
+        names.unshift(current);
+      }
+
+      if (names.length === 0) {
+        select.innerHTML = `<option value="">No members found</option>`;
+        return;
+      }
+
+      select.innerHTML = names.map(n => `<option value="${n}">${n}</option>`).join('');
+      if (current) select.value = current;
+    }
+
+    function handleEditNameChange() {
+      const select = document.getElementById('editNameSelect');
+      const chosenName = toStartCase(select.value || '');
+      if (!chosenName) return;
+
+      const matched = membersData.find(
+        m => String(m.name || '').trim().toLowerCase() === chosenName.toLowerCase()
+      );
+      if (matched) {
+        const grp = String(matched.group || '').trim().toUpperCase();
+        if (grp && GROUP_CONFIG[grp]) {
+          pendingEditGroup = grp;
+          renderGroupCards('editGroupOptions', pendingEditGroup, 'selectEditGroup');
+        }
+      }
+    }
+
     function openProfileEditModal() {
+      const savedName = localStorage.getItem(LS_KEYS.name) || '';
       pendingEditGroup = localStorage.getItem(LS_KEYS.group) || selectedGroup;
-      document.getElementById('editNameInput').value = localStorage.getItem(LS_KEYS.name) || '';
+      populateEditNameDropdown(savedName);
       document.getElementById('editNameError').classList.add('hidden');
       renderGroupCards('editGroupOptions', pendingEditGroup, 'selectEditGroup');
       document.getElementById('profileEditModal').classList.add('open');
@@ -1626,10 +1642,10 @@
     }
 
     function saveProfileEdit() {
-      const input = document.getElementById('editNameInput');
+      const select = document.getElementById('editNameSelect');
       const err = document.getElementById('editNameError');
-      const formatted = toStartCase(input.value);
-      if (!formatted) { err.classList.remove('hidden'); input.focus(); return; }
+      const formatted = toStartCase(select.value);
+      if (!formatted) { err.classList.remove('hidden'); select.focus(); return; }
       err.classList.add('hidden');
       localStorage.setItem(LS_KEYS.name, formatted);
       localStorage.setItem(LS_KEYS.group, pendingEditGroup);
@@ -1640,9 +1656,6 @@
     }
 
     document.getElementById('passcodeInput').addEventListener('keydown', e => { if (e.key === 'Enter') verifyPasscode(); });
-    document.getElementById('memberNameInput').addEventListener('keydown', e => { if (e.key === 'Enter') submitMemberName(); });
-    document.getElementById('memberNameInput').addEventListener('blur', e => { e.target.value = toStartCase(e.target.value); });
-    document.getElementById('editNameInput').addEventListener('blur', e => { e.target.value = toStartCase(e.target.value); });
 
     function initLanding() {
       const verifiedCode = localStorage.getItem(LS_KEYS.passcode);
