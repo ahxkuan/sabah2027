@@ -185,8 +185,8 @@
     .gantt-bar-wrap {
       padding: 4px 4px;
       z-index: 5;
-      pointer-events: auto;
-      cursor: pointer;
+      pointer-events: none;
+      cursor: default;
     }
     @media (min-width: 768px) {
       .gantt-bar-wrap {
@@ -214,11 +214,8 @@
       opacity: 0.42;
     }
     .gantt-header-btn {
-      cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-    .gantt-header-btn:hover {
-      background-color: #22543d;
+      cursor: default;
+      pointer-events: none;
     }
     .gantt-header-btn.group-selected {
       background-color: #0f766e;
@@ -250,13 +247,12 @@
       <div class="mb-6 flex items-center justify-center gap-2">
         <span data-step-dot="1" class="h-2 w-8 rounded-full bg-tealaccent-600 transition-all"></span>
         <span data-step-dot="2" class="h-2 w-2 rounded-full bg-sand-200 transition-all"></span>
-        <span data-step-dot="3" class="h-2 w-2 rounded-full bg-sand-200 transition-all"></span>
       </div>
 
-      <!-- STEP 1: 6-DIGIT PASSCODE -->
+      <!-- STEP 1: UNIQUE MEMBER PASSCODE -->
       <div id="landingStep1" class="space-y-4">
         <div>
-          <label for="passcodeInput" class="sr-only">6-digit passcode</label>
+          <label for="passcodeInput" class="sr-only">Your unique passcode</label>
           <input
             id="passcodeInput"
             type="text"
@@ -266,33 +262,15 @@
             placeholder="••••••"
             class="w-full rounded-2xl border-2 border-sand-200 bg-sand-50 px-4 py-3.5 text-center text-2xl font-extrabold tracking-[0.45em] text-forest-900 outline-none transition focus:border-tealaccent-600 focus:bg-white"
           />
-          <p id="passcodeError" class="mt-2 hidden text-center text-xs font-semibold text-red-600">Incorrect passcode. Please check with the trip organizer.</p>
+          <p id="passcodeError" class="mt-2 hidden text-center text-xs font-semibold text-red-600">Passcode not found. Please check your unique passcode.</p>
         </div>
         <button type="button" onclick="verifyPasscode()" class="w-full rounded-2xl bg-forest-800 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-forest-900 active:scale-[0.99]">
-          Verify &amp; Continue
+          Sign In →
         </button>
       </div>
 
-      <!-- STEP 2: MEMBER NAME -->
-      <div id="landingStep2" class="hidden space-y-4">
-        <div>
-          <label for="memberNameSelect" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-forest-800">Your Name</label>
-          <select
-            id="memberNameSelect"
-            class="w-full rounded-2xl border-2 border-sand-200 bg-sand-50 px-4 py-3.5 text-base font-semibold text-forest-900 outline-none transition focus:border-tealaccent-600 focus:bg-white"
-          >
-            <option value="">Loading members...</option>
-          </select>
-          <p class="mt-1.5 text-[11px] text-stone-500">Select your name from the group member list.</p>
-          <p id="nameError" class="mt-1.5 hidden text-xs font-semibold text-red-600">Please select your name to continue.</p>
-        </div>
-        <button type="button" onclick="submitMemberName()" class="w-full rounded-2xl bg-forest-800 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-forest-900 active:scale-[0.99]">
-          Continue →
-        </button>
-      </div>
-
-      <!-- STEP 3: CHOOSE 1 OF 5 ITINERARY OPTIONS -->
-      <div id="landingStep3" class="hidden space-y-3">
+      <!-- STEP 2: CHOOSE 1 OF 5 ITINERARY OPTIONS (only if empty) -->
+      <div id="landingStep2" class="hidden space-y-3">
         <div id="landingGroupOptions" class="max-h-[52vh] space-y-2.5 overflow-y-auto pr-0.5"></div>
         <p id="groupError" class="hidden text-center text-xs font-semibold text-red-600">Please choose one itinerary option.</p>
         <button type="button" onclick="confirmLandingGroup()" class="mt-1 w-full rounded-2xl bg-tealaccent-600 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-tealaccent-700 active:scale-[0.99]">
@@ -341,8 +319,13 @@
     <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-2xl border border-sand-200 bg-white p-5 shadow-xl sm:p-6">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <p class="text-[11px] font-bold uppercase tracking-wider text-tealaccent-700">Member Profile</p>
-          <h3 class="mt-0.5 text-lg font-extrabold text-forest-900">Edit Name &amp; Itinerary</h3>
+  <!-- Pop-up Dialog: Edit Selected Itinerary (Locked to Logged-in User) -->
+  <div id="profileEditModal" onclick="closeProfileEditModal()" class="fixed inset-0 z-50 items-end justify-center bg-forest-900/55 p-4 backdrop-blur-[1px] sm:items-center">
+    <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-2xl border border-sand-200 bg-white p-5 shadow-xl sm:p-6">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-tealaccent-700">My Profile</p>
+          <h3 id="editProfileNameHeading" class="mt-0.5 text-lg font-extrabold text-forest-900">Edit My Itinerary</h3>
         </div>
         <button type="button" onclick="closeProfileEditModal()" aria-label="Close dialog" class="flex h-8 w-8 items-center justify-center rounded-full bg-sand-100 text-lg font-bold text-stone-600 transition hover:bg-sand-200">
           &times;
@@ -351,27 +334,22 @@
 
       <div class="mt-4 space-y-4">
         <div>
-          <label for="editNameSelect" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-forest-800">Your Name</label>
-          <select
-            id="editNameSelect"
-            onchange="handleEditNameChange()"
-            class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3.5 py-2.5 text-sm font-semibold text-forest-900 outline-none transition focus:border-tealaccent-600 focus:bg-white"
-          ></select>
-          <p id="editNameError" class="mt-1 hidden text-xs font-semibold text-red-600">Please select a name.</p>
-        </div>
-
-        <div>
           <p class="mb-1.5 text-xs font-bold uppercase tracking-wider text-forest-800">Selected Itinerary</p>
-          <div id="editGroupOptions" class="max-h-[38vh] space-y-2 overflow-y-auto pr-0.5"></div>
+          <div id="editGroupOptions" class="max-h-[40vh] space-y-2 overflow-y-auto pr-0.5"></div>
         </div>
 
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button type="button" onclick="closeProfileEditModal()" class="rounded-xl border border-sand-200 bg-sand-50 px-4 py-2.5 text-xs font-bold text-stone-600 transition hover:bg-sand-100">
-            Cancel
+        <div class="flex items-center justify-between gap-2 border-t border-sand-100 pt-3">
+          <button type="button" onclick="logoutMember()" class="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-bold text-red-700 transition hover:bg-red-100">
+            Log Out
           </button>
-          <button type="button" onclick="saveProfileEdit()" class="rounded-xl bg-tealaccent-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-tealaccent-700">
-            Save Changes
-          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeProfileEditModal()" class="rounded-xl border border-sand-200 bg-sand-50 px-4 py-2.5 text-xs font-bold text-stone-600 transition hover:bg-sand-100">
+              Cancel
+            </button>
+            <button type="button" onclick="saveProfileEdit()" class="rounded-xl bg-tealaccent-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-tealaccent-700">
+              Save Changes
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -391,45 +369,25 @@
             <div style="grid-row: 1; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-30 items-end border-r border-forest-700 bg-forest-900 px-3.5 py-3.5 text-[11px] font-bold uppercase tracking-wider text-white shadow-[4px_0_12px_-4px_rgba(0,0,0,0.2)]">
               Location &amp; Brief Activities
             </div>
-            <div style="grid-row: 1;" data-group-header="A" onclick="selectGroup('A')" class="gantt-col-a gantt-header-btn group-selected flex items-center justify-center border-r border-forest-800 bg-forest-900 px-1 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white md:px-2">
+            <div style="grid-row: 1;" data-group-header="A" class="gantt-col-a gantt-header-btn group-selected flex items-center justify-center border-r border-forest-800 bg-forest-900 px-1 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white md:px-2">
               <span class="md:hidden">A</span><span class="hidden md:inline">Group A</span>
             </div>
-            <div style="grid-row: 1;" data-group-header="B" onclick="selectGroup('B')" class="gantt-col-b gantt-header-btn flex items-center justify-center border-r border-forest-800 bg-forest-900 px-1 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white md:px-2">
+            <div style="grid-row: 1;" data-group-header="B" class="gantt-col-b gantt-header-btn flex items-center justify-center border-r border-forest-800 bg-forest-900 px-1 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white md:px-2">
               <span class="md:hidden">B</span><span class="hidden md:inline">Group B</span>
             </div>
-            <div style="grid-row: 1;" data-group-header="C" onclick="selectGroup('C')" class="gantt-col-c gantt-header-btn flex items-center justify-center border-r border-forest-800 bg-forest-900 px-1 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white md:px-2">
+            <div style="grid-row: 1;" data-group-header="C" class="gantt-col-c gantt-header-btn flex items-center justify-center border-r border-forest-800 bg-forest-900 px-1 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white md:px-2">
               <span class="md:hidden">C</span><span class="hidden md:inline">Group C</span>
             </div>
-            <div style="grid-row: 1;" data-group-header="D" onclick="selectGroup('D')" class="gantt-col-d gantt-header-btn flex items-center justify-center border-r border-forest-800 bg-forest-900 px-1 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white md:px-2">
+            <div style="grid-row: 1;" data-group-header="D" class="gantt-col-d gantt-header-btn flex items-center justify-center border-r border-forest-800 bg-forest-900 px-1 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white md:px-2">
               <span class="md:hidden">D</span><span class="hidden md:inline">Group D</span>
             </div>
-            <div style="grid-row: 1;" data-group-header="E" onclick="selectGroup('E')" class="gantt-col-e gantt-header-btn flex items-center justify-center bg-forest-900 px-1 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white md:px-2">
+            <div style="grid-row: 1;" data-group-header="E" class="gantt-col-e gantt-header-btn flex items-center justify-center bg-forest-900 px-1 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white md:px-2">
               <span class="md:hidden">E</span><span class="hidden md:inline">Group E</span>
             </div>
-
-            <!-- Background bands -->
-            <div style="grid-row: 2; grid-column: 1 / -1;" class="z-0 border-b border-slate-300/90 bg-[#f0f4f8]"></div>
-            <div style="grid-row: 3; grid-column: 1 / -1;" class="z-0 border-b border-slate-300/90 bg-[#f0f4f8]"></div>
-            <div style="grid-row: 4; grid-column: 1 / -1;" class="z-0 border-b border-slate-300/90 bg-[#f0f4f8]"></div>
-            <div style="grid-row: 5; grid-column: 1 / -1;" class="z-0 border-b border-amber-300/90 bg-[#fffbeb]"></div>
-            <div style="grid-row: 6; grid-column: 1 / -1;" class="z-0 border-b border-amber-300/90 bg-[#fffbeb]"></div>
-            <div style="grid-row: 7; grid-column: 1 / -1;" class="z-0 border-b border-emerald-300/90 bg-[#ecfdf5]"></div>
-            <div style="grid-row: 8; grid-column: 1 / -1;" class="z-0 border-b border-emerald-300/90 bg-[#ecfdf5]"></div>
-            <div style="grid-row: 9; grid-column: 1 / -1;" class="z-0 border-b border-cyan-300/90 bg-[#ecfeff]"></div>
-            <div style="grid-row: 10; grid-column: 1 / -1;" class="z-0 border-b border-cyan-300/90 bg-[#ecfeff]"></div>
-            <div style="grid-row: 11; grid-column: 1 / -1;" class="z-0 border-b border-cyan-300/90 bg-[#ecfeff]"></div>
-            <div style="grid-row: 12; grid-column: 1 / -1;" class="z-0 bg-[#ecfeff]"></div>
-
-            <div style="grid-row: 2 / 13;" class="gantt-col-a z-0 border-r border-stone-300/50"></div>
-            <div style="grid-row: 2 / 13;" class="gantt-col-b z-0 border-r border-stone-300/50"></div>
-            <div style="grid-row: 2 / 13;" class="gantt-col-c z-0 border-r border-stone-300/50"></div>
-            <div style="grid-row: 2 / 13;" class="gantt-col-d z-0 border-r border-stone-300/50"></div>
-
-            <!-- Dynamic Gantt Date/Location rows injected here -->
+            <!-- Dynamic Date & Location Rows -->
             <div id="ganttDynamicRows" class="contents"></div>
-
-            <!-- Capsule Bars -->
-            <div style="grid-row: 2 / 13;" data-group-bar="A" onclick="selectGroup('A')" class="gantt-col-a gantt-bar-wrap group-selected">
+            <!-- Capsule Bars (read-only; change group via Edit pop-up) -->
+            <div style="grid-row: 2 / 13;" data-group-bar="A" class="gantt-col-a gantt-bar-wrap group-selected">
               <div class="gantt-bar border border-forest-800/40 text-forest-900 shadow-sm" style="background: rgba(34, 84, 61, 0.42);">
                 <div class="gantt-bar-text drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
                   <span class="gantt-bar-title">11D10N</span>
@@ -437,7 +395,7 @@
                 </div>
               </div>
             </div>
-            <div style="grid-row: 2 / 10;" data-group-bar="B" onclick="selectGroup('B')" class="gantt-col-b gantt-bar-wrap">
+            <div style="grid-row: 2 / 10;" data-group-bar="B" class="gantt-col-b gantt-bar-wrap">
               <div class="gantt-bar border border-teal-700/40 text-teal-950 shadow-sm" style="background: rgba(13, 148, 136, 0.40);">
                 <div class="gantt-bar-text drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
                   <span class="gantt-bar-title">8D7N</span>
@@ -445,7 +403,7 @@
                 </div>
               </div>
             </div>
-            <div style="grid-row: 2 / 8;" data-group-bar="C" onclick="selectGroup('C')" class="gantt-col-c gantt-bar-wrap">
+            <div style="grid-row: 2 / 8;" data-group-bar="C" class="gantt-col-c gantt-bar-wrap">
               <div class="gantt-bar border border-emerald-700/40 text-emerald-950 shadow-sm" style="background: rgba(5, 150, 105, 0.38);">
                 <div class="gantt-bar-text drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
                   <span class="gantt-bar-title">6D5N</span>
@@ -453,7 +411,7 @@
                 </div>
               </div>
             </div>
-            <div style="grid-row: 5 / 13;" data-group-bar="D" onclick="selectGroup('D')" class="gantt-col-d gantt-bar-wrap">
+            <div style="grid-row: 5 / 13;" data-group-bar="D" class="gantt-col-d gantt-bar-wrap">
               <div class="gantt-bar border border-sky-700/40 text-sky-950 shadow-sm" style="background: rgba(2, 132, 199, 0.36);">
                 <div class="gantt-bar-text drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
                   <span class="gantt-bar-title">8D7N</span>
@@ -461,7 +419,7 @@
                 </div>
               </div>
             </div>
-            <div style="grid-row: 5 / 10;" data-group-bar="E" onclick="selectGroup('E')" class="gantt-col-e gantt-bar-wrap">
+            <div style="grid-row: 5 / 10;" data-group-bar="E" class="gantt-col-e gantt-bar-wrap">
               <div class="gantt-bar border border-amber-600/45 text-amber-950 shadow-sm" style="background: rgba(217, 119, 6, 0.34);">
                 <div class="gantt-bar-text drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
                   <span class="gantt-bar-title">5D4N</span>
@@ -474,7 +432,7 @@
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sand-200 bg-white px-4 py-2.5 text-xs shadow-sm">
         <span class="font-medium text-stone-600">Selected in Overview: <strong id="overviewSelectedGroupLabel" class="text-tealaccent-700">Group A (11D10N · 3/19–3/29)</strong></span>
-        <span class="text-[11px] text-stone-500">Tap any Group A–E header or bar to filter Stays</span>
+        <span class="text-[11px] text-stone-500">Use <strong>Edit</strong> in the header to change group</span>
       </div>
       <p class="text-center text-[11px] font-medium text-stone-500 md:hidden">Tap any date above to view location &amp; overnight stay</p>
     </section>
@@ -1270,18 +1228,6 @@
         }
         if (Array.isArray(payload.members)) {
           membersData = payload.members;
-          populateLandingNameDropdown();
-          // Refresh Step 2 subtitle if the user is currently viewing it
-          const step2El = document.getElementById('landingStep2');
-          const subtitleEl = document.getElementById('landingSubtitle');
-          if (step2El && !step2El.classList.contains('hidden') && subtitleEl && membersData.length > 0) {
-            subtitleEl.textContent = 'Select your name below. If your itinerary is already saved, you’ll jump straight in.';
-          }
-          // Refresh Edit dropdown if modal is open
-          const editModal = document.getElementById('profileEditModal');
-          if (editModal && editModal.classList.contains('open')) {
-            populateEditNameDropdown(document.getElementById('editNameSelect').value);
-          }
         }
 
         renderAll();
@@ -1438,7 +1384,6 @@
       const overlay = document.getElementById('landingOverlay');
       document.getElementById('landingStep1').classList.toggle('hidden', stepNum !== 1);
       document.getElementById('landingStep2').classList.toggle('hidden', stepNum !== 2);
-      document.getElementById('landingStep3').classList.toggle('hidden', stepNum !== 3);
       overlay.classList.add('open');
 
       document.querySelectorAll('[data-step-dot]').forEach(dot => {
@@ -1452,43 +1397,14 @@
       const title = document.getElementById('landingTitle');
       const subtitle = document.getElementById('landingSubtitle');
       if (stepNum === 1) {
-        title.textContent = 'Enter Passcode';
-        subtitle.textContent = 'Enter the 6-digit invite passcode to unlock the trip guide.';
+        title.textContent = 'Enter Your Passcode';
+        subtitle.textContent = 'Enter your unique personal passcode to access your itinerary.';
         setTimeout(() => document.getElementById('passcodeInput').focus(), 80);
       } else if (stepNum === 2) {
-        title.textContent = 'Welcome! Who are you?';
-        subtitle.textContent = membersData.length > 0
-          ? 'Select your name below. If your itinerary is already saved, you’ll jump straight in.'
-          : 'Loading member list from Google Sheet...';
-        populateLandingNameDropdown();
-      } else if (stepNum === 3) {
-        title.textContent = 'Choose Your Itinerary';
+        const memberName = localStorage.getItem(LS_KEYS.name) || 'Member';
+        title.textContent = `Hi ${memberName}! Choose Itinerary`;
         subtitle.textContent = 'Select one of the 5 group schedules to personalize your guide.';
         renderGroupCards('landingGroupOptions', pendingLandingGroup, 'selectLandingGroup');
-      }
-    }
-
-    function populateLandingNameDropdown() {
-      const select = document.getElementById('memberNameSelect');
-      if (!select) return;
-
-      const currentVal = select.value || localStorage.getItem(LS_KEYS.name) || '';
-      if (!Array.isArray(membersData) || membersData.length === 0) {
-        select.innerHTML = `<option value="">Loading members...</option>`;
-        return;
-      }
-
-      const optionsHtml = membersData.map(m => {
-        const name = toStartCase(m.name || '');
-        const grp = String(m.group || '').trim().toUpperCase();
-        const suffix = (grp && GROUP_CONFIG[grp]) ? ` (Group ${grp})` : '';
-        return `<option value="${name}">${name}${suffix}</option>`;
-      }).join('');
-
-      select.innerHTML = `<option value="">— Select your name —</option>${optionsHtml}`;
-      if (currentVal) {
-        const exists = membersData.some(m => toStartCase(m.name || '').toLowerCase() === currentVal.toLowerCase());
-        if (exists) select.value = toStartCase(currentVal);
       }
     }
 
@@ -1515,47 +1431,50 @@
     function verifyPasscode() {
       const input = document.getElementById('passcodeInput');
       const err = document.getElementById('passcodeError');
-      if ((input.value || '').trim() === ACCESS_PASSCODE) {
-        err.classList.add('hidden');
-        localStorage.setItem(LS_KEYS.passcode, ACCESS_PASSCODE);
-        const savedName = localStorage.getItem(LS_KEYS.name);
-        const savedGroup = localStorage.getItem(LS_KEYS.group);
-        if (!savedName) showLandingStep(2);
-        else if (!savedGroup || !GROUP_CONFIG[savedGroup]) showLandingStep(3);
-        else {
-          selectGroup(savedGroup);
-          updateHeaderProfileBadge();
-          document.getElementById('landingOverlay').classList.remove('open');
-        }
-      } else {
+      const code = (input.value || '').trim();
+      if (!code) {
         err.classList.remove('hidden');
         input.focus();
-        input.select();
-      }
-    }
-
-    function submitMemberName() {
-      const select = document.getElementById('memberNameSelect');
-      const err = document.getElementById('nameError');
-      const formatted = toStartCase(select ? select.value : '');
-      if (!formatted) { err.classList.remove('hidden'); if (select) select.focus(); return; }
-      err.classList.add('hidden');
-      localStorage.setItem(LS_KEYS.name, formatted);
-
-      // Check if this selected name matches a record in the Members database
-      const matched = membersData.find(
-        m => String(m.name || '').trim().toLowerCase() === formatted.toLowerCase()
-      );
-      const matchedGroup = matched ? String(matched.group || '').trim().toUpperCase() : '';
-      if (matched && matchedGroup && GROUP_CONFIG[matchedGroup]) {
-        localStorage.setItem(LS_KEYS.group, matchedGroup);
-        selectGroup(matchedGroup);
-        updateHeaderProfileBadge();
-        document.getElementById('landingOverlay').classList.remove('open');
         return;
       }
 
-      showLandingStep(3);
+      // Match unique passcode against the Members tab loaded from Google Sheets
+      const matchedMember = membersData.find(
+        m => String(m.passcode || '').trim() === code
+      );
+
+      if (matchedMember) {
+        err.classList.add('hidden');
+        const memberName = toStartCase(matchedMember.name || '');
+        const memberGroup = String(matchedMember.group || '').trim().toUpperCase();
+
+        localStorage.setItem(LS_KEYS.passcode, code);
+        localStorage.setItem(LS_KEYS.name, memberName);
+
+        if (memberGroup && GROUP_CONFIG[memberGroup]) {
+          localStorage.setItem(LS_KEYS.group, memberGroup);
+          selectGroup(memberGroup);
+          updateHeaderProfileBadge();
+          document.getElementById('landingOverlay').classList.remove('open');
+        } else {
+          pendingLandingGroup = '';
+          showLandingStep(2);
+        }
+        return;
+      }
+
+      // Fallback only if Google Sheet members have not loaded yet
+      if (membersData.length === 0 && code === ACCESS_PASSCODE) {
+        err.classList.add('hidden');
+        localStorage.setItem(LS_KEYS.passcode, code);
+        localStorage.setItem(LS_KEYS.name, 'Guest');
+        showLandingStep(2);
+        return;
+      }
+
+      err.classList.remove('hidden');
+      input.focus();
+      input.select();
     }
 
     function selectLandingGroup(groupKey) {
@@ -1568,66 +1487,19 @@
       const err = document.getElementById('groupError');
       if (!pendingLandingGroup || !GROUP_CONFIG[pendingLandingGroup]) { err.classList.remove('hidden'); return; }
       err.classList.add('hidden');
+      const name = localStorage.getItem(LS_KEYS.name) || '';
       localStorage.setItem(LS_KEYS.group, pendingLandingGroup);
       selectGroup(pendingLandingGroup);
-      syncMemberToGoogleSheet(localStorage.getItem(LS_KEYS.name) || '', pendingLandingGroup);
+      syncMemberToGoogleSheet(name, pendingLandingGroup);
       updateHeaderProfileBadge();
       document.getElementById('landingOverlay').classList.remove('open');
     }
 
-    function populateEditNameDropdown(selectedName) {
-      const select = document.getElementById('editNameSelect');
-      if (!select) return;
-
-      const names = [];
-      const seen = new Set();
-
-      if (Array.isArray(membersData)) {
-        membersData.forEach(m => {
-          const n = toStartCase(m.name || '');
-          if (n && !seen.has(n.toLowerCase())) {
-            seen.add(n.toLowerCase());
-            names.push(n);
-          }
-        });
-      }
-
-      const current = toStartCase(selectedName || '');
-      if (current && !seen.has(current.toLowerCase())) {
-        names.unshift(current);
-      }
-
-      if (names.length === 0) {
-        select.innerHTML = `<option value="">No members found</option>`;
-        return;
-      }
-
-      select.innerHTML = names.map(n => `<option value="${n}">${n}</option>`).join('');
-      if (current) select.value = current;
-    }
-
-    function handleEditNameChange() {
-      const select = document.getElementById('editNameSelect');
-      const chosenName = toStartCase(select.value || '');
-      if (!chosenName) return;
-
-      const matched = membersData.find(
-        m => String(m.name || '').trim().toLowerCase() === chosenName.toLowerCase()
-      );
-      if (matched) {
-        const grp = String(matched.group || '').trim().toUpperCase();
-        if (grp && GROUP_CONFIG[grp]) {
-          pendingEditGroup = grp;
-          renderGroupCards('editGroupOptions', pendingEditGroup, 'selectEditGroup');
-        }
-      }
-    }
-
     function openProfileEditModal() {
-      const savedName = localStorage.getItem(LS_KEYS.name) || '';
+      const savedName = localStorage.getItem(LS_KEYS.name) || 'Member';
       pendingEditGroup = localStorage.getItem(LS_KEYS.group) || selectedGroup;
-      populateEditNameDropdown(savedName);
-      document.getElementById('editNameError').classList.add('hidden');
+      const heading = document.getElementById('editProfileNameHeading');
+      if (heading) heading.textContent = `${savedName} — Edit Itinerary`;
       renderGroupCards('editGroupOptions', pendingEditGroup, 'selectEditGroup');
       document.getElementById('profileEditModal').classList.add('open');
     }
@@ -1642,17 +1514,27 @@
     }
 
     function saveProfileEdit() {
-      const select = document.getElementById('editNameSelect');
-      const err = document.getElementById('editNameError');
-      const formatted = toStartCase(select.value);
-      if (!formatted) { err.classList.remove('hidden'); select.focus(); return; }
-      err.classList.add('hidden');
-      localStorage.setItem(LS_KEYS.name, formatted);
+      const savedName = localStorage.getItem(LS_KEYS.name) || '';
+      if (!savedName) return;
       localStorage.setItem(LS_KEYS.group, pendingEditGroup);
       selectGroup(pendingEditGroup);
-      syncMemberToGoogleSheet(formatted, pendingEditGroup);
+      syncMemberToGoogleSheet(savedName, pendingEditGroup);
       updateHeaderProfileBadge();
       closeProfileEditModal();
+    }
+
+    function logoutMember() {
+      localStorage.removeItem(LS_KEYS.passcode);
+      localStorage.removeItem(LS_KEYS.name);
+      localStorage.removeItem(LS_KEYS.group);
+      pendingLandingGroup = '';
+      closeProfileEditModal();
+      updateHeaderProfileBadge();
+      const input = document.getElementById('passcodeInput');
+      if (input) input.value = '';
+      const err = document.getElementById('passcodeError');
+      if (err) err.classList.add('hidden');
+      showLandingStep(1);
     }
 
     document.getElementById('passcodeInput').addEventListener('keydown', e => { if (e.key === 'Enter') verifyPasscode(); });
@@ -1661,9 +1543,8 @@
       const verifiedCode = localStorage.getItem(LS_KEYS.passcode);
       const savedName = localStorage.getItem(LS_KEYS.name);
       const savedGroup = localStorage.getItem(LS_KEYS.group);
-      if (verifiedCode !== ACCESS_PASSCODE) { showLandingStep(1); return; }
-      if (!savedName) { showLandingStep(2); return; }
-      if (!savedGroup || !GROUP_CONFIG[savedGroup]) { showLandingStep(3); return; }
+      if (!verifiedCode || !savedName) { showLandingStep(1); return; }
+      if (!savedGroup || !GROUP_CONFIG[savedGroup]) { showLandingStep(2); return; }
       selectGroup(savedGroup);
       updateHeaderProfileBadge();
     }
