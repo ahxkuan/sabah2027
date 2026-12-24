@@ -84,14 +84,101 @@
     /* Gantt Matrix CSS Grid with full-width visible horizontal gridlines */
     .gantt-grid {
       display: grid;
-      grid-template-columns: 86px 265px repeat(5, minmax(96px, 1fr));
-      grid-template-rows: auto repeat(11, minmax(68px, auto));
-      min-width: 831px;
+      width: 100%;
+      min-width: 0;
+      grid-template-columns: 62px repeat(5, minmax(0, 1fr));
+      grid-template-rows: auto repeat(11, minmax(58px, auto));
     }
+    /* Hide Location column & shift Groups A-E into cols 2..6 on mobile */
+    .gantt-col-loc {
+      display: none;
+    }
+    .gantt-col-a { grid-column: 2; }
+    .gantt-col-b { grid-column: 3; }
+    .gantt-col-c { grid-column: 4; }
+    .gantt-col-d { grid-column: 5; }
+    .gantt-col-e { grid-column: 6; }
+
+    /* Vertical, bigger capsule bar text on mobile/narrow screens */
+    .gantt-bar-text {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      white-space: nowrap;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 4px;
+    }
+    .gantt-bar-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+    .gantt-bar-dates {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    @media (min-width: 768px) {
+      .gantt-grid {
+        grid-template-columns: 86px 265px repeat(5, minmax(96px, 1fr));
+        grid-template-rows: auto repeat(11, minmax(68px, auto));
+        min-width: 831px;
+      }
+      .gantt-col-loc {
+        display: flex;
+      }
+      .gantt-col-a { grid-column: 3; }
+      .gantt-col-b { grid-column: 4; }
+      .gantt-col-c { grid-column: 5; }
+      .gantt-col-d { grid-column: 6; }
+      .gantt-col-e { grid-column: 7; }
+      .gantt-bar-text {
+        writing-mode: horizontal-tb;
+        transform: none;
+        white-space: normal;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .gantt-bar-title {
+        font-size: 12px;
+        letter-spacing: 0.025em;
+        line-height: 1.25;
+      }
+      .gantt-bar-dates {
+        font-size: 10px;
+        line-height: 1.25;
+      }
+    }
+
+    /* Mobile clickable date cue */
+    .gantt-date-btn {
+      cursor: pointer;
+    }
+    .gantt-date-label {
+      text-decoration: underline dotted rgba(15, 118, 110, 0.55);
+      text-underline-offset: 2px;
+    }
+    @media (min-width: 768px) {
+      .gantt-date-btn {
+        cursor: default;
+      }
+      .gantt-date-label {
+        text-decoration: none;
+      }
+    }
+
     .gantt-bar-wrap {
-      padding: 4px 6px;
+      padding: 4px 4px;
       z-index: 5;
       pointer-events: none;
+    }
+    @media (min-width: 768px) {
+      .gantt-bar-wrap {
+        padding: 4px 6px;
+      }
     }
     .gantt-bar {
       width: 100%;
@@ -101,9 +188,18 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 8px 4px;
+      padding: 8px 2px;
       backdrop-filter: blur(1px);
       -webkit-backdrop-filter: blur(1px);
+    }
+
+    /* Overview Day Detail Pop-up Dialog */
+    #dayDetailModal {
+      display: none;
+    }
+    #dayDetailModal.open {
+      display: flex;
+      animation: fadeIn 0.16s ease-out;
     }
   </style>
 </head>
@@ -131,21 +227,31 @@
     <section id="page-overview" class="subpage active space-y-6">
       <!-- Gantt-style Entry x Exit Matrix (CSS Grid so horizontal gridlines show through semi-transparent bars) -->
       <div class="overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-sm">
-        <div class="overflow-x-auto">
+        <div class="overflow-x-hidden md:overflow-x-auto">
           <div class="gantt-grid text-left text-xs sm:text-sm">
 
             <!-- HEADER ROW (Row 1) -->
-            <div style="grid-row: 1; grid-column: 1;" class="sticky left-0 z-30 flex items-end border-r border-forest-800 bg-forest-900 px-3 py-3.5 text-[11px] font-bold uppercase tracking-wider text-forest-100">
+            <div style="grid-row: 1; grid-column: 1;" class="sticky left-0 z-30 flex items-center justify-center border-r border-forest-800 bg-forest-900 px-2 py-3.5 text-[11px] font-bold uppercase tracking-wider text-forest-100 md:items-end md:justify-start md:px-3">
               Date
             </div>
-            <div style="grid-row: 1; grid-column: 2;" class="sticky left-[86px] z-30 flex items-end border-r border-forest-700 bg-forest-900 px-3.5 py-3.5 text-[11px] font-bold uppercase tracking-wider text-white shadow-[4px_0_12px_-4px_rgba(0,0,0,0.2)]">
+            <div style="grid-row: 1; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-30 items-end border-r border-forest-700 bg-forest-900 px-3.5 py-3.5 text-[11px] font-bold uppercase tracking-wider text-white shadow-[4px_0_12px_-4px_rgba(0,0,0,0.2)]">
               Location &amp; Brief Activities
             </div>
-            <div style="grid-row: 1; grid-column: 3;" class="flex items-center justify-center border-r border-forest-800 bg-forest-900 px-2 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white">Group A</div>
-            <div style="grid-row: 1; grid-column: 4;" class="flex items-center justify-center border-r border-forest-800 bg-forest-900 px-2 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white">Group B</div>
-            <div style="grid-row: 1; grid-column: 5;" class="flex items-center justify-center border-r border-forest-800 bg-forest-900 px-2 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white">Group C</div>
-            <div style="grid-row: 1; grid-column: 6;" class="flex items-center justify-center border-r border-forest-800 bg-forest-900 px-2 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white">Group D</div>
-            <div style="grid-row: 1; grid-column: 7;" class="flex items-center justify-center bg-forest-900 px-2 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white">Group E</div>
+            <div style="grid-row: 1;" class="gantt-col-a flex items-center justify-center border-r border-forest-800 bg-forest-900 px-1 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white md:px-2">
+              <span class="md:hidden">A</span><span class="hidden md:inline">Group A</span>
+            </div>
+            <div style="grid-row: 1;" class="gantt-col-b flex items-center justify-center border-r border-forest-800 bg-forest-900 px-1 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white md:px-2">
+              <span class="md:hidden">B</span><span class="hidden md:inline">Group B</span>
+            </div>
+            <div style="grid-row: 1;" class="gantt-col-c flex items-center justify-center border-r border-forest-800 bg-forest-900 px-1 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white md:px-2">
+              <span class="md:hidden">C</span><span class="hidden md:inline">Group C</span>
+            </div>
+            <div style="grid-row: 1;" class="gantt-col-d flex items-center justify-center border-r border-forest-800 bg-forest-900 px-1 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white md:px-2">
+              <span class="md:hidden">D</span><span class="hidden md:inline">Group D</span>
+            </div>
+            <div style="grid-row: 1;" class="gantt-col-e flex items-center justify-center bg-forest-900 px-1 py-3.5 text-center text-[11px] font-bold uppercase tracking-wider text-white md:px-2">
+              <span class="md:hidden">E</span><span class="hidden md:inline">Group E</span>
+            </div>
 
             <!-- FULL-WIDTH BACKGROUND BANDS + HORIZONTAL GRIDLINES (Rows 2..12) -->
             <!-- Band 1: 3/19 - 3/21 (soft slate-blue) -->
@@ -165,17 +271,17 @@
             <div style="grid-row: 12; grid-column: 1 / -1;" class="z-0 bg-[#ecfeff]"></div>
 
             <!-- VERTICAL COLUMN DIVIDERS (spans full body height underneath bars) -->
-            <div style="grid-row: 2 / 13; grid-column: 3;" class="z-0 border-r border-stone-300/50"></div>
-            <div style="grid-row: 2 / 13; grid-column: 4;" class="z-0 border-r border-stone-300/50"></div>
-            <div style="grid-row: 2 / 13; grid-column: 5;" class="z-0 border-r border-stone-300/50"></div>
-            <div style="grid-row: 2 / 13; grid-column: 6;" class="z-0 border-r border-stone-300/50"></div>
+            <div style="grid-row: 2 / 13;" class="gantt-col-a z-0 border-r border-stone-300/50"></div>
+            <div style="grid-row: 2 / 13;" class="gantt-col-b z-0 border-r border-stone-300/50"></div>
+            <div style="grid-row: 2 / 13;" class="gantt-col-c z-0 border-r border-stone-300/50"></div>
+            <div style="grid-row: 2 / 13;" class="gantt-col-d z-0 border-r border-stone-300/50"></div>
 
             <!-- STICKY DATE & LOCATION CELLS (z-20) -->
             <!-- 3/19 Fri -->
-            <div style="grid-row: 2; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-3 py-3 font-bold text-slate-900">
-              3/19<span class="text-[11px] font-semibold text-slate-500">Fri</span>
+            <div style="grid-row: 2; grid-column: 1;" onclick="openDayModal('3/19 Fri', 'Arrival (KKIA) → Bundu Tuhan', 'stay-konunukan', 'Konunukan Garden')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-1.5 py-2.5 font-bold text-slate-900 md:items-start md:px-3 md:py-3">
+              <span class="gantt-date-label">3/19</span><span class="text-[10px] font-semibold text-slate-500 md:text-[11px]">Fri</span>
             </div>
-            <div style="grid-row: 2; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+            <div style="grid-row: 2; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
               <p class="font-bold text-slate-900">Arrival (KKIA) → Bundu Tuhan</p>
               <button type="button" onclick="goToStay('stay-konunukan')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/85 px-2 py-0.5 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
                 <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20h14V9.5M9 20v-5h6v5"/></svg>
@@ -184,10 +290,10 @@
             </div>
 
             <!-- 3/20 Sat -->
-            <div style="grid-row: 3; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-3 py-3 font-bold text-slate-900">
-              3/20<span class="text-[11px] font-semibold text-slate-500">Sat</span>
+            <div style="grid-row: 3; grid-column: 1;" onclick="openDayModal('3/20 Sat', 'Mt Kinabalu (Day 1)', 'stay-panalaban', 'Panalaban basecamp')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-1.5 py-2.5 font-bold text-slate-900 md:items-start md:px-3 md:py-3">
+              <span class="gantt-date-label">3/20</span><span class="text-[10px] font-semibold text-slate-500 md:text-[11px]">Sat</span>
             </div>
-            <div style="grid-row: 3; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+            <div style="grid-row: 3; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
               <p class="font-bold text-slate-900">Mt Kinabalu (Day 1)</p>
               <button type="button" onclick="goToStay('stay-panalaban')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/85 px-2 py-0.5 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
                 <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20h14V9.5M9 20v-5h6v5"/></svg>
@@ -196,10 +302,10 @@
             </div>
 
             <!-- 3/21 Sun -->
-            <div style="grid-row: 4; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-3 py-3 font-bold text-slate-900">
-              3/21<span class="text-[11px] font-semibold text-slate-500">Sun</span>
+            <div style="grid-row: 4; grid-column: 1;" onclick="openDayModal('3/21 Sun', 'Mt Kinabalu (Day 2)', 'stay-layang', 'Layang-layang basecamp')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-1.5 py-2.5 font-bold text-slate-900 md:items-start md:px-3 md:py-3">
+              <span class="gantt-date-label">3/21</span><span class="text-[10px] font-semibold text-slate-500 md:text-[11px]">Sun</span>
             </div>
-            <div style="grid-row: 4; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+            <div style="grid-row: 4; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-b border-r border-slate-300/90 bg-[#f0f4f8] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
               <p class="font-bold text-slate-900">Mt Kinabalu (Day 2)</p>
               <button type="button" onclick="goToStay('stay-layang')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/85 px-2 py-0.5 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
                 <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20h14V9.5M9 20v-5h6v5"/></svg>
@@ -208,10 +314,10 @@
             </div>
 
             <!-- 3/22 Mon -->
-            <div style="grid-row: 5; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-b border-r border-amber-300/90 bg-[#fffbeb] px-3 py-3 font-bold text-amber-950">
-              3/22<span class="text-[11px] font-semibold text-amber-700">Mon</span>
+            <div style="grid-row: 5; grid-column: 1;" onclick="openDayModal('3/22 Mon', 'Mt Kinabalu (Day 3) → Bundu Tuhan', 'stay-konunukan', 'Konunukan Garden')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-b border-r border-amber-300/90 bg-[#fffbeb] px-1.5 py-2.5 font-bold text-amber-950 md:items-start md:px-3 md:py-3">
+              <span class="gantt-date-label">3/22</span><span class="text-[10px] font-semibold text-amber-700 md:text-[11px]">Mon</span>
             </div>
-            <div style="grid-row: 5; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-b border-r border-amber-300/90 bg-[#fffbeb] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+            <div style="grid-row: 5; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-b border-r border-amber-300/90 bg-[#fffbeb] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
               <p class="font-bold text-amber-950">Mt Kinabalu (Day 3) → Bundu Tuhan</p>
               <button type="button" onclick="goToStay('stay-konunukan')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-amber-900 ring-1 ring-amber-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
                 <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20h14V9.5M9 20v-5h6v5"/></svg>
@@ -220,10 +326,10 @@
             </div>
 
             <!-- 3/23 Tue -->
-            <div style="grid-row: 6; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-b border-r border-amber-300/90 bg-[#fffbeb] px-3 py-3 font-bold text-amber-950">
-              3/23<span class="text-[11px] font-semibold text-amber-700">Tue</span>
+            <div style="grid-row: 6; grid-column: 1;" onclick="openDayModal('3/23 Tue', 'Bundu Tuhan → Kundasang', 'stay-alawa', 'Alawa D\' Kundasang')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-b border-r border-amber-300/90 bg-[#fffbeb] px-1.5 py-2.5 font-bold text-amber-950 md:items-start md:px-3 md:py-3">
+              <span class="gantt-date-label">3/23</span><span class="text-[10px] font-semibold text-amber-700 md:text-[11px]">Tue</span>
             </div>
-            <div style="grid-row: 6; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-b border-r border-amber-300/90 bg-[#fffbeb] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+            <div style="grid-row: 6; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-b border-r border-amber-300/90 bg-[#fffbeb] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
               <p class="font-bold text-amber-950">Bundu Tuhan → Kundasang</p>
               <button type="button" onclick="goToStay('stay-alawa')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-amber-900 ring-1 ring-amber-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
                 <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 19L12 5l9 14H3zm9-14v14"/></svg>
@@ -232,10 +338,10 @@
             </div>
 
             <!-- 3/24 Wed -->
-            <div style="grid-row: 7; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-b border-r border-emerald-300/90 bg-[#ecfdf5] px-3 py-3 font-bold text-emerald-950">
-              3/24<span class="text-[11px] font-semibold text-emerald-700">Wed</span>
+            <div style="grid-row: 7; grid-column: 1;" onclick="openDayModal('3/24 Wed', 'Kundasang → Melangkap', 'stay-polumpung', 'Polumpung Melangkap campsite')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-b border-r border-emerald-300/90 bg-[#ecfdf5] px-1.5 py-2.5 font-bold text-emerald-950 md:items-start md:px-3 md:py-3">
+              <span class="gantt-date-label">3/24</span><span class="text-[10px] font-semibold text-emerald-700 md:text-[11px]">Wed</span>
             </div>
-            <div style="grid-row: 7; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-b border-r border-emerald-300/90 bg-[#ecfdf5] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+            <div style="grid-row: 7; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-b border-r border-emerald-300/90 bg-[#ecfdf5] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
               <p class="font-bold text-emerald-950">Kundasang → Melangkap</p>
               <button type="button" onclick="goToStay('stay-polumpung')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-emerald-900 ring-1 ring-emerald-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
                 <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 19L12 5l9 14H3zm9-14v14"/></svg>
@@ -244,10 +350,10 @@
             </div>
 
             <!-- 3/25 Thu -->
-            <div style="grid-row: 8; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-b border-r border-emerald-300/90 bg-[#ecfdf5] px-3 py-3 font-bold text-emerald-950">
-              3/25<span class="text-[11px] font-semibold text-emerald-700">Thu</span>
+            <div style="grid-row: 8; grid-column: 1;" onclick="openDayModal('3/25 Thu', 'Melangkap → Kokol', 'stay-kokol', 'Kokolmamahill campsite')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-b border-r border-emerald-300/90 bg-[#ecfdf5] px-1.5 py-2.5 font-bold text-emerald-950 md:items-start md:px-3 md:py-3">
+              <span class="gantt-date-label">3/25</span><span class="text-[10px] font-semibold text-emerald-700 md:text-[11px]">Thu</span>
             </div>
-            <div style="grid-row: 8; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-b border-r border-emerald-300/90 bg-[#ecfdf5] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+            <div style="grid-row: 8; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-b border-r border-emerald-300/90 bg-[#ecfdf5] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
               <p class="font-bold text-emerald-950">Melangkap → Kokol</p>
               <button type="button" onclick="goToStay('stay-kokol')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-emerald-900 ring-1 ring-emerald-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
                 <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 19L12 5l9 14H3zm9-14v14"/></svg>
@@ -256,10 +362,10 @@
             </div>
 
             <!-- 3/26 Fri -->
-            <div style="grid-row: 9; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-3 py-3 font-bold text-cyan-950">
-              3/26<span class="text-[11px] font-semibold text-cyan-700">Fri</span>
+            <div style="grid-row: 9; grid-column: 1;" onclick="openDayModal('3/26 Fri', 'Kokol → Kota Kinabalu', 'stay-imago', 'M14@Imago Loft D')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-1.5 py-2.5 font-bold text-cyan-950 md:items-start md:px-3 md:py-3">
+              <span class="gantt-date-label">3/26</span><span class="text-[10px] font-semibold text-cyan-700 md:text-[11px]">Fri</span>
             </div>
-            <div style="grid-row: 9; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+            <div style="grid-row: 9; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
               <p class="font-bold text-cyan-950">Kokol → Kota Kinabalu</p>
               <button type="button" onclick="goToStay('stay-imago')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-cyan-900 ring-1 ring-cyan-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
                 <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 21V5a2 2 0 012-2h12a2 2 0 012 2v16M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1M2 21h20"/></svg>
@@ -268,10 +374,10 @@
             </div>
 
             <!-- 3/27 Sat -->
-            <div style="grid-row: 10; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-3 py-3 font-bold text-cyan-950">
-              3/27<span class="text-[11px] font-semibold text-cyan-700">Sat</span>
+            <div style="grid-row: 10; grid-column: 1;" onclick="openDayModal('3/27 Sat', 'Kota Kinabalu (Mengalum Island)', 'stay-imago', 'M14@Imago Loft D')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-1.5 py-2.5 font-bold text-cyan-950 md:items-start md:px-3 md:py-3">
+              <span class="gantt-date-label">3/27</span><span class="text-[10px] font-semibold text-cyan-700 md:text-[11px]">Sat</span>
             </div>
-            <div style="grid-row: 10; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+            <div style="grid-row: 10; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
               <p class="font-bold text-cyan-950">Kota Kinabalu (Mengalum Island)</p>
               <button type="button" onclick="goToStay('stay-imago')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-cyan-900 ring-1 ring-cyan-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
                 <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 21V5a2 2 0 012-2h12a2 2 0 012 2v16M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1M2 21h20"/></svg>
@@ -280,10 +386,10 @@
             </div>
 
             <!-- 3/28 Sun -->
-            <div style="grid-row: 11; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-3 py-3 font-bold text-cyan-950">
-              3/28<span class="text-[11px] font-semibold text-cyan-700">Sun</span>
+            <div style="grid-row: 11; grid-column: 1;" onclick="openDayModal('3/28 Sun', 'Kota Kinabalu', 'stay-imago', 'M14@Imago Loft D')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-1.5 py-2.5 font-bold text-cyan-950 md:items-start md:px-3 md:py-3">
+              <span class="gantt-date-label">3/28</span><span class="text-[10px] font-semibold text-cyan-700 md:text-[11px]">Sun</span>
             </div>
-            <div style="grid-row: 11; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+            <div style="grid-row: 11; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-b border-r border-cyan-300/90 bg-[#ecfeff] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
               <p class="font-bold text-cyan-950">Kota Kinabalu</p>
               <button type="button" onclick="goToStay('stay-imago')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-cyan-900 ring-1 ring-cyan-200 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600">
                 <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 21V5a2 2 0 012-2h12a2 2 0 012 2v16M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1M2 21h20"/></svg>
@@ -292,60 +398,60 @@
             </div>
 
             <!-- 3/29 Mon -->
-            <div style="grid-row: 12; grid-column: 1;" class="sticky left-0 z-20 flex flex-col justify-center border-r border-cyan-300/90 bg-[#ecfeff] px-3 py-3 font-bold text-cyan-950">
-              3/29<span class="text-[11px] font-semibold text-cyan-700">Mon</span>
+            <div style="grid-row: 12; grid-column: 1;" onclick="openDayModal('3/29 Mon', 'Departure (KKIA)', '', '')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-r border-cyan-300/90 bg-[#ecfeff] px-1.5 py-2.5 font-bold text-cyan-950 md:items-start md:px-3 md:py-3">
+              <span class="gantt-date-label">3/29</span><span class="text-[10px] font-semibold text-cyan-700 md:text-[11px]">Mon</span>
             </div>
-            <div style="grid-row: 12; grid-column: 2;" class="sticky left-[86px] z-20 flex flex-col justify-center border-r border-cyan-300/90 bg-[#ecfeff] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
+            <div style="grid-row: 12; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-r border-cyan-300/90 bg-[#ecfeff] px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
               <p class="font-bold text-cyan-950">Departure (KKIA)</p>
             </div>
 
             <!-- SEMI-TRANSPARENT OVERLAY CAPSULE BARS (Gridlines clearly visible underneath!) -->
             <!-- Group A: 3/19 (row 2) to FULL BOTTOM of 3/29 (row 13 line) -->
-            <div style="grid-row: 2 / 13; grid-column: 3;" class="gantt-bar-wrap">
+            <div style="grid-row: 2 / 13;" class="gantt-col-a gantt-bar-wrap">
               <div class="gantt-bar border border-forest-800/40 text-forest-900 shadow-sm" style="background: rgba(34, 84, 61, 0.42);">
-                <div class="leading-snug drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
-                  <span class="block text-xs font-extrabold tracking-wide">11D10N</span>
-                  <span class="mt-0.5 block text-[10px] font-bold">(3/19–3/29)</span>
+                <div class="gantt-bar-text drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
+                  <span class="gantt-bar-title">11D10N</span>
+                  <span class="gantt-bar-dates">(3/19–3/29)</span>
                 </div>
               </div>
             </div>
 
             <!-- Group B: 3/19 (row 2) to FULL BOTTOM of 3/26 (row 10 line) -->
-            <div style="grid-row: 2 / 10; grid-column: 4;" class="gantt-bar-wrap">
+            <div style="grid-row: 2 / 10;" class="gantt-col-b gantt-bar-wrap">
               <div class="gantt-bar border border-teal-700/40 text-teal-950 shadow-sm" style="background: rgba(13, 148, 136, 0.40);">
-                <div class="leading-snug drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
-                  <span class="block text-xs font-extrabold tracking-wide">8D7N</span>
-                  <span class="mt-0.5 block text-[10px] font-bold">(3/19–3/26)</span>
+                <div class="gantt-bar-text drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
+                  <span class="gantt-bar-title">8D7N</span>
+                  <span class="gantt-bar-dates">(3/19–3/26)</span>
                 </div>
               </div>
             </div>
 
             <!-- Group C: 3/19 (row 2) to FULL BOTTOM of 3/24 (row 8 line) -->
-            <div style="grid-row: 2 / 8; grid-column: 5;" class="gantt-bar-wrap">
+            <div style="grid-row: 2 / 8;" class="gantt-col-c gantt-bar-wrap">
               <div class="gantt-bar border border-emerald-700/40 text-emerald-950 shadow-sm" style="background: rgba(5, 150, 105, 0.38);">
-                <div class="leading-snug drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
-                  <span class="block text-xs font-extrabold tracking-wide">6D5N</span>
-                  <span class="mt-0.5 block text-[10px] font-bold">(3/19–3/24)</span>
+                <div class="gantt-bar-text drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
+                  <span class="gantt-bar-title">6D5N</span>
+                  <span class="gantt-bar-dates">(3/19–3/24)</span>
                 </div>
               </div>
             </div>
 
             <!-- Group D: 3/22 (row 5) to FULL BOTTOM of 3/29 (row 13 line) -->
-            <div style="grid-row: 5 / 13; grid-column: 6;" class="gantt-bar-wrap">
+            <div style="grid-row: 5 / 13;" class="gantt-col-d gantt-bar-wrap">
               <div class="gantt-bar border border-sky-700/40 text-sky-950 shadow-sm" style="background: rgba(2, 132, 199, 0.36);">
-                <div class="leading-snug drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
-                  <span class="block text-xs font-extrabold tracking-wide">8D7N</span>
-                  <span class="mt-0.5 block text-[10px] font-bold">(3/22–3/29)</span>
+                <div class="gantt-bar-text drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
+                  <span class="gantt-bar-title">8D7N</span>
+                  <span class="gantt-bar-dates">(3/22–3/29)</span>
                 </div>
               </div>
             </div>
 
             <!-- Group E: 3/22 (row 5) to FULL BOTTOM of 3/26 (row 10 line) -->
-            <div style="grid-row: 5 / 10; grid-column: 7;" class="gantt-bar-wrap">
+            <div style="grid-row: 5 / 10;" class="gantt-col-e gantt-bar-wrap">
               <div class="gantt-bar border border-amber-600/45 text-amber-950 shadow-sm" style="background: rgba(217, 119, 6, 0.34);">
-                <div class="leading-snug drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
-                  <span class="block text-xs font-extrabold tracking-wide">5D4N</span>
-                  <span class="mt-0.5 block text-[10px] font-bold">(3/22–3/26)</span>
+                <div class="gantt-bar-text drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)]">
+                  <span class="gantt-bar-title">5D4N</span>
+                  <span class="gantt-bar-dates">(3/22–3/26)</span>
                 </div>
               </div>
             </div>
@@ -353,7 +459,25 @@
           </div>
         </div>
       </div>
+      <p class="text-center text-[11px] font-medium text-stone-500 md:hidden">Tap any date above to view location &amp; overnight stay</p>
     </section>
+
+    <!-- Mobile Pop-up Dialog for Overview Date Details -->
+    <div id="dayDetailModal" onclick="closeDayModal()" class="fixed inset-0 z-50 items-end justify-center bg-forest-900/50 p-4 backdrop-blur-[1px] sm:items-center">
+      <div onclick="event.stopPropagation()" class="w-full max-w-sm rounded-2xl border border-sand-200 bg-white p-5 shadow-xl">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-tealaccent-700">Overview Detail</p>
+            <h3 id="modalDayDate" class="mt-0.5 text-lg font-extrabold text-forest-900"></h3>
+          </div>
+          <button type="button" onclick="closeDayModal()" aria-label="Close dialog" class="flex h-8 w-8 items-center justify-center rounded-full bg-sand-100 text-lg font-bold text-stone-600 transition hover:bg-sand-200">
+            &times;
+          </button>
+        </div>
+        <p id="modalDayLocation" class="mt-3 text-sm font-semibold text-stone-800"></p>
+        <div id="modalDayStayWrap" class="mt-4"></div>
+      </div>
+    </div>
 
     <!-- ============================================================ -->
     <!-- SUBPAGE 2: DAILY ITINERARY                                   -->
@@ -1089,6 +1213,28 @@
         }
       }, 60);
     }
+
+    // --- Overview Mobile Date Detail Pop-up Dialog ---
+    function openDayModal(dateLabel, locationText, stayId, stayName) {
+      if (window.innerWidth >= 768) return;
+      document.getElementById('modalDayDate').textContent = dateLabel;
+      document.getElementById('modalDayLocation').textContent = locationText;
+      const stayWrap = document.getElementById('modalDayStayWrap');
+      if (stayId && stayName) {
+        stayWrap.innerHTML = `<button type="button" onclick="closeDayModal(); goToStay('${stayId}')" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-tealaccent-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-tealaccent-700">
+          <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20h14V9.5M9 20v-5h6v5"/></svg>
+          <span>${stayName} →</span>
+        </button>`;
+      } else {
+        stayWrap.innerHTML = `<p class="text-xs font-medium text-stone-500">Flight home (no overnight stay)</p>`;
+      }
+      document.getElementById('dayDetailModal').classList.add('open');
+    }
+
+    function closeDayModal() {
+      document.getElementById('dayDetailModal').classList.remove('open');
+    }
+
     // Attach Bottom Nav listeners
     document.querySelectorAll('.nav-tab').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab, true));
