@@ -221,6 +221,13 @@
       display: flex;
       animation: fadeIn 0.18s ease-out;
     }
+    #transportOptimizerModal {
+      display: none;
+    }
+    #transportOptimizerModal.open {
+      display: flex;
+      animation: fadeIn 0.18s ease-out;
+    }
     /* Custom Leaflet route map styling */
     #itineraryMap {
       height: 300px;
@@ -586,7 +593,16 @@
       </div>
     </section>
 
-    <!-- SUBPAGE 4: BUDGET ESTIMATE (replaces Transport) -->
+    <!-- SUBPAGE 4: ACTIVITIES -->
+    <section id="page-activities" class="subpage space-y-5">
+      <div>
+        <h2 class="text-xl font-extrabold text-forest-900 sm:text-2xl">Activities &amp; Packages</h2>
+        <p class="mt-1 text-xs text-stone-500 sm:text-sm">Key highlights, packages, and estimated costs for your active group.</p>
+      </div>
+      <div id="activitiesList" class="space-y-4"></div>
+    </section>
+
+    <!-- SUBPAGE 5: BUDGET ESTIMATE (replaces Transport) -->
     <section id="page-budget" class="subpage space-y-5">
       <div class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -636,26 +652,86 @@
       </div>
     </section>
 
-    <!-- SUBPAGE 5: ACTIVITIES -->
-    <section id="page-activities" class="subpage space-y-5">
-      <div>
-        <h2 class="text-xl font-extrabold text-forest-900 sm:text-2xl">Activities</h2>
-      </div>
-      <div id="activitiesGrid" class="space-y-4"></div>
-      <div class="rounded-2xl border-2 border-tealaccent-600 bg-forest-900 p-5 text-white shadow-sm sm:p-6">
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <!-- Full-Window Pop-up Modal: Transport Auto-Optimizer Calculator -->
+    <div id="transportOptimizerModal" onclick="closeTransportOptimizerModal()" class="fixed inset-0 z-50 items-start justify-center overflow-y-auto bg-forest-900/60 p-3 backdrop-blur-[2px] sm:items-center sm:p-6">
+      <div onclick="event.stopPropagation()" class="my-auto w-full max-w-4xl overflow-hidden rounded-3xl border border-sand-200 bg-white shadow-2xl">
+        <div class="relative border-b border-sand-100 bg-forest-50/70 px-4 py-4 pr-14 sm:px-6 sm:pr-16">
           <div>
-            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-tealaccent-200">Estimated Subtotal</p>
-            <h3 class="mt-0.5 text-lg font-extrabold">Total Activities Only</h3>
-            <p class="mt-1 text-xs text-forest-100/85">Includes listed activity entry fees (excludes optional/bundled climb package unless itemized).</p>
+            <h3 class="text-base font-extrabold text-forest-900 sm:text-lg">Transport Auto-Optimizer Calculator</h3>
+            <p class="mt-0.5 text-xs text-stone-500">Auto-populated from your Members list. Edit headcounts to simulate the cheapest fleet across all 4 waves.</p>
           </div>
-          <div class="mt-2 rounded-xl bg-white/10 px-4 py-3 text-left ring-1 ring-white/20 sm:mt-0 sm:text-right">
-            <p id="totalActivitiesAmount" class="text-2xl font-extrabold tracking-tight text-white">RM 0</p>
-            <p class="text-[11px] font-semibold text-tealaccent-200">per pax</p>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-sand-200 bg-white px-3 py-1.5 text-xs font-bold text-forest-900 shadow-xs">
+                <input id="optComfortToggle" type="checkbox" class="h-4 w-4 rounded border-sand-300 text-tealaccent-600 focus:ring-tealaccent-600" onchange="renderTransportOptimizer()" />
+                <span class="hidden sm:inline">Comfort mode for 7 pax</span>
+                <span class="sm:hidden">Comfort (7p)</span>
+              </label>
+              <button type="button" onclick="resetTransportOptimizerToMembers()" class="rounded-xl border border-tealaccent-200 bg-white px-3 py-1.5 text-xs font-bold text-tealaccent-700 shadow-xs transition hover:border-tealaccent-600 hover:bg-tealaccent-50">
+                Reset to Members
+              </button>
+            </div>
+            <p class="text-[11px] leading-snug text-stone-500">
+              Rates: <strong>Axia</strong> RM 120/day (≤4 pax) · <strong>MPV/Avanza</strong> RM 220/day (≤7 pax, comfort ≤6) · <strong>Grab</strong> ~RM 160 · <strong>Est. Petrol</strong> RM 30/car/day
+            </p>
+          </div>
+          <button type="button" onclick="closeTransportOptimizerModal()" aria-label="Close calculator" class="absolute right-3 top-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sand-100 text-xl font-bold text-stone-600 transition hover:bg-sand-200 sm:right-4 sm:top-4">
+            &times;
+          </button>
+        </div>
+
+        <div class="max-h-[75vh] space-y-5 overflow-y-auto p-4 sm:p-6">
+          <!-- Group Headcount Inputs -->
+          <div class="grid grid-cols-5 gap-2 sm:gap-3">
+            <div class="rounded-xl border border-forest-200 bg-forest-50/60 p-2.5 text-center">
+              <label for="optPaxA" class="block text-[10px] font-extrabold uppercase tracking-wider text-forest-800">Grp A</label>
+              <input id="optPaxA" type="number" min="0" max="20" oninput="renderTransportOptimizer(true)" class="mt-1 w-full rounded-lg border border-sand-200 bg-white px-1 py-1 text-center text-sm font-extrabold text-forest-900 outline-none focus:border-tealaccent-600" />
+            </div>
+            <div class="rounded-xl border border-teal-200 bg-teal-50/60 p-2.5 text-center">
+              <label for="optPaxB" class="block text-[10px] font-extrabold uppercase tracking-wider text-teal-800">Grp B</label>
+              <input id="optPaxB" type="number" min="0" max="20" oninput="renderTransportOptimizer(true)" class="mt-1 w-full rounded-lg border border-sand-200 bg-white px-1 py-1 text-center text-sm font-extrabold text-forest-900 outline-none focus:border-tealaccent-600" />
+            </div>
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-2.5 text-center">
+              <label for="optPaxC" class="block text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">Grp C</label>
+              <input id="optPaxC" type="number" min="0" max="20" oninput="renderTransportOptimizer(true)" class="mt-1 w-full rounded-lg border border-sand-200 bg-white px-1 py-1 text-center text-sm font-extrabold text-forest-900 outline-none focus:border-tealaccent-600" />
+            </div>
+            <div class="rounded-xl border border-sky-200 bg-sky-50/60 p-2.5 text-center">
+              <label for="optPaxD" class="block text-[10px] font-extrabold uppercase tracking-wider text-sky-800">Grp D</label>
+              <input id="optPaxD" type="number" min="0" max="20" oninput="renderTransportOptimizer(true)" class="mt-1 w-full rounded-lg border border-sand-200 bg-white px-1 py-1 text-center text-sm font-extrabold text-forest-900 outline-none focus:border-tealaccent-600" />
+            </div>
+            <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-2.5 text-center">
+              <label for="optPaxE" class="block text-[10px] font-extrabold uppercase tracking-wider text-amber-800">Grp E</label>
+              <input id="optPaxE" type="number" min="0" max="20" oninput="renderTransportOptimizer(true)" class="mt-1 w-full rounded-lg border border-sand-200 bg-white px-1 py-1 text-center text-sm font-extrabold text-forest-900 outline-none focus:border-tealaccent-600" />
+            </div>
+          </div>
+
+          <!-- Wave-by-Wave Optimal Fleet Table -->
+          <div class="overflow-x-auto rounded-xl border border-sand-200">
+            <table class="w-full min-w-[520px] text-left text-xs">
+              <thead>
+                <tr class="border-b border-sand-200 bg-sand-100 text-[10px] font-bold uppercase tracking-wider text-stone-600">
+                  <th class="px-3.5 py-2.5">Wave &amp; Dates</th>
+                  <th class="px-3 py-2.5 text-center">Active Pax</th>
+                  <th class="px-3.5 py-2.5">Cheapest Fleet</th>
+                  <th class="px-3 py-2.5 text-right">Rental + Petrol</th>
+                  <th class="px-3.5 py-2.5 text-right">Per Pax</th>
+                </tr>
+              </thead>
+              <tbody id="optWavesBody" class="divide-y divide-sand-100"></tbody>
+            </table>
+          </div>
+
+          <!-- Early-Exit Transfer Check (Group C) -->
+          <div id="optGrabCheckBox" class="rounded-xl border border-sand-200 bg-sand-50/70 px-3.5 py-2.5 text-xs text-stone-700"></div>
+
+          <!-- Fair Per-Pax Summary by Group -->
+          <div>
+            <p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-forest-800">Fair Per-Pax Split by Group</p>
+            <div id="optGroupSplitGrid" class="grid grid-cols-2 gap-2 sm:grid-cols-5"></div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
 
   </main>
 
@@ -771,6 +847,9 @@
     let selectedGroup = 'A';
     let selectedStayOptions = {};
     let expandedInactiveDays = new Set();
+    let daysData = [];
+    let staysData = [];
+    let activitiesData = [];
     let membersData = [];
     let itineraryPointsData = [];
     const DEFAULT_AIR_TICKET = 500;
@@ -1166,8 +1245,9 @@
       const airIsCustom = userAirTicketPrice !== null;
       const accTotal = calculateAccommodationTotal();
       const actTotal = calculateActivitiesTotal();
-      const transportRate = 50;
-      const transportTotal = transportRate * activeDaysCount;
+      const optSummary = computeTransportOptimizerData();
+      const transportTotal = Math.round(optSummary.groupTotals[selectedGroup] || 0);
+      const transportRate = activeDaysCount > 0 ? Math.round(transportTotal / activeDaysCount) : 0;
       const food = calculateFoodEstimate();
       const grandTotal = airTicketVal + accTotal + actTotal + transportTotal + food.total;
 
@@ -1256,11 +1336,15 @@
 
         <tr class="transition hover:bg-sand-50/70">
           <td class="px-4 py-3.5 sm:px-5">
-            <p class="font-bold text-forest-900">4. Local Transportation</p>
-            <p class="mt-0.5 text-[11px] text-stone-500 sm:hidden">RM ${transportRate} × ${activeDaysCount} days (placeholder)</p>
+            <button type="button" onclick="openTransportOptimizerModal()" class="text-left font-bold text-forest-900 underline decoration-sand-300 underline-offset-2 transition hover:text-tealaccent-700">
+              4. Local Transportation
+            </button>
+            <p class="mt-0.5 text-[11px] text-stone-500 sm:hidden">Estimated RM ${transportRate} / day. Click to see detail.</p>
           </td>
           <td class="hidden px-4 py-3.5 text-xs text-stone-600 sm:table-cell">
-            Placeholder: RM ${transportRate} / day × ${activeDaysCount} active days
+            <button type="button" onclick="openTransportOptimizerModal()" class="text-left text-stone-600 transition hover:text-tealaccent-700">
+              Estimated RM ${transportRate} / day. <span class="font-bold text-tealaccent-700 underline decoration-tealaccent-300 underline-offset-2">Click to see detail.</span>
+            </button>
           </td>
           <td class="px-4 py-3.5 text-right font-extrabold text-forest-900 sm:px-5">
             RM ${transportTotal.toLocaleString()}
@@ -1282,322 +1366,339 @@
       `;
 
       if (totalEl) totalEl.textContent = `RM ${grandTotal.toLocaleString()}`;
-    }
-
-    /**
-     * Extracts a numeric MYR price estimate from an activity's cost field.
-     */
-    function extractActivityCost(a) {
-      if (typeof a.cost === 'number' && !isNaN(a.cost)) return a.cost;
-      const num = Number(String(a.cost || '').replace(/[^\d.-]/g, ''));
-      return !isNaN(num) ? num : 0;
-    }
-
-    /**
-     * Formats an activity's cost for display on its card badge.
-     */
-    function formatActivityCostBadge(a) {
-      const cost = extractActivityCost(a);
-      if (cost <= 0) return 'Free Entry';
-      return `RM ${cost.toLocaleString()} / pax`;
-    }
-
-    function updateTotalActivities() {
-      const cfg = GROUP_CONFIG[selectedGroup];
-      const activeActivities = activitiesData.filter(a => !a.targetDay || (cfg && cfg.activeDayIds.includes(a.targetDay)));
-      const total = activeActivities.reduce((sum, a) => sum + extractActivityCost(a), 0);
-      const el = document.getElementById('totalActivitiesAmount');
-      if (el) el.textContent = `RM ${total.toLocaleString()}`;
-    }
-
-    function renderActivities() {
-      const container = document.getElementById('activitiesGrid');
-      if (!container) return;
-      const cfg = GROUP_CONFIG[selectedGroup];
-      const visibleActivities = activitiesData.filter(a => !a.targetDay || (cfg && cfg.activeDayIds.includes(a.targetDay)));
-      container.innerHTML = visibleActivities.map(a => {
-        const mapsUrl = a.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.title + ' Sabah')}`;
-        const fallbackGrad = a.fallbackGrad || 'from-forest-800 to-tealaccent-700';
-        const costLabel = formatActivityCostBadge(a);
-        const costBadgeCls = costLabel === 'Free Entry'
-          ? 'bg-emerald-50 text-emerald-800 ring-emerald-200'
-          : 'bg-tealaccent-50 text-tealaccent-800 ring-tealaccent-200';
-        return `
-          <article id="${a.id}" class="flex flex-col overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-sm transition md:flex-row">
-            <div class="relative h-44 w-full shrink-0 overflow-hidden bg-gradient-to-br ${fallbackGrad} md:h-auto md:w-56">
-              ${a.img ? `<img src="${a.img}" alt="${a.title}" loading="lazy" class="h-full w-full object-cover" onerror="this.style.display='none'" />` : ''}
-              <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent"></div>
-              <div class="absolute bottom-3 left-4 right-4 md:hidden">
-                <h3 class="text-base font-extrabold leading-snug text-white drop-shadow">${a.title}</h3>
-              </div>
-            </div>
-
-            <div class="flex flex-1 flex-col p-4 sm:p-5">
-              <div class="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <button type="button" onclick="goToDay('${a.targetDay}')" class="inline-flex items-center gap-1 rounded-full bg-forest-50 px-2.5 py-1 text-[11px] font-bold text-forest-800 ring-1 ring-forest-200 transition hover:bg-forest-800 hover:text-white">
-                      <span>📅 ${formatActivityDateLabel(a)}</span>
-                    </button>
-                    <span class="rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${costBadgeCls}">${costLabel}</span>
-                  </div>
-                  <h3 class="mt-2 hidden text-lg font-extrabold leading-snug text-forest-900 md:block">${a.title}</h3>
-                </div>
-
-                <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-tealaccent-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-tealaccent-700">
-                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z" />
-                    <circle cx="12" cy="11" r="2" />
-                  </svg>
-                  <span>Maps</span>
-                </a>
-              </div>
-
-              <p class="mt-2.5 text-sm leading-relaxed text-stone-600">${a.summary}</p>
-              <ul class="mt-3 space-y-1.5 border-t border-sand-100 pt-3 text-xs leading-relaxed text-stone-700 sm:text-sm">
-                ${(Array.isArray(a.bullets) ? a.bullets : []).map(b => `
-                  <li class="flex items-start gap-2">
-                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-tealaccent-600"></span>
-                    <span>${b}</span>
-                  </li>
-                `).join('')}
-              </ul>
-            </div>
-          </article>
-        `;
-      }).join('');
-      updateTotalActivities();
-    }
-
-    function getFlightPillHtml(dayId, text) {
-      const cfg = GROUP_CONFIG[selectedGroup];
-      if (!cfg) return '';
-      const lower = String(text || '').toLowerCase();
-      if (dayId === cfg.entryDate.id && /(arrive|fly in|landing|kkia|bki)/i.test(lower)) {
-        return `<span class="mr-1.5 inline-flex items-center rounded-full bg-sky-600 px-2 py-0.5 text-[10px] font-bold text-white align-middle">✈ Fly In</span>`;
-      }
-      if (dayId === cfg.exitDate.id && /(departure|depart|fly home|return cars|flight home|fly out)/i.test(lower)) {
-        return `<span class="mr-1.5 inline-flex items-center rounded-full bg-tealaccent-600 px-2 py-0.5 text-[10px] font-bold text-white align-middle">✈ Fly Out</span>`;
-      }
-      return '';
-    }
-
-    let daysData = [
-      { id: 'day-3-19', day: 1, date: '2027-03-19', title: 'Arrival (KKIA) → Bundu Tuhan', morning: 'Arrive KKIA (BKI), pick up rental car / transfer.', afternoon: 'Drive to Bundu Tuhan (~2 hrs), stop at Pekan Nabalu viewpoint & snacks.', night: 'Early dinner, pack check & rest before climb.', overnight: 'Konunukan Garden', stayId: 'stay-konunukan', band: 'slate' },
-      { id: 'day-3-20', day: 2, date: '2027-03-20', title: 'Mt Kinabalu (Day 1)', morning: 'Kinabalu Park HQ registration & transfer to Timpohon Gate for Mount Kinabalu 3D2N Climb.', afternoon: 'Mount Kinabalu Climb Day 1 — hike 6 km to Panalaban Basecamp (3,272m).', night: 'Buffet dinner & early sleep at Panalaban.', overnight: 'Panalaban basecamp', stayId: 'stay-panalaban', band: 'slate' },
-      { id: 'day-3-21', day: 3, date: '2027-03-21', title: 'Mt Kinabalu (Day 2)', morning: '2:00 AM summit push to Low’s Peak (4,095.2m) for sunrise · Mount Kinabalu 3D2N Climb.', afternoon: 'Descend ~4.7 km back to Layang-layang basecamp (KM 4, 2,072m).', night: 'Hot shower, heated bed & recovery dinner.', overnight: 'Layang-layang basecamp', stayId: 'stay-layang', band: 'slate' },
-      { id: 'day-3-22', day: 4, date: '2027-03-22', title: 'Mt Kinabalu (Day 3) → Bundu Tuhan', morning: 'Finish remaining 4 km descent to Timpohon Gate · Mount Kinabalu 3D2N Climb.', afternoon: 'Kinabalu Park HQ certificate collection & lunch; reunite at Bundu Tuhan.', night: 'Relaxed celebration dinner.', overnight: 'Konunukan Garden', stayId: 'stay-konunukan-2', band: 'amber' },
-      { id: 'day-3-23', day: 5, date: '2027-03-23', title: 'Bundu Tuhan → Kundasang', morning: 'Desa Dairy Farm & Sosodikon Hill (optional nearby stop: Poring Hot Spring).', afternoon: "Check in at Alawa D' Kundasang (pre-pitched tent / dome / room).", night: 'BBQ & highland sunset dinner.', overnight: "Alawa D' Kundasang", stayId: 'stay-alawa', band: 'amber' },
-      { id: 'day-3-24', day: 6, date: '2027-03-24', title: 'Kundasang → Melangkap', morning: 'Pack down Alawa; early-exit group heads to KKIA.', afternoon: 'Drive to Melangkap (Kota Belud) & check in at Polumpung Melangkap campsite.', night: 'River swim, BBQ/cooking & campfire.', overnight: 'Polumpung Melangkap campsite', stayId: 'stay-polumpung', band: 'emerald' },
-      { id: 'day-3-25', day: 7, date: '2027-03-25', title: 'Melangkap → Kokol', morning: 'Morning river views of Mt. Kinabalu & pack down.', afternoon: 'Drive south to Kokol Hill & check in at Kokolmamahill campsite.', night: 'KK city lights panorama, sunset & hilltop camping.', overnight: 'Kokolmamahill campsite', stayId: 'stay-kokol', band: 'emerald' },
-      { id: 'day-3-26', day: 8, date: '2027-03-26', title: 'Kokol → Kota Kinabalu', morning: 'Pack down Kokolmamahill campsite; early-exit group heads to KKIA.', afternoon: 'Drive to KK, check in M14@Imago Loft D (3:00 PM), hot showers, laundry & Imago Mall.', night: 'Tanjung Aru Beach Sunset (5:30 PM) → Welcome / Sasa Seafood → Api-Api Night Market.', overnight: 'M14@Imago Loft D', stayId: 'stay-imago', band: 'cyan' },
-      { id: 'day-3-27', day: 9, date: '2027-03-27', title: 'Kota Kinabalu (Mengalum Island)', morning: '7:15 AM drive 2 vehicles to departure jetty (South Jetty / Sutera Harbour / DBKK per voucher) → 8:00 AM speedboat to Mengalum Island.', afternoon: '2 guided snorkelling sessions, buffet lunch, beach & kayaks; return ~3:30–4:30 PM.', night: 'Hot showers & nap at M14@Imago Loft D → Sin Kee Bak Kut Teh / Port View Seafood → optional Api-Api Night Market.', overnight: 'M14@Imago Loft D', stayId: 'stay-imago', band: 'cyan' },
-      { id: 'day-3-28', day: 10, date: '2027-03-28', title: 'Kota Kinabalu', morning: 'Gaya Street Sunday Market (7:30–10:30 AM) + kopitiam breakfast (Yee Fung Laksa / Fatt Kee).', afternoon: 'Option A: Mari Mari Cultural Village (2:00 PM session) / Option B: Signal Hill, Sabah State Museum, KK City Mosque, cafes & massages.', night: 'Filipino Handicraft Market → farewell dinner near Imago / Waterfront → pack up.', overnight: 'M14@Imago Loft D', stayId: 'stay-imago', band: 'cyan' },
-      { id: 'day-3-29', day: 11, date: '2027-03-29', title: 'Departure (KKIA)', morning: 'Sleep in → brunch (Foo Phing Dim Sum / Borneo Pan Mee / Sri Latha Curry House) + last-minute Imago snacks.', afternoon: '11:30 AM checkout from M14@Imago Loft D → return cars at KKIA (BKI) → 2:50 PM flight home.', night: '—', overnight: 'Home (Flight KUL)', stayId: '', band: 'cyan' }
-    ];
-
-    let staysData = [
-      { id: 'stay-konunukan', name: 'Konunukan Gardenstay', img: 'https://www.hounon.com/img/photos/konunukan-02.jpg', fallbackGrad: 'from-forest-800 to-forest-600', dates: [{ timestamp: '2027-03-19', id: 'day-3-19' }], remarks: [{ label: 'Entry 1 on 3/19', cls: 'bg-sky-100 text-sky-800 ring-sky-200' }], fixedCost: 40, options: [{ tag: '', title: '5 × Dorm Bed', price: 'RM 40 / pax', sub: '', cost: 40 }], mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Konunukan+Garden+Bundu+Tuhan+Sabah' },
-      { id: 'stay-panalaban', name: 'Panalaban Basecamp', roomType: 'Dorm Bed', remark: 'Included in 3D2N climb package', img: 'https://www.mountkinabalu.com/image/room/laban-rata/SSL-Panalaban-Laban-Rata-Resthouse-Exterior.jpg', fallbackGrad: 'from-slate-800 to-forest-800', dates: [{ timestamp: '2027-03-20', id: 'day-3-20' }], remarks: [{ label: '3D2N Climb Package', cls: 'bg-slate-200 text-slate-800 ring-slate-300' }], fixedCost: 0, options: [{ tag: 'Included', title: 'Dorm Bed', price: 'Included in activities cost', sub: 'Included in 3D2N climb package', cost: 0 }], mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Panalaban+Base+Camp+Mount+Kinabalu' },
-      { id: 'stay-layang', name: 'Layang-Layang Basecamp', roomType: 'Dorm Bed', remark: 'Included in 3D2N climb package', img: 'https://www.mountkinabalu.com/image/room/laban-rata/SSL-Panalaban-Laban-Rata-Resthouse-Exterior.jpg', fallbackGrad: 'from-slate-800 to-forest-800', dates: [{ timestamp: '2027-03-21', id: 'day-3-21' }], remarks: [{ label: '3D2N Climb Package', cls: 'bg-slate-200 text-slate-800 ring-slate-300' }], fixedCost: 0, options: [{ tag: 'Included', title: 'Dorm Bed', price: 'Included in activities cost', sub: 'Included in 3D2N climb package', cost: 0 }], mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Layang+Layang+Hut+Mount+Kinabalu' },
-      { id: 'stay-konunukan-2', name: 'Konunukan Gardenstay (Reunion)', img: 'https://www.hounon.com/img/photos/konunukan-02.jpg', fallbackGrad: 'from-forest-800 to-forest-600', dates: [{ timestamp: '2027-03-22', id: 'day-3-22' }], remarks: [{ label: 'Entry 2 on 3/22', cls: 'bg-sky-100 text-sky-800 ring-sky-200' }], options: [{ tag: 'Opt A', title: '2 × Studios', price: 'RM 78 / pax', sub: 'Rest day & steamboat', cost: 78 }, { tag: 'Opt B', title: '1 Studio + 4 Dorm', price: 'RM 57 / pax', sub: 'Mixed group setup', cost: 57 }, { tag: 'Opt C', title: '9 × Dorm Bed', price: 'RM 40 / pax', sub: 'Budget option', cost: 40 }], mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Konunukan+Garden+Bundu+Tuhan+Sabah' },
-      { id: 'stay-alawa', name: "Alawa D' Kundasang", img: 'https://r-xx.bstatic.com/xdata/images/hotel/1200x630/886399854.jpg?k=36c1ca49e55dfa7bcaa3b3b2c8798fcfc5171fcee4ae44d6fc43bf4f0b0274f4&o=', fallbackGrad: 'from-emerald-900 to-forest-700', dates: [{ timestamp: '2027-03-23', id: 'day-3-23' }], remarks: [], options: [{ tag: 'Opt A', title: 'Camping (2 pax)', price: 'RM 40 / pax', sub: 'RM 80 / tent', cost: 40 }, { tag: 'Opt B', title: 'Glamping Pod (2 pax)', price: 'RM 60 / pax', sub: 'RM 120 / pod', cost: 60 }, { tag: 'Opt C', title: 'Room (3 pax)', price: 'RM 56 / pax', sub: 'RM 170 / room', cost: 56 }], mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Alawa+D+Kundasang+Sabah' },
-      { id: 'stay-polumpung', name: 'Polumpung Melangkap View Camp Site', img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSBPkIoSjRD-U0nDLvioBCeeecj2cYyho_rQ_cOREukikUTbHvadFKE3yVt&s=10', fallbackGrad: 'from-tealaccent-800 to-emerald-700', dates: [{ timestamp: '2027-03-24', id: 'day-3-24' }], remarks: [{ label: 'Exit 1 on 3/24', cls: 'bg-emerald-100 text-emerald-800 ring-emerald-200' }], options: [{ tag: 'Opt A', title: 'Camping', price: 'RM 25 / pax', sub: 'Riverside pitch', cost: 25 }, { tag: 'Opt B', title: 'Cabin', price: 'RM 100 / pax', sub: 'Private cabin', cost: 100 }], mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Polumpung+Melangkap+View+Camp+Site+Kota+Belud' },
-      { id: 'stay-kokol', name: 'Kokol MamaHill Campsite', img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzbfDvYAWOGPHe1YBBw1mBGqYfOAD1fNoTBSg_gmGjivyck6xN7k9b7VU&s=10', fallbackGrad: 'from-amber-800 to-forest-900', dates: [{ timestamp: '2027-03-25', id: 'day-3-25' }], remarks: [], fixedCost: 40, options: [{ tag: '', title: 'Camping', price: 'RM 40 / pax', sub: 'Hilltop city view', cost: 40 }], mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Kokol+MamaHill+Menggatal+Sabah' },
-      { id: 'stay-imago', name: 'Mari2 Homestay M14 (3BR) @ Imago The Loft D', img: 'https://a0.muscache.com/im/pictures/hosting/Hosting-801840646552587959/original/d7f38ab2-331a-4846-9769-eb9fa083d968.jpeg', fallbackGrad: 'from-tealaccent-700 to-forest-800', dates: [{ timestamp: '2027-03-26', id: 'day-3-26' }, { timestamp: '2027-03-27', id: 'day-3-27' }, { timestamp: '2027-03-28', id: 'day-3-28' }], remarks: [{ label: 'Exit 2 on 3/26', cls: 'bg-emerald-100 text-emerald-800 ring-emerald-200' }], fixedCost: 150, options: [{ tag: '', title: 'Airbnb Whole Apartment (3 Bedrooms)', price: 'RM 150 / pax', sub: 'RM 50 / pax / night × 3 nights', cost: 150 }], mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Imago+Shopping+Mall+Kota+Kinabalu' }
-    ];
-
-    let activitiesData = [
-      { id: 'act-kinabalu', title: 'Mount Kinabalu 3D2N Climb', dateStart: '2027-03-20', dateEnd: '2027-03-22', targetDay: 'day-3-20', priceBadge: 'Bundled Package', summary: 'Timpohon Gate → Panalaban Base Camp (3,272m) → Low’s Peak (4,095.2m) → Layang-Layang Hostel (2,072m) → Timpohon Gate.', bullets: ['Sabapak Eco 3D2N trial route for steadier recovery descent.', 'Bundled hut accommodation, climbing permit, insurance & mountain guide package.'] },
-      { id: 'act-desa', title: 'Desa Dairy Farm', dateStart: '2027-03-23', targetDay: 'day-3-23', priceBadge: 'MY Adult RM 10 · Child RM 7', summary: 'Highland cattle farm at the foot of Mount Kinabalu with fresh milk, gelato, and green pasture views.', bullets: ['Pricing: Malaysian Adult RM 10, Child (7–12) RM 7 · International Adult RM 20.', 'Open 8:00 AM–5:00 PM in 3 sessions (8–11 AM, 11 AM–2 PM, 2–5 PM).', 'Book online at farmbooking.desaplus.com · Best milking viewing 2–4 PM.'] },
-      { id: 'act-poring', title: 'Poring Hot Spring', dateStart: '2027-03-23', dateNote: 'Optional', targetDay: 'day-3-23', priceBadge: 'MY Adult RM 10 · Child RM 5', summary: 'Optional nearby Ranau stop for natural sulfur hot springs and garden walks.', bullets: ['Conservation fee: MY Adult RM 10 / Child RM 5 (Int. RM 50 / RM 25).', 'Add-ons: Open-air tub RM 10 (3 hrs), Private Standard RM 25/hr, Deluxe RM 35/hr, Slide pool RM 5, Rafflesia viewing RM 15 (MY).', 'Note: Canopy Walkway closed since July 30, 2025. Open daily 8:00 AM–5:00 PM (last entry 3:00 PM).'] },
-      { id: 'act-sosodikon', title: 'Sosodikon Hill', dateStart: '2027-03-23', targetDay: 'day-3-23', priceBadge: '~RM 3 – RM 5 / pax', summary: 'Short morning hike delivering 360° views of the Kundasang valley and Mount Kinabalu.', bullets: ['Minimal entry fee collected on arrival (~RM 3–5/pax).', 'Best paired early morning with Desa Dairy Farm.'] },
-      { id: 'act-tanjungaru', title: 'Tanjung Aru Beach Sunset', dateStart: '2027-03-26', targetDay: 'day-3-26', priceBadge: 'Free Entry', summary: 'Kota Kinabalu’s signature South China Sea sunset strip with beachside stalls.', bullets: ['Free public beach access (parking and food extra).', 'Best arrival time: 5:30 PM before peak sunset colors.'] },
-      { id: 'act-mengalum', title: 'Mengalum Island Snorkelling', dateStart: '2027-03-27', targetDay: 'day-3-27', priceBadge: 'RM 200 – RM 210 / pax', summary: 'Full-day offshore island trip (~8:00 AM–3:30 PM) with clearer turquoise water and far lighter crowds than coastal marine park islands.', bullets: ['Meet-at-Jetty promo: RM 200–210/pax · Standard SIC w/ transfer: RM 220–255/pax.', '60–90 min open-sea boat ride each way, 2 guided snorkelling sessions, buffet lunch & kayaks.', 'Confirm exact departure jetty (South Jetty / Sutera Harbour / DBKK) on your voucher.'] },
-      { id: 'act-gaya', title: 'Gaya Street Sunday Market', dateStart: '2027-03-28', targetDay: 'day-3-28', priceBadge: 'Free Entry', summary: 'KK’s biggest weekly open-air street market (Pasar Minggu) along historic Jalan Gaya.', bullets: ['Sundays ~6:00 AM–1:00 PM (best 7:30–10:30 AM before the heat).', 'Pair with classic kopitiam breakfast at Yee Fung Laksa or Fatt Kee.'] },
-      { id: 'act-marimari', title: 'Mari Mari Cultural Village', dateStart: '2027-03-28', dateNote: 'Option A', targetDay: 'day-3-28', priceBadge: 'MY Adult RM 110 · Child RM 100', summary: 'Guided cultural experience through traditional houses of Sabah’s ethnic communities.', bullets: ['Without transport: MY Adult RM 110 / Child RM 100 (Int. RM 130 / RM 110).', 'Daily sessions at 10:00 AM & 2:00 PM — includes guided tour, demos, dance show & Sabahan buffet.'] },
-      { id: 'act-apiapi', title: 'Api-Api Night Food Market', dateStart: '2027-03-26', dateEnd: '2027-03-27', targetDay: 'day-3-26', priceBadge: 'Free Entry', summary: 'Weekend night street-food market along Gaya Street with local snacks, drinks, and food trucks.', bullets: ['Open Fridays & Saturdays, typically 5:00/6:00 PM until midnight.', 'Great late-evening stroll after seafood dinner.'] }
-    ];
-
-    function initDefaultStayOptions() {
-      staysData.forEach(s => {
-        if (s.options && s.options.length > 1 && selectedStayOptions[s.id] === undefined) {
-          selectedStayOptions[s.id] = 0;
-        }
-      });
-    }
-    initDefaultStayOptions();
-
-    /**
-     * Automatically includes all non-selectable stays (single-option stays)
-     * belonging to the user's active itinerary group in their stayChoices.
-     */
-    function applyAutoStayChoicesForGroup(groupKey, memberName = '') {
-      const cfg = GROUP_CONFIG[groupKey];
-      if (!cfg) return;
-
-      const updatedChoices = { ...(selectedStayOptions || {}) };
-      let changed = false;
-
-      staysData.forEach(s => {
-        if (!s || s.isCheckout) return;
-        const isActive = Array.isArray(cfg.activeStayIds) && cfg.activeStayIds.includes(s.id);
-        const options = Array.isArray(s.options) ? s.options : [];
-        if (isActive && options.length === 1 && updatedChoices[s.id] !== 0) {
-          updatedChoices[s.id] = 0;
-          changed = true;
-        }
-      });
-
-      if (changed) {
-        selectedStayOptions = updatedChoices;
-        if (memberName) {
-          syncStayChoicesToGoogleSheet(memberName, selectedStayOptions);
-        }
-      }
-    }
-
-    async function syncStayChoicesToGoogleSheet(name, choicesObj) {
-      if (!GOOGLE_SHEET_WEBHOOK_URL) return Promise.resolve();
-      const savedGroup = localStorage.getItem(LS_KEYS.group) || selectedGroup;
-      const statusText = document.getElementById('sheetSyncText');
-      if (statusText) statusText.textContent = 'Saving...';
-
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 8000);
-      try {
-        await fetch(GOOGLE_SHEET_WEBHOOK_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          signal: controller.signal,
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            name,
-            group: savedGroup,
-            itinerary: GROUP_CONFIG[savedGroup] ? GROUP_CONFIG[savedGroup].label : savedGroup,
-            stayChoices: JSON.stringify(choicesObj || {}),
-            updatedAt: new Date().toISOString()
-          })
-        });
-        if (statusText) statusText.textContent = 'Live Sheet';
-      } catch (e) {
-        if (statusText) statusText.textContent = 'Offline Copy';
-      } finally {
-        clearTimeout(timer);
-      }
+      renderTransportOptimizer();
     }
 
     // ============================================================
-    // DATE FORMATTING HELPERS (ISO timestamps -> clean labels)
+    // TRANSPORT AUTO-OPTIMIZER (Axia, Avanza/MPV, Grab)
     // ============================================================
-    const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    let optCustomCounts = null;
 
-    function parseSheetDate(val) {
-      if (!val) return null;
-      if (val instanceof Date && !isNaN(val)) return val;
-      const str = String(val).trim();
-      const ymdMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-      if (ymdMatch) {
-        return new Date(Number(ymdMatch[1]), Number(ymdMatch[2]) - 1, Number(ymdMatch[3]));
+    function openTransportOptimizerModal() {
+      renderTransportOptimizer();
+      const modal = document.getElementById('transportOptimizerModal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeTransportOptimizerModal() {
+      const modal = document.getElementById('transportOptimizerModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function getMemberCountsByGroup() {
+      const counts = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+      membersData.forEach(m => {
+        const g = String(m.group || '').trim().toUpperCase();
+        if (counts[g] !== undefined) counts[g] += 1;
+      });
+      return counts;
+    }
+
+    function resetTransportOptimizerToMembers() {
+      optCustomCounts = null;
+      renderTransportOptimizer();
+    }
+
+    /**
+     * Tests every valid Axia + MPV combination and returns the cheapest one
+     * that accommodates the wave's pax count.
+     */
+    function findBestFleet(pax, comfortMode) {
+      if (pax <= 0) {
+        return { axia: 0, mpv: 0, label: 'None', dailyRental: 0, dailyPetrol: 0 };
       }
-      const parsed = new Date(str);
-      if (!isNaN(parsed)) return parsed;
-      return null;
-    }
+      const axiaRate = 120;
+      const mpvRate = 220;
+      const petrolPerCar = 30;
+      const axiaCap = 4;
+      const mpvCap = comfortMode ? 6 : 7;
 
-    function formatShortDate(val) {
-      const d = parseSheetDate(val);
-      if (!d) return val ? String(val) : '';
-      return `${d.getMonth() + 1}/${d.getDate()}`;
-    }
+      let best = null;
+      const maxMpv = Math.ceil(pax / mpvCap) + 1;
+      const maxAxia = Math.ceil(pax / axiaCap) + 1;
 
-    function formatShortDay(val) {
-      const d = parseSheetDate(val);
-      if (!d) return '';
-      return SHORT_DAYS[d.getDay()];
-    }
-
-    function formatFullDate(val) {
-      const d = parseSheetDate(val);
-      if (!d) return val ? String(val) : '';
-      return `${SHORT_DAYS[d.getDay()]}, ${d.getMonth() + 1}/${d.getDate()}`;
-    }
-
-    function formatStayDateLabel(dt) {
-      if (dt.label) return dt.label;
-      if (dt.timestamp) {
-        const d = parseSheetDate(dt.timestamp);
-        if (d) return `${SHORT_DAYS[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`;
-        return String(dt.timestamp);
-      }
-      return '';
-    }
-
-    function formatActivityDateLabel(a) {
-      if (a.dateLabel) return a.dateLabel;
-      if (a.dateStart) {
-        const start = parseSheetDate(a.dateStart);
-        if (start) {
-          let out = `${SHORT_DAYS[start.getDay()]} ${start.getMonth() + 1}/${start.getDate()}`;
-          if (a.dateEnd) {
-            const end = parseSheetDate(a.dateEnd);
-            if (end) out += ` – ${SHORT_DAYS[end.getDay()]} ${end.getMonth() + 1}/${end.getDate()}`;
+      for (let mpv = 0; mpv <= maxMpv; mpv++) {
+        for (let axia = 0; axia <= maxAxia; axia++) {
+          if (mpv === 0 && axia === 0) continue;
+          const cap = mpv * mpvCap + axia * axiaCap;
+          if (cap < pax) continue;
+          const dailyRental = mpv * mpvRate + axia * axiaRate;
+          const cars = mpv + axia;
+          if (!best || dailyRental < best.dailyRental || (dailyRental === best.dailyRental && cars < best.cars)) {
+            best = { mpv, axia, dailyRental, dailyPetrol: cars * petrolPerCar, cars };
           }
-          if (a.dateNote) out += ` (${a.dateNote})`;
-          return out;
         }
-        return String(a.dateStart) + (a.dateNote ? ` (${a.dateNote})` : '');
       }
-      return '';
+
+      const parts = [];
+      if (best.mpv > 0) parts.push(`${best.mpv} × MPV (Avanza)`);
+      if (best.axia > 0) parts.push(`${best.axia} × Axia`);
+      best.label = parts.join(' + ');
+      return best;
     }
 
-    // ============================================================
-    // DYNAMIC RENDERING
-    // ============================================================
-    function applySiteConfig() {
-      document.title = siteConfig.siteName || 'Sabah 2027';
-      const elName = document.getElementById('siteName');
-      const elNameMobile = document.getElementById('siteNameMobile');
-      const elTag = document.getElementById('siteTagline');
-      const elSub = document.getElementById('siteSubtitle');
-      const elBadge = document.getElementById('landingBadge');
-      if (elName) elName.textContent = siteConfig.siteName || '';
-      if (elNameMobile) elNameMobile.textContent = siteConfig.siteName || '';
-      if (elTag) elTag.textContent = siteConfig.tagline || '';
-      if (elSub) elSub.textContent = siteConfig.subtitle || '';
-      if (elBadge) elBadge.textContent = siteConfig.landingBadge || '';
-      if (siteConfig.passcode) ACCESS_PASSCODE = String(siteConfig.passcode).trim();
-    }
+    function computeTransportOptimizerData() {
+      const counts = optCustomCounts || getMemberCountsByGroup();
+      const comfortMode = Boolean(document.getElementById('optComfortToggle')?.checked);
+      const axiaCap = 4;
+      const mpvCap = comfortMode ? 6 : 7;
+      const axiaRate = 120;
+      const mpvRate = 220;
+      const petrolPerCar = 30;
 
-    function renderGanttRows() {
-      const container = document.getElementById('ganttDynamicRows');
-      if (!container) return;
-
-      const bandStyles = {
-        slate:   { bg: 'bg-[#f0f4f8]', border: 'border-slate-300/90', text: 'text-slate-900', sub: 'text-slate-500', btn: 'text-slate-700 ring-slate-200 bg-white/85' },
-        amber:   { bg: 'bg-[#fffbeb]', border: 'border-amber-300/90', text: 'text-amber-950', sub: 'text-amber-700', btn: 'text-amber-900 ring-amber-200 bg-white/90' },
-        emerald: { bg: 'bg-[#ecfdf5]', border: 'border-emerald-300/90', text: 'text-emerald-950', sub: 'text-emerald-700', btn: 'text-emerald-900 ring-emerald-200 bg-white/90' },
-        cyan:    { bg: 'bg-[#ecfeff]', border: 'border-cyan-300/90', text: 'text-cyan-950', sub: 'text-cyan-700', btn: 'text-cyan-900 ring-cyan-200 bg-white/90' }
+      const makeFleet = (mpv, axia) => {
+        const parts = [];
+        if (mpv > 0) parts.push(`${mpv} × MPV (Avanza)`);
+        if (axia > 0) parts.push(`${axia} × Axia`);
+        const cars = mpv + axia;
+        return {
+          mpv,
+          axia,
+          cars,
+          label: parts.length > 0 ? parts.join(' + ') : 'None',
+          dailyRental: mpv * mpvRate + axia * axiaRate,
+          dailyPetrol: cars * petrolPerCar
+        };
       };
 
-      container.innerHTML = daysData.slice(0, 11).map((d, i) => {
-        const row = i + 3;
-        const b = bandStyles[d.band] || bandStyles.slate;
-        const isLast = i === 10;
-        const bBottom = isLast ? '' : `border-b ${b.border}`;
-        const parsedDate = parseSheetDate(d.date);
-        const shortDate = parsedDate ? formatShortDate(parsedDate) : (d.shortDate || (String(d.date || '').includes(',') ? d.date.split(',')[1].trim() : d.date));
-        const shortDay = parsedDate ? formatShortDay(parsedDate) : (d.shortDay || (String(d.date || '').includes(',') ? d.date.split(',')[0].trim() : ''));
-        const safeTitle = String(d.title || '').replace(/'/g, "\\'");
-        const safeOvernight = String(d.overnight || '').replace(/'/g, "\\'");
-        const safeStayId = d.stayId ? d.stayId : '';
+      const waves = [
+        { name: 'Wave 1', dates: '3/19–3/22', days: 3, groups: ['A', 'B', 'C'] },
+        { name: 'Wave 2', dates: '3/22–3/24', days: 2, groups: ['A', 'B', 'C', 'D', 'E'] },
+        { name: 'Wave 3', dates: '3/24–3/26', days: 2, groups: ['A', 'B', 'D', 'E'] },
+        { name: 'Wave 4', dates: '3/26–3/29', days: 3, groups: ['A', 'D'] }
+      ];
+      const wavePax = waves.map(w => w.groups.reduce((sum, g) => sum + (counts[g] || 0), 0));
+
+      // Helper to evaluate a 4-wave plan total cost (Waves 1–3 + Wave 4)
+      const evalPlanTotal = (w1Total, w2F, w3F, w4F) =>
+        w1Total +
+        (w2F.dailyRental + w2F.dailyPetrol) * waves[1].days +
+        (w3F.dailyRental + w3F.dailyPetrol) * waves[2].days +
+        (w4F.dailyRental + w4F.dailyPetrol) * waves[3].days;
+
+      const pickW3FromW2 = (poolFleet, paxW3) => {
+        if (paxW3 <= 0) return makeFleet(0, 0);
+        let best = null;
+        for (let mpv = 0; mpv <= poolFleet.mpv; mpv++) {
+          for (let axia = 0; axia <= poolFleet.axia; axia++) {
+            if (mpv === 0 && axia === 0) continue;
+            if (mpv * mpvCap + axia * axiaCap < paxW3) continue;
+            const cand = makeFleet(mpv, axia);
+            if (!best || cand.dailyRental < best.dailyRental || (cand.dailyRental === best.dailyRental && cand.cars < best.cars)) {
+              best = cand;
+            }
+          }
+        }
+        return best || poolFleet;
+      };
+
+      // Wave 4: Back in KK City — free to change to any cheapest fleet for A + D
+      const w4Fleet = findBestFleet(wavePax[3], comfortMode);
+
+      // --- SCENARIO A: Rent car from Airport in Wave 1 ---
+      const w1RentFleet = findBestFleet(wavePax[0], comfortMode);
+      const w1RentCap = w1RentFleet.mpv * mpvCap + w1RentFleet.axia * axiaCap;
+      const extraNeededA = Math.max(0, wavePax[1] - w1RentCap);
+      const w2AddFleetA = extraNeededA > 0 ? findBestFleet(extraNeededA, comfortMode) : makeFleet(0, 0);
+      const w2FleetA = makeFleet(w1RentFleet.mpv + w2AddFleetA.mpv, w1RentFleet.axia + w2AddFleetA.axia);
+      const w3FleetA = pickW3FromW2(w2FleetA, wavePax[2]);
+      const w1RentTotal = (w1RentFleet.dailyRental + w1RentFleet.dailyPetrol) * waves[0].days;
+      const planATotal = evalPlanTotal(w1RentTotal, w2FleetA, w3FleetA, w4Fleet);
+
+      // --- SCENARIO B: Grab (non-MPV, max 4 pax/car) + Host transfer in Wave 1 ---
+      const grabCarsW1 = wavePax[0] > 0 ? Math.ceil(wavePax[0] / 4) : 0;
+      const grabToImago = 15 * grabCarsW1;       // KKIA -> Imago Mall
+      const grabToKonunukan = 160 * grabCarsW1;  // Imago Mall -> Konunukan Gardenstay
+      const hostToPark = 30 * grabCarsW1;        // Konunukan -> Kinabalu Park HQ
+      const w1GrabTotal = grabToImago + grabToKonunukan + hostToPark;
+      const w1GrabFleet = {
+        mpv: 0,
+        axia: 0,
+        cars: grabCarsW1,
+        label: grabCarsW1 > 0
+          ? `${grabCarsW1} × Grab (≤4p/car) + Host Transfer`
+          : 'None',
+        dailyRental: 0,
+        dailyPetrol: 0,
+        isGrabScenario: true,
+        fixedTotal: w1GrabTotal,
+        grabBreakdown: `Airport→Imago RM ${grabToImago} + Imago→Konunukan RM ${grabToKonunukan} + Host→Park RM ${hostToPark}`
+      };
+      // In Scenario B, Group D+E rent enough cars for all A+B+C+D+E to pick up climbers
+      const w2FleetB = findBestFleet(wavePax[1], comfortMode);
+      const w3FleetB = pickW3FromW2(w2FleetB, wavePax[2]);
+      const planBTotal = evalPlanTotal(w1GrabTotal, w2FleetB, w3FleetB, w4Fleet);
+
+      const useGrabW1 = wavePax[0] > 0 && planBTotal < planATotal;
+      const w1Fleet = useGrabW1 ? w1GrabFleet : w1RentFleet;
+      const w2AddFleet = useGrabW1 ? w2FleetB : w2AddFleetA;
+      const w2Fleet = useGrabW1 ? w2FleetB : w2FleetA;
+      const w3Fleet = useGrabW1 ? w3FleetB : w3FleetA;
+
+      const waveFleets = [w1Fleet, w2Fleet, w3Fleet, w4Fleet];
+      const waveTotals = waveFleets.map((fleet, idx) =>
+        fleet.isGrabScenario ? fleet.fixedTotal : (fleet.dailyRental + fleet.dailyPetrol) * waves[idx].days
+      );
+
+      const groupTotals = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+      waves.forEach((w, idx) => {
+        const pax = wavePax[idx];
+        const waveTotal = waveTotals[idx];
+        const perPax = pax > 0 ? waveTotal / pax : 0;
+        w.groups.forEach(g => {
+          if (pax > 0) groupTotals[g] += perPax;
+        });
+      });
+
+      const cPax = counts.C || 0;
+      const spareMpv = Math.max(0, w2Fleet.mpv - w3Fleet.mpv);
+      const spareAxia = Math.max(0, w2Fleet.axia - w3Fleet.axia);
+      const spareCap = spareMpv * mpvCap + spareAxia * axiaCap;
+      const cCanDriveBack = cPax > 0 && spareCap >= cPax;
+      const cGrabCars = (cPax > 0 && !cCanDriveBack) ? Math.ceil(cPax / 4) : 0;
+      const cGrabTotal = cGrabCars * 160;
+      const cGrabPerPax = cPax > 0 ? cGrabTotal / cPax : 0;
+      if (cPax > 0 && !cCanDriveBack) {
+        groupTotals.C += cGrabPerPax;
+      }
+
+      return {
+        counts,
+        comfortMode,
+        waves,
+        wavePax,
+        waveFleets,
+        waveTotals,
+        useGrabW1,
+        planATotal,
+        planBTotal,
+        w1Fleet,
+        w2AddFleet,
+        w2Fleet,
+        w3Fleet,
+        w4Fleet,
+        cCanDriveBack,
+        cGrabCars,
+        cGrabTotal,
+        cGrabPerPax,
+        spareMpv,
+        spareAxia,
+        groupTotals
+      };
+    }
+
+    function renderTransportOptimizer(fromInput = false) {
+      const bodyEl = document.getElementById('optWavesBody');
+      const grabEl = document.getElementById('optGrabCheckBox');
+      const splitEl = document.getElementById('optGroupSplitGrid');
+      if (!bodyEl || !grabEl || !splitEl) return;
+
+      const memberCounts = getMemberCountsByGroup();
+      const ids = ['A', 'B', 'C', 'D', 'E'];
+
+      if (fromInput) {
+        optCustomCounts = {};
+        ids.forEach(g => {
+          const inp = document.getElementById(`optPax${g}`);
+          optCustomCounts[g] = Math.max(0, Number(inp ? inp.value : 0) || 0);
+        });
+      }
+
+      const counts = optCustomCounts || memberCounts;
+      ids.forEach(g => {
+        const inp = document.getElementById(`optPax${g}`);
+        if (inp && (!fromInput || inp !== document.activeElement)) {
+          inp.value = counts[g];
+        }
+      });
+
+      const {
+        comfortMode,
+        waves,
+        wavePax,
+        waveFleets,
+        waveTotals,
+        useGrabW1,
+        planATotal,
+        planBTotal,
+        cCanDriveBack,
+        cGrabCars,
+        cGrabTotal,
+        cGrabPerPax,
+        spareMpv,
+        spareAxia,
+        groupTotals
+      } = computeTransportOptimizerData();
+
+      const rowsHtml = waves.map((w, idx) => {
+        const pax = wavePax[idx];
+        const fleet = waveFleets[idx];
+        const isGrab = Boolean(fleet.isGrabScenario);
+        const totalRental = isGrab ? fleet.fixedTotal : fleet.dailyRental * w.days;
+        const totalPetrol = isGrab ? 0 : fleet.dailyPetrol * w.days;
+        const waveTotal = waveTotals[idx];
+        const perPax = pax > 0 ? waveTotal / pax : 0;
+
+        const tagNote = (!isGrab && !comfortMode && pax === 7)
+          ? `<span class="ml-1 inline-block rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">Tight</span>`
+          : (!isGrab && comfortMode && pax === 7
+              ? `<span class="ml-1 inline-block rounded bg-tealaccent-100 px-1.5 py-0.5 text-[10px] font-bold text-tealaccent-800">Comfort</span>`
+              : '');
+
+        const subCostHtml = isGrab
+          ? `<span class="block text-[10px] text-stone-400">Grab + Host Transfer</span>`
+          : `<span class="block text-[10px] text-stone-400">${totalRental.toLocaleString()} + ${totalPetrol.toLocaleString()}</span>`;
 
         return `
-          <div style="grid-row: ${row}; grid-column: 1;" onclick="openDayModal('${shortDate} ${shortDay}', '${safeTitle}', '${safeStayId}', '${safeOvernight}')" class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center ${bBottom} border-r ${b.border} ${b.bg} px-1.5 py-2.5 font-bold ${b.text} md:items-start md:px-3 md:py-3">
-            <span class="gantt-date-label">${shortDate}</span><span class="text-[10px] font-semibold ${b.sub} md:text-[11px]">${shortDay}</span>
-          </div>
-          <div style="grid-row: ${row}; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center ${bBottom} border-r ${b.border} ${b.bg} px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
-            <p class="font-bold ${b.text}">${d.title}</p>
+          <tr class="hover:bg-sand-50/70">
+            <td class="px-3.5 py-2.5">
+              <span class="font-bold text-forest-900">${w.name}</span>
+              <span class="block text-[11px] text-stone-500">${w.dates} · ${w.days}d (${w.groups.join('+')})</span>
+            </td>
+            <td class="px-3 py-2.5 text-center font-extrabold text-forest-900">${pax}</td>
+            <td class="px-3.5 py-2.5 font-semibold text-stone-800">${fleet.label}${tagNote}</td>
+            <td class="px-3 py-2.5 text-right text-stone-700">
+              <span class="font-bold text-forest-900">RM ${waveTotal.toLocaleString()}</span>
+              ${subCostHtml}
+            </td>
+            <td class="px-3.5 py-2.5 text-right font-extrabold text-tealaccent-700">RM ${perPax.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      bodyEl.innerHTML = rowsHtml;
+
+      // Early-Exit Transfer Check (Group C leaving 3/24) + Wave 1 Scenario Winner note
+      const cPax = counts.C || 0;
+      const spareParts = [];
+      if (spareMpv > 0) spareParts.push(`${spareMpv} × MPV`);
+      if (spareAxia > 0) spareParts.push(`${spareAxia} × Axia`);
+      const spareLabel = spareParts.join(' + ');
+      const w1CompareNote = `<span class="mt-1 block text-[11px] text-stone-500">Wave 1 auto-compare: <strong>${useGrabW1 ? 'Grab + Host Transfer' : 'Airport Car Rental'}</strong> won (Grab plan RM ${planBTotal.toLocaleString()} vs Rental plan RM ${planATotal.toLocaleString()}).</span>`;
+
+      if (cPax === 0) {
+        grabEl.className = 'rounded-xl border border-sand-200 bg-sand-50/70 px-3.5 py-2.5 text-xs text-stone-600';
+        grabEl.innerHTML = `<strong>Early-Exit Check (Group C · 3/24):</strong> 0 pax in Group C — no early-exit transfer required.${w1CompareNote}`;
+      } else if (cCanDriveBack) {
+        grabEl.className = 'rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs text-emerald-950';
+        grabEl.innerHTML = `<strong>Early-Exit Check (Group C · 3/24):</strong> Wave 3 releases <strong>${spareLabel}</strong> from Wave 2 (enough for ${cPax} pax) — <strong>no Grab needed</strong>. Group C drives back to KKIA to return it!${w1CompareNote}`;
+      } else {
+        grabEl.className = 'rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-950';
+        grabEl.innerHTML = `<strong>Early-Exit Check (Group C · 3/24):</strong> Wave 3 needs Wave 2's car(s) — no spare car available. Added <strong>${cGrabCars} × Grab (~RM ${cGrabTotal.toLocaleString()})</strong> from Kundasang → KKIA, shared by ${cPax} pax (<strong>RM ${cGrabPerPax.toFixed(2)} / pax</strong>).${w1CompareNote}`;
+      }
+
+      splitEl.innerHTML = ids.map(g => {
+        const isMyGroup = g === selectedGroup;
+        const totalDays = waves.reduce((sum, w) => sum + (w.groups.includes(g) ? w.days : 0), 0);
+        const val = counts[g] > 0 ? `RM ${Math.round(groupTotals[g]).toLocaleString()}` : '—';
+        const perDayVal = (counts[g] > 0 && totalDays > 0)
+          ? `RM ${Math.round(groupTotals[g] / totalDays).toLocaleString()} / day`
+          : '—';
+        return `
+          <div class="rounded-xl border p-2.5 text-center ${isMyGroup ? 'border-2 border-tealaccent-600 bg-tealaccent-50/70' : 'border-sand-200 bg-sand-50/60'}">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider ${isMyGroup ? 'text-tealaccent-800' : 'text-stone-500'}">Group ${g}${isMyGroup ? ' ★' : ''}</p>
+            <p class="mt-0.5 text-sm font-extrabold text-forest-900">${val}</p>
+            <p class="text-[10px] font-medium text-stone-500">${perDayVal}</p>
           </div>
         `;
       }).join('');
@@ -1919,8 +2020,8 @@
                   ${s.mapsUrl ? `
                     <a href="${s.mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-tealaccent-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-tealaccent-700">
                       <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z" />
-                        <circle cx="12" cy="11" r="2" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                       </svg>
                       <span>Maps</span>
                     </a>
@@ -1928,47 +2029,38 @@
                 </div>
               </div>
 
-              <div class="mt-3.5 grid ${optCols} gap-2.5">
-                ${options.map((opt, idx) => {
-                  const isSelected = isActive && (hasMultipleOptions ? (Number(selectedStayOptions[s.id] ?? 0) === idx) : true);
-                  const canSelect = isActive && hasMultipleOptions;
-                  const pricing = getDynamicOptionPricing(s, opt, idx, hasMultipleOptions);
-                  const boxClasses = isSelected
-                    ? `${canSelect ? 'cursor-pointer ' : ''}border-2 border-tealaccent-600 bg-tealaccent-50/75 ring-1 ring-tealaccent-200 shadow-sm`
-                    : (canSelect
-                        ? 'cursor-pointer border border-sand-200 bg-sand-50/75 hover:border-tealaccent-600/60 hover:bg-tealaccent-50/35'
-                        : 'border border-sand-200 bg-sand-50/75');
-                  const clickAttr = canSelect ? `onclick="selectStayOption('${s.id}', ${idx})"` : '';
-                  const tagText = String((opt && opt.tag) || '').trim();
-                  const showTag = tagText && tagText.toLowerCase() !== 'included';
-                  const tagHtml = showTag
-                    ? `<span class="inline-block rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ring-1 ${isSelected ? 'bg-tealaccent-600 text-white ring-tealaccent-600' : 'bg-tealaccent-50 text-tealaccent-800 ring-tealaccent-200'}">${tagText}</span>`
-                    : '';
-                  return `
-                    <div ${clickAttr} class="flex flex-col justify-between rounded-xl p-3 transition ${boxClasses}">
-                      <div>
+              ${options.length > 0 ? `
+                <div class="mt-4 grid gap-2.5 ${optCols}">
+                  ${options.map((opt, optIdx) => {
+                    const pricing = getDynamicOptionPricing(s, opt, optIdx, hasMultipleOptions);
+                    const isSelected = hasMultipleOptions
+                      ? Number(selectedStayOptions[s.id] ?? 0) === optIdx
+                      : true;
+                    const cardCls = isSelected
+                      ? 'border-2 border-tealaccent-600 bg-tealaccent-50/60'
+                      : 'border border-sand-200 bg-sand-50/50 hover:border-tealaccent-400';
+                    const voterHtml = pricing.voters.length > 0
+                      ? `<div class="mt-2 flex flex-wrap gap-1">${pricing.voters.map(v => `<span class="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-forest-800 ring-1 ring-sand-200">${v}</span>`).join('')}</div>`
+                      : '';
+                    return `
+                      <div
+                        ${hasMultipleOptions ? `onclick="selectStayOption('${s.id}', ${optIdx})" class="cursor-pointer rounded-xl p-3 transition ${cardCls}"` : `class="rounded-xl p-3 ${cardCls}"`}
+                      >
                         <div class="flex items-start justify-between gap-2">
-                          <div class="min-w-0">
-                            ${tagHtml ? `<div class="mb-1">${tagHtml}</div>` : ''}
-                            <p class="text-xs font-bold text-forest-900 sm:text-sm">${(opt && opt.title) || 'Option'}</p>
+                          <div>
+                            <p class="text-xs font-extrabold text-forest-900">${opt.title || s.roomType || 'Standard Stay'}</p>
+                            ${opt.sub ? `<p class="mt-0.5 text-[11px] text-stone-500">${opt.sub}</p>` : ''}
                           </div>
-                          ${isSelected ? '<span class="shrink-0 text-[11px] font-bold text-tealaccent-700">✓ Selected</span>' : ''}
+                          ${isSelected ? `<span class="shrink-0 rounded-full bg-tealaccent-600 px-2 py-0.5 text-[10px] font-bold text-white">✓ Selected</span>` : ''}
                         </div>
-                        ${hasMultipleOptions
-                          ? ((opt && opt.sub) ? `<p class="mt-0.5 text-[11px] font-medium text-stone-500">${opt.sub}</p>` : '')
-                          : ((s.remark || (opt && opt.sub)) ? `<p class="mt-0.5 text-[11px] font-medium text-stone-500">${s.remark || opt.sub}</p>` : '')}
-                        ${pricing.voters.length > 0
-                          ? `<div class="mt-2 flex flex-wrap gap-1">${pricing.voters.map(v => `<span class="inline-block rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-forest-900 shadow-xs ring-1 ring-tealaccent-200">${v}</span>`).join('')}</div>`
-                          : ''}
+                        <p class="mt-2 text-sm font-extrabold text-tealaccent-800">${pricing.priceLabel}</p>
+                        ${pricing.nightLabel ? `<p class="mt-0.5 text-[11px] font-medium text-stone-500">${pricing.nightLabel}</p>` : ''}
+                        ${voterHtml}
                       </div>
-                      <div class="mt-2 border-t border-sand-200/80 pt-2">
-                        <p class="text-sm font-extrabold text-tealaccent-700">${pricing.priceLabel}</p>
-                        ${pricing.nightLabel ? `<p class="text-[10px] font-medium text-stone-500">${pricing.nightLabel}</p>` : ''}
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
             </div>
           </article>
         `);
@@ -1976,6 +2068,223 @@
 
       container.innerHTML = cardsHtml.join('');
       updateTotalAccommodation();
+    }
+
+    function renderGanttRows() {
+      const container = document.getElementById('ganttDynamicRows');
+      if (!container) return;
+
+      const list = Array.isArray(daysData) ? daysData : [];
+      if (list.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      const bandMap = {
+        sky: 'bg-sky-50/40',
+        emerald: 'bg-emerald-50/40',
+        amber: 'bg-amber-50/40',
+        teal: 'bg-teal-50/40',
+        indigo: 'bg-indigo-50/40',
+        rose: 'bg-rose-50/40',
+        slate: 'bg-white'
+      };
+
+      const rowsHtml = [];
+      list.forEach((d, idx) => {
+        const rowNum = idx + 3;
+        const bandCls = bandMap[String(d.band || '').toLowerCase()] || 'bg-white';
+        const shortDate = typeof formatShortDate === 'function' ? formatShortDate(d.date) : (d.date || `D${d.day || idx + 1}`);
+        const fullDate = typeof formatFullDate === 'function' ? formatFullDate(d.date) : shortDate;
+        const matchedStay = typeof getMatchedStayForNight === 'function' ? getMatchedStayForNight(d.id) : null;
+        const stayId = matchedStay ? matchedStay.id : (d.stayId || '');
+        const stayName = matchedStay ? matchedStay.name : (d.overnight || '');
+        const safeTitle = String(d.title || '').replace(/'/g, "\\'");
+        const safeStayName = String(stayName || '').replace(/'/g, "\\'");
+
+        rowsHtml.push(`
+          <button
+            type="button"
+            onclick="openDayModal('${fullDate}', '${safeTitle}', '${stayId}', '${safeStayName}')"
+            style="grid-row: ${rowNum}; grid-column: 1;"
+            class="gantt-date-btn sticky left-0 z-20 flex flex-col items-center justify-center border-b border-r border-sand-200 ${bandCls} px-1 py-2 text-center md:items-start md:px-3 md:text-left"
+          >
+            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">D${d.day || idx + 1}</span>
+            <span class="gantt-date-label text-xs font-extrabold text-forest-900">${shortDate}</span>
+          </button>
+          <div
+            style="grid-row: ${rowNum}; grid-column: 2;"
+            class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center border-b border-r border-sand-200 ${bandCls} px-3.5 py-2 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]"
+          >
+            <p class="truncate text-xs font-bold text-forest-900">${d.title || ''}</p>
+            ${stayName ? `<p class="mt-0.5 truncate text-[11px] font-medium text-tealaccent-700">${stayName}</p>` : ''}
+          </div>
+          <div style="grid-row: ${rowNum};" class="gantt-col-a border-b border-r border-sand-200/80 ${bandCls}"></div>
+          <div style="grid-row: ${rowNum};" class="gantt-col-b border-b border-r border-sand-200/80 ${bandCls}"></div>
+          <div style="grid-row: ${rowNum};" class="gantt-col-c border-b border-r border-sand-200/80 ${bandCls}"></div>
+          <div style="grid-row: ${rowNum};" class="gantt-col-d border-b border-r border-sand-200/80 ${bandCls}"></div>
+          <div style="grid-row: ${rowNum};" class="gantt-col-e border-b border-sand-200/80 ${bandCls}"></div>
+        `);
+      });
+
+      container.innerHTML = rowsHtml.join('');
+    }
+
+    function applySiteConfig() {
+      const nameEl = document.getElementById('siteName');
+      const mobileNameEl = document.getElementById('siteNameMobile');
+      const taglineEl = document.getElementById('siteTagline');
+      const subtitleEl = document.getElementById('siteSubtitle');
+      const badgeEl = document.getElementById('landingBadge');
+
+      if (siteConfig.siteName) {
+        document.title = siteConfig.siteName;
+        if (nameEl) nameEl.textContent = siteConfig.siteName;
+        if (mobileNameEl) mobileNameEl.textContent = siteConfig.siteName;
+      }
+      if (siteConfig.tagline && taglineEl) {
+        taglineEl.textContent = siteConfig.tagline;
+      }
+      if (siteConfig.subtitle && subtitleEl) {
+        subtitleEl.textContent = siteConfig.subtitle;
+      }
+      if (siteConfig.landingBadge && badgeEl) {
+        badgeEl.textContent = siteConfig.landingBadge;
+      }
+      if (siteConfig.passcode) {
+        ACCESS_PASSCODE = String(siteConfig.passcode).trim();
+      }
+    }
+
+    function parseSheetDate(val) {
+      if (!val) return null;
+      if (val instanceof Date && !isNaN(val.getTime())) return val;
+      const str = String(val).trim();
+      if (!str) return null;
+      const parsed = new Date(str);
+      if (!isNaN(parsed.getTime())) return parsed;
+      const parts = str.split(/[\/\-]/);
+      if (parts.length === 3) {
+        const y = parts[0].length === 4 ? Number(parts[0]) : Number(parts[2]);
+        const m = Number(parts[0].length === 4 ? parts[1] : parts[0]) - 1;
+        const d = Number(parts[0].length === 4 ? parts[2] : parts[1]);
+        const dt = new Date(y, m, d);
+        if (!isNaN(dt.getTime())) return dt;
+      }
+      return null;
+    }
+
+    function formatShortDate(val) {
+      const dt = parseSheetDate(val);
+      if (!dt) return String(val || '').trim();
+      return `${dt.getMonth() + 1}/${dt.getDate()}`;
+    }
+
+    function formatFullDate(val) {
+      const dt = parseSheetDate(val);
+      if (!dt) return String(val || '').trim();
+      return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function formatStayDateLabel(dtObj) {
+      if (!dtObj) return '';
+      if (dtObj.timestamp) return formatShortDate(dtObj.timestamp);
+      return String(dtObj.id || '').replace(/^day-/, '').replace('-', '/');
+    }
+
+    function initDefaultStayOptions() {
+      (Array.isArray(staysData) ? staysData : []).forEach(s => {
+        if (s && s.id && selectedStayOptions[s.id] === undefined) {
+          selectedStayOptions[s.id] = 0;
+        }
+      });
+    }
+
+    function extractActivityCost(act) {
+      if (!act) return 0;
+      const raw = act.cost !== undefined ? act.cost : 0;
+      const cleaned = String(raw).replace(/[^\d.-]/g, '').trim();
+      return cleaned !== '' && !isNaN(Number(cleaned)) ? Number(cleaned) : 0;
+    }
+
+    function getFlightPillHtml(dayId, text) {
+      const lower = String(text || '').toLowerCase();
+      if (/(fly in|flight arrive|landing)/i.test(lower)) {
+        return `<span class="mr-1.5 inline-flex items-center rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-800">✈ Fly In</span>`;
+      }
+      if (/(fly out|flight home|depart|departure)/i.test(lower)) {
+        return `<span class="mr-1.5 inline-flex items-center rounded-full bg-tealaccent-100 px-2 py-0.5 text-[10px] font-bold text-tealaccent-800">✈ Fly Out</span>`;
+      }
+      return '';
+    }
+
+    function renderActivities() {
+      const container = document.getElementById('activitiesList');
+      if (!container) return;
+
+      const cfg = GROUP_CONFIG[selectedGroup];
+      const list = (Array.isArray(activitiesData) ? activitiesData : []).filter(
+        a => !a.targetDay || (cfg && Array.isArray(cfg.activeDayIds) && cfg.activeDayIds.includes(a.targetDay))
+      );
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="rounded-2xl border border-sand-200 bg-white p-6 text-center text-sm text-stone-500 shadow-sm">No activities listed for this group yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(a => {
+        const costVal = Number(a.cost) || 0;
+        const costLabel = costVal > 0 ? `RM ${costVal.toLocaleString()} / pax` : 'Included / Free';
+        const rawBullets = Array.isArray(a.bullets) ? a.bullets : (a.bullets ? [String(a.bullets)] : []);
+        const bullets = rawBullets
+          .flatMap(b => String(b).split('|'))
+          .map(b => b.trim())
+          .filter(Boolean);
+        const safeTitle = String(a.title || 'Activity');
+        const safeImg = String(a.img || '');
+        const safeDate = a.dateNote
+          ? String(a.dateNote)
+          : (a.dateStart ? formatShortDate(a.dateStart) + (a.dateEnd ? ` – ${formatShortDate(a.dateEnd)}` : '') : '');
+
+        return `
+          <article id="${a.id || ''}" class="flex flex-col overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-sm transition md:flex-row">
+            <div class="relative h-44 w-full shrink-0 overflow-hidden bg-gradient-to-br from-forest-800 to-tealaccent-700 md:h-auto md:w-56">
+              ${safeImg ? `<img src="${safeImg}" alt="${safeTitle}" loading="lazy" class="h-full w-full object-cover" onerror="this.style.display='none'" />` : ''}
+              <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent"></div>
+              <div class="absolute bottom-3 left-4 right-4 md:hidden">
+                <h3 class="text-base font-extrabold leading-snug text-white drop-shadow">${safeTitle}</h3>
+              </div>
+            </div>
+
+            <div class="flex flex-1 flex-col p-4 sm:p-5">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${safeDate ? `<span class="inline-flex items-center gap-1 rounded-full bg-forest-50 px-2.5 py-1 text-[11px] font-bold text-forest-800 ring-1 ring-forest-200">📅 ${safeDate}</span>` : ''}
+                    <span class="rounded-full bg-tealaccent-50 px-2.5 py-1 text-[11px] font-extrabold text-tealaccent-800 ring-1 ring-tealaccent-200">${costLabel}</span>
+                  </div>
+                  <h3 class="mt-2 hidden text-lg font-extrabold leading-snug text-forest-900 md:block">${safeTitle}</h3>
+                </div>
+                ${a.mapsUrl ? `
+                  <a href="${a.mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-tealaccent-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-tealaccent-700">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span>Maps</span>
+                  </a>
+                ` : ''}
+              </div>
+              ${a.summary ? `<p class="mt-2.5 text-xs leading-relaxed text-stone-600 sm:text-sm">${a.summary}</p>` : ''}
+              ${bullets.length > 0 ? `
+                <ul class="mt-3 space-y-1 text-xs text-stone-700 sm:text-sm">
+                  ${bullets.map(b => `<li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-tealaccent-600"></span><span>${b}</span></li>`).join('')}
+                </ul>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
     }
 
     function renderAll() {
@@ -2789,6 +3098,16 @@
         localStorage.setItem(LS_KEYS.passcode, code);
         localStorage.setItem(LS_KEYS.name, memberName);
 
+        // Hydrate saved air ticket price immediately on login
+        if (matchedMember.airTicket !== undefined && matchedMember.airTicket !== null && String(matchedMember.airTicket).trim() !== '') {
+          const cleanedAir = String(matchedMember.airTicket).replace(/[^\d.-]/g, '').trim();
+          const parsedAir = cleanedAir !== '' ? Number(cleanedAir) : NaN;
+          if (!isNaN(parsedAir)) {
+            userAirTicketPrice = parsedAir;
+            localStorage.setItem(LS_KEYS.airTicket, String(parsedAir));
+          }
+        }
+
         if (memberGroup && GROUP_CONFIG[memberGroup]) {
           localStorage.setItem(LS_KEYS.group, memberGroup);
           selectGroup(memberGroup);
@@ -2819,6 +3138,25 @@
       pendingLandingGroup = groupKey;
       document.getElementById('groupError').classList.add('hidden');
       renderGroupCards('landingGroupOptions', pendingLandingGroup, 'selectLandingGroup');
+    }
+
+    function applyAutoStayChoicesForGroup(groupKey, memberName) {
+      const visibleStays = getVisibleStaysForActiveGroup();
+      visibleStays.forEach(s => {
+        if (s && s.id && selectedStayOptions[s.id] === undefined) {
+          selectedStayOptions[s.id] = 0;
+        }
+      });
+      if (memberName) {
+        const idx = membersData.findIndex(
+          m => String(m.name || '').trim().toLowerCase() === memberName.trim().toLowerCase()
+        );
+        if (idx >= 0) {
+          membersData[idx].stayChoices = { ...selectedStayOptions };
+        }
+      }
+      renderStays();
+      renderBudget();
     }
 
     function confirmLandingGroup() {
