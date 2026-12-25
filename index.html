@@ -25,6 +25,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Leaflet.js (Free Interactive Map) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
     tailwind.config = {
       theme: {
@@ -77,6 +80,13 @@
     }
     .subpage.active {
       display: block;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
@@ -136,9 +146,7 @@
 
     @media (min-width: 768px) {
       .gantt-grid {
-        grid-template-columns: 86px 265px repeat(5, minmax(96px, 1fr));
-        grid-template-rows: auto auto repeat(11, minmax(68px, auto));
-        min-width: 831px;
+        grid-template-columns: 86px minmax(220px, 1.8fr) repeat(5, minmax(74px, 1fr));
       }
       .gantt-col-loc {
         display: flex;
@@ -148,22 +156,6 @@
       .gantt-col-c { grid-column: 5; }
       .gantt-col-d { grid-column: 6; }
       .gantt-col-e { grid-column: 7; }
-      .gantt-bar-text {
-        writing-mode: horizontal-tb;
-        transform: none;
-        white-space: normal;
-        flex-direction: column;
-        gap: 2px;
-      }
-      .gantt-bar-title {
-        font-size: 12px;
-        letter-spacing: 0.025em;
-        line-height: 1.25;
-      }
-      .gantt-bar-dates {
-        font-size: 10px;
-        line-height: 1.25;
-      }
     }
 
     .gantt-date-btn {
@@ -229,6 +221,43 @@
       display: flex;
       animation: fadeIn 0.18s ease-out;
     }
+    /* Custom Leaflet route map styling */
+    #itineraryMap {
+      height: 300px;
+      width: 100%;
+      z-index: 10;
+    }
+    @media (min-width: 640px) {
+      #itineraryMap {
+        height: 340px;
+      }
+    }
+    .map-pin-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      background-color: #0f766e;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(18, 46, 34, 0.35);
+    }
+    .map-pin-home {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      background-color: #d97706;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(180, 83, 9, 0.45);
+    }
   </style>
 </head>
 <body class="min-h-screen bg-sand-50 text-stone-800 antialiased pb-28">
@@ -269,22 +298,36 @@
         </button>
       </div>
 
-      <!-- STEP 2: CHOOSE 1 OF 5 ITINERARY OPTIONS (only if empty) -->
-      <div id="landingStep2" class="hidden space-y-3">
-        <div id="landingGroupOptions" class="max-h-[52vh] space-y-2.5 overflow-y-auto pr-0.5"></div>
-        <p id="groupError" class="hidden text-center text-xs font-semibold text-red-600">Please choose one itinerary option.</p>
-        <button type="button" onclick="confirmLandingGroup()" class="mt-1 w-full rounded-2xl bg-tealaccent-600 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-tealaccent-700 active:scale-[0.99]">
-          Enter Sabah 2027 Guide →
+      <!-- STEP 2: CHOOSE ITINERARY GROUP (A–E) -->
+      <div id="landingStep2" class="hidden space-y-4">
+        <div id="landingGroupOptions" class="max-h-[45vh] space-y-2 overflow-y-auto pr-0.5"></div>
+        <p id="groupError" class="hidden text-center text-xs font-semibold text-red-600">Please select an itinerary group to continue.</p>
+        <button type="button" onclick="confirmLandingGroup()" class="w-full rounded-2xl bg-tealaccent-600 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-tealaccent-700 active:scale-[0.99]">
+          Continue to Itinerary →
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Minimal Sleek Hero Header -->
-  <header class="bg-gradient-to-br from-forest-900 via-forest-800 to-tealaccent-800 text-white">
-    <div class="mx-auto max-w-5xl px-5 py-9 sm:px-8 sm:py-12">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
+  <!-- Minimal Sleek Hero Header (Compact & Sticky on Mobile) -->
+  <header class="sticky top-0 z-30 bg-gradient-to-br from-forest-900 via-forest-800 to-tealaccent-800 text-white shadow-md sm:static sm:shadow-none">
+    <div class="mx-auto max-w-5xl px-4 py-2.5 sm:px-8 sm:py-12">
+      <div class="flex items-center justify-between gap-2.5 sm:flex-wrap sm:gap-3">
+        <!-- Mobile Compact Logo + Title -->
+        <div class="flex min-w-0 flex-1 items-center gap-2 sm:hidden">
+          <img
+            src="https://cdn-icons-png.flaticon.com/256/9140/9140319.png"
+            alt="Sabah 2027 Logo"
+            class="h-7 w-7 shrink-0 rounded-lg bg-white/15 p-0.5 ring-1 ring-white/20"
+            onerror="this.style.display='none'"
+          />
+          <span id="siteNameMobile" class="truncate text-sm font-extrabold tracking-tight text-white">
+            Sabah 2027: Climb, Camp, City &amp; Sea
+          </span>
+        </div>
+
+        <!-- Desktop Tagline & Sync Status -->
+        <div class="hidden items-center gap-2.5 sm:flex">
           <p id="siteTagline" class="text-[11px] font-bold uppercase tracking-[0.2em] text-tealaccent-200">Group Travel Guide</p>
           <span id="sheetSyncStatus" class="hidden items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-tealaccent-100 ring-1 ring-white/15">
             <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
@@ -296,26 +339,26 @@
           id="editProfileBtn"
           type="button"
           onclick="openProfileEditModal()"
-          class="hidden items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 active:scale-95"
+          class="hidden shrink-0 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 active:scale-95 sm:gap-2 sm:px-3.5 sm:text-xs"
         >
           <svg class="h-3.5 w-3.5 shrink-0 text-tealaccent-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
           </svg>
-          <span id="headerProfileText">Guest · Group A</span>
+          <span id="headerProfileText" class="hidden sm:inline">Guest · Group A</span>
           <span class="rounded-md bg-tealaccent-600/80 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">Edit</span>
         </button>
       </div>
-      <h1 id="siteName" class="mt-2 text-2xl font-extrabold tracking-tight sm:text-4xl">
+      <h1 id="siteName" class="mt-2 hidden text-2xl font-extrabold tracking-tight sm:block sm:text-4xl">
         Sabah 2027: Climb, Camp, City &amp; Sea
       </h1>
-      <p id="siteSubtitle" class="mt-2 text-sm font-medium text-forest-100/90 sm:text-base">
+      <p id="siteSubtitle" class="mt-2 hidden text-sm font-medium text-forest-100/90 sm:block sm:text-base">
         March 19–29, 2027 · Kundasang · Kota Belud · Kokol Hill · Kota Kinabalu
       </p>
     </div>
   </header>
 
   <!-- Pop-up Dialog: Edit Selected Itinerary (Locked to Logged-in User) -->
-  <div id="profileEditModal" onclick="closeProfileEditModal()" class="fixed inset-0 z-50 items-end justify-center bg-forest-900/55 p-4 backdrop-blur-[1px] sm:items-center">
+  <div id="profileEditModal" onclick="closeProfileEditModal()" class="fixed inset-0 z-50 items-start justify-center bg-forest-900/55 p-4 pt-12 backdrop-blur-[1px] sm:items-center sm:pt-4">
     <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-2xl border border-sand-200 bg-white p-5 shadow-xl sm:p-6">
       <div class="flex items-start justify-between gap-3">
         <div>
@@ -334,15 +377,21 @@
         </div>
 
         <div class="flex items-center justify-between gap-2 border-t border-sand-100 pt-3">
-          <button type="button" onclick="logoutMember()" class="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-bold text-red-700 transition hover:bg-red-100">
-            Log Out
+          <button type="button" onclick="logoutMember()" aria-label="Log Out" title="Log Out" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50 p-2.5 text-xs font-bold text-red-700 transition hover:bg-red-100 sm:px-3.5 sm:py-2.5">
+            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1" />
+            </svg>
+            <span class="hidden sm:inline">Log Out</span>
           </button>
           <div class="flex items-center gap-2">
             <button type="button" onclick="closeProfileEditModal()" class="rounded-xl border border-sand-200 bg-sand-50 px-4 py-2.5 text-xs font-bold text-stone-600 transition hover:bg-sand-100">
               Cancel
             </button>
-            <button type="button" onclick="saveProfileEdit()" class="rounded-xl bg-tealaccent-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-tealaccent-700">
-              Save Changes
+            <button type="button" onclick="saveProfileEdit()" aria-label="Save Changes" title="Save Changes" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-tealaccent-600 p-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-tealaccent-700 sm:px-5 sm:py-2.5">
+              <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span class="hidden sm:inline">Save Changes</span>
             </button>
           </div>
         </div>
@@ -465,10 +514,54 @@
     <section id="page-itinerary" class="subpage space-y-5">
       <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 class="text-xl font-extrabold text-forest-900 sm:text-2xl">Daily Itinerary</h2>
-          <p class="text-xs text-stone-500 sm:text-sm">Tap any <span class="font-semibold text-tealaccent-700">teal activity link</span> to jump straight to pricing &amp; details.</p>
+          <h2 class="text-xl font-extrabold text-forest-900 sm:text-2xl">Itinerary</h2>
         </div>
       </div>
+
+      <!-- Interactive Route Map Card with Day 1–11 + All Slider -->
+      <div class="overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-sm">
+        <div class="border-b border-sand-100 bg-sand-50/60 px-4 py-3.5 sm:px-5">
+          <div class="flex items-center gap-2.5 sm:gap-3">
+            <!-- Combined Scrollable Slider Track + Clickable D1–D11 Circle Nodes -->
+            <div class="relative flex-1 min-w-0">
+              <div id="mapSliderFadeLeft" class="pointer-events-none absolute inset-y-0 left-0 z-20 w-7 bg-gradient-to-r from-[#f8f6f2] via-[#f8f6f2]/85 to-transparent opacity-0 transition-opacity duration-200"></div>
+              <div id="mapSliderFadeRight" class="pointer-events-none absolute inset-y-0 right-0 z-20 w-8 bg-gradient-to-l from-[#f8f6f2] via-[#f8f6f2]/85 to-transparent opacity-0 transition-opacity duration-200"></div>
+              <div id="mapSliderScrollWrap" class="no-scrollbar relative overflow-x-auto scroll-smooth py-1.5" onscroll="updateMapSliderFades()">
+                <div class="relative min-w-max px-1">
+                  <!-- Horizontal connecting line through the exact center of all circles -->
+                  <div class="pointer-events-none absolute left-5 right-5 top-1/2 h-1 -translate-y-1/2 rounded-full bg-sand-200"></div>
+                  <div id="mapSliderLabels" class="relative z-10 flex items-center gap-2.5 sm:gap-3"></div>
+                </div>
+              </div>
+            </div>
+            <button
+              id="mapAllBtn"
+              type="button"
+              onclick="handleMapAllClick()"
+              class="shrink-0 rounded-xl border-2 border-tealaccent-600 bg-tealaccent-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-sm transition"
+            >
+              All
+            </button>
+          </div>
+          <div class="mt-2.5 flex items-start gap-2">
+            <div id="mapStopsChips" class="flex min-w-0 flex-1 flex-wrap gap-1.5 overflow-hidden py-1 max-h-8 transition-all"></div>
+            <button
+              id="mapStopsToggleBtn"
+              type="button"
+              onclick="toggleMapStopsExpand()"
+              aria-label="Toggle more stops"
+              class="hidden mt-0.5 h-7 w-7 shrink-0 items-center justify-center rounded-full border border-sand-200 bg-white text-forest-800 shadow-xs transition hover:border-tealaccent-600 hover:bg-tealaccent-50"
+            >
+              <svg id="mapStopsToggleIcon" class="h-4 w-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="itineraryMap" class="bg-sand-100"></div>
+      </div>
+
       <div id="itineraryList" class="space-y-4"></div>
     </section>
 
@@ -476,7 +569,6 @@
     <section id="page-accommodations" class="subpage space-y-5">
       <div>
         <h2 class="text-xl font-extrabold text-forest-900 sm:text-2xl">Accommodations &amp; Campsites</h2>
-        <p class="mt-1 text-xs text-stone-500 sm:text-sm">Listed sequentially by date (3/19–3/29). Tap any stay date badge to jump to that day in the Itinerary.</p>
       </div>
       <div id="staysGrid" class="space-y-4"></div>
       <div class="rounded-2xl border-2 border-tealaccent-600 bg-forest-900 p-5 text-white shadow-sm sm:p-6">
@@ -494,100 +586,75 @@
       </div>
     </section>
 
-    <!-- SUBPAGE 4: TRANSPORT -->
-    <section id="page-transport" class="subpage space-y-5">
-      <div>
-        <h2 class="text-xl font-extrabold text-forest-900 sm:text-2xl">Flight &amp; Transportation</h2>
-        <p class="mt-1 text-xs text-stone-500 sm:text-sm">Airport transfers, group MPV rental references, and KUL ↔ BKI flight guide.</p>
-      </div>
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div class="rounded-2xl border border-sand-200 bg-white p-5 shadow-sm">
-          <span class="rounded-full bg-sky-100 px-2.5 py-1 text-[11px] font-bold text-sky-800">3/19 · Group 1</span>
-          <h3 class="mt-3 text-base font-extrabold text-forest-900">Private Transfer (KKIA → Bundu Tuhan)</h3>
-          <p class="mt-1.5 text-sm leading-relaxed text-stone-600">GrabCar 6-seater or private driver (~RM 150–250 one-way). Grocery stop &amp; lunch near KKIA before driving up (~2 hrs). Pre-arrange the 2 km drop-off to Kinabalu Park HQ on 3/20 AM with Konunukan Gardenstay.</p>
+    <!-- SUBPAGE 4: BUDGET ESTIMATE (replaces Transport) -->
+    <section id="page-budget" class="subpage space-y-5">
+      <div class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 class="text-xl font-extrabold text-forest-900 sm:text-2xl">Budget Estimate</h2>
+          <p class="mt-1 text-xs text-stone-500 sm:text-sm">Dynamic per-pax breakdown tailored to your active group, selected stays, and activities.</p>
         </div>
-        <div class="rounded-2xl border border-sand-200 bg-white p-5 shadow-sm">
-          <span class="rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-800">3/22 – 3/29 · All Groups</span>
-          <h3 class="mt-3 text-base font-extrabold text-forest-900">2 × 7-Seater MPV Rentals</h3>
-          <ul class="mt-1.5 space-y-1 text-sm text-stone-600">
-            <li>• <strong>Alza / Avanza:</strong> ~RM 150–230 / day</li>
-            <li>• <strong>Aruz / Rush:</strong> ~RM 180–270 / day</li>
-            <li>• <strong>Toyota Innova:</strong> ~RM 240–320 / day</li>
-          </ul>
-          <div class="mt-3 flex flex-wrap gap-1.5 border-t border-sand-100 pt-3">
-            <a href="https://kk-carrental-tour.com/product-category/mpv/" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-forest-50 px-2.5 py-1 text-[11px] font-bold text-forest-800 transition hover:bg-forest-800 hover:text-white">KKIA Kings ↗</a>
-            <a href="https://www.suriacarrental.com.my/car-rental-kota-kinabalu/" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-forest-50 px-2.5 py-1 text-[11px] font-bold text-forest-800 transition hover:bg-forest-800 hover:text-white">Suria ↗</a>
-            <a href="https://www.setiabayu.com/car-rental-kota-kinabalu/" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-forest-50 px-2.5 py-1 text-[11px] font-bold text-forest-800 transition hover:bg-forest-800 hover:text-white">Setia Bayu ↗</a>
-            <a href="https://www.booking.com/cars/city/my/kota-kinabalu.html" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-sand-100 px-2.5 py-1 text-[11px] font-bold text-stone-700 transition hover:bg-sand-200">Booking.com ↗</a>
-          </div>
+        <span id="budgetGroupBadge" class="inline-flex w-fit items-center rounded-full bg-forest-50 px-3 py-1 text-[11px] font-bold text-forest-800 ring-1 ring-forest-200">
+          Group A
+        </span>
+      </div>
+
+      <!-- Structured Breakdown Table -->
+      <div class="overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[320px] text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-forest-800 bg-forest-900 text-[11px] font-bold uppercase tracking-wider text-forest-100">
+                <th class="px-4 py-3.5 sm:px-5">Category</th>
+                <th class="hidden px-4 py-3.5 sm:table-cell">Basis / Calculation</th>
+                <th class="px-4 py-3.5 text-right sm:px-5">Est. (RM)</th>
+              </tr>
+            </thead>
+            <tbody id="budgetBreakdownBody" class="divide-y divide-sand-100">
+              <!-- Populated dynamically by renderBudget() -->
+            </tbody>
+            <tfoot>
+              <tr class="border-t-2 border-tealaccent-600 bg-forest-900 text-white">
+                <td class="px-4 py-4 font-extrabold sm:px-5">
+                  Total Estimated Budget
+                  <span class="block text-[10px] font-semibold uppercase tracking-wider text-tealaccent-200 sm:hidden">Per pax</span>
+                </td>
+                <td class="hidden px-4 py-4 text-xs font-medium text-forest-100/85 sm:table-cell">
+                  Per pax
+                </td>
+                <td class="px-4 py-4 text-right text-xl font-extrabold tracking-tight sm:px-5 sm:text-2xl">
+                  <span id="budgetGrandTotal">RM 0</span>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
         </div>
       </div>
 
-      <!-- Air Ticket Reference Banner -->
-      <div class="flex flex-col justify-between gap-3 rounded-2xl border border-tealaccent-200 bg-tealaccent-50/70 p-4 sm:flex-row sm:items-center">
-        <div class="space-y-1 text-xs text-stone-700 sm:text-sm">
-          <p><strong>💡 Baggage Tip:</strong> AirAsia fares <em>exclude</em> checked bag (~RM 78–140/way). <strong>Firefly</strong> includes <strong>10 kg</strong> checked bag + snacks; <strong>MAS</strong> includes 10–20 kg + refreshments.</p>
-          <p class="text-xs text-stone-600">Trip.com March avg: <strong>~RM 541</strong> return · Good deal: <strong>&lt; RM 398</strong></p>
-        </div>
-        <div class="flex shrink-0 flex-wrap gap-2">
-          <a href="https://www.airasia.com/flights/from-kuala-lumpur-kul-to-kota-kinabalu-bki/" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-sand-200 bg-white px-3 py-1.5 text-xs font-bold text-forest-800 transition hover:border-tealaccent-600">AirAsia ↗</a>
-          <a href="https://www.malaysiaairlines.com/my/en/plan-trip/destinations/flights-to-malaysia/flights-from-kuala-lumpur-to-kota-kinabalu.html" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-sand-200 bg-white px-3 py-1.5 text-xs font-bold text-forest-800 transition hover:border-tealaccent-600">MAS / Firefly ↗</a>
-          <a href="https://my.trip.com/flights/to-kota-kinabalu/airfares-bki/" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-sand-200 bg-white px-3 py-1.5 text-xs font-bold text-forest-800 transition hover:border-tealaccent-600">Trip.com ↗</a>
-        </div>
-      </div>
-
-      <!-- Flight Reference Cards (Groups A–E) -->
-      <div class="grid grid-cols-1 gap-3.5 text-xs sm:grid-cols-2 lg:grid-cols-3 sm:text-sm">
-        <div class="space-y-2 rounded-2xl border border-sand-200 bg-white p-4 shadow-sm">
-          <div class="flex items-center justify-between border-b border-sand-100 pb-2">
-            <span class="font-extrabold text-forest-900">Group A · 3/19–3/29</span>
-            <span class="text-[11px] font-semibold text-stone-500">11D10N</span>
-          </div>
-          <div><div class="font-bold text-forest-800">AirAsia <span class="text-tealaccent-700">~RM 450–550</span></div><div class="text-xs text-stone-500">Dep 08:00–10:40 · Ret 09:20–12:05</div></div>
-          <div><div class="font-bold text-forest-800">Firefly/MAS <span class="text-tealaccent-700">~RM 520–680</span></div><div class="text-xs text-stone-500">Dep 08:25–11:10 · Ret 09:40–12:20</div></div>
-        </div>
-        <div class="space-y-2 rounded-2xl border border-sand-200 bg-white p-4 shadow-sm">
-          <div class="flex items-center justify-between border-b border-sand-100 pb-2">
-            <span class="font-extrabold text-forest-900">Group B · 3/19–3/26</span>
-            <span class="text-[11px] font-semibold text-stone-500">8D7N</span>
-          </div>
-          <div><div class="font-bold text-forest-800">AirAsia <span class="text-tealaccent-700">~RM 450–540</span></div><div class="text-xs text-stone-500">Dep 08:00–10:40 · Ret 10:30–13:15</div></div>
-          <div><div class="font-bold text-forest-800">Firefly/MAS <span class="text-tealaccent-700">~RM 520–660</span></div><div class="text-xs text-stone-500">Dep 08:25–11:10 · Ret 10:15–12:55</div></div>
-        </div>
-        <div class="space-y-2 rounded-2xl border border-sand-200 bg-white p-4 shadow-sm">
-          <div class="flex items-center justify-between border-b border-sand-100 pb-2">
-            <span class="font-extrabold text-forest-900">Group C · 3/19–3/24</span>
-            <span class="text-[11px] font-semibold text-stone-500">6D5N</span>
-          </div>
-          <div><div class="font-bold text-forest-800">AirAsia <span class="text-tealaccent-700">~RM 450–520</span></div><div class="text-xs text-stone-500">Dep 08:00–10:40 · Ret 09:00–11:45</div></div>
-          <div><div class="font-bold text-forest-800">Firefly/MAS <span class="text-tealaccent-700">~RM 520–650</span></div><div class="text-xs text-stone-500">Dep 08:25–11:10 · Ret 09:40–12:20</div></div>
-        </div>
-        <div class="space-y-2 rounded-2xl border border-sand-200 bg-white p-4 shadow-sm">
-          <div class="flex items-center justify-between border-b border-sand-100 pb-2">
-            <span class="font-extrabold text-forest-900">Group D · 3/22–3/29</span>
-            <span class="text-[11px] font-semibold text-stone-500">8D7N</span>
-          </div>
-          <div><div class="font-bold text-forest-800">AirAsia <span class="text-tealaccent-700">~RM 450–540</span></div><div class="text-xs text-stone-500">Dep 07:00–09:40 · Ret 09:20–12:05</div></div>
-          <div><div class="font-bold text-forest-800">Firefly/MAS <span class="text-tealaccent-700">~RM 520–660</span></div><div class="text-xs text-stone-500">Dep 07:00–09:40 · Ret 09:40–12:20</div></div>
-        </div>
-        <div class="space-y-2 rounded-2xl border border-sand-200 bg-white p-4 shadow-sm">
-          <div class="flex items-center justify-between border-b border-sand-100 pb-2">
-            <span class="font-extrabold text-forest-900">Group E · 3/22–3/26</span>
-            <span class="text-[11px] font-semibold text-stone-500">5D4N</span>
-          </div>
-          <div><div class="font-bold text-forest-800">AirAsia <span class="text-tealaccent-700">~RM 430–520</span></div><div class="text-xs text-stone-500">Dep 07:00–09:40 · Ret 10:30–13:15</div></div>
-          <div><div class="font-bold text-forest-800">Firefly/MAS <span class="text-tealaccent-700">~RM 500–650</span></div><div class="text-xs text-stone-500">Dep 07:00–09:40 · Ret 10:15–12:55</div></div>
-        </div>
+      <!-- Compact Summary Note -->
+      <div class="rounded-2xl border border-tealaccent-200 bg-tealaccent-50/70 p-4 text-xs leading-relaxed text-stone-700">
+        <p><strong>💡 How Food is calculated:</strong> RM 20 per meal (Morning, Afternoon, Night) for every travelling day in your group. Mount Kinabalu climb meals (Day 2 full day, Day 3 full day, Day 4 breakfast &amp; lunch) and Mengalum Island snorkelling lunch (Day 9 afternoon) are automatically excluded since they are included.</p>
       </div>
     </section>
 
     <!-- SUBPAGE 5: ACTIVITIES -->
     <section id="page-activities" class="subpage space-y-5">
       <div>
-        <h2 class="text-xl font-extrabold text-forest-900 sm:text-2xl">Key Activities &amp; Pricing</h2>
-        <p class="mt-1 text-xs text-stone-500 sm:text-sm">Tap any <span class="font-semibold text-forest-800">Date Badge</span> to jump directly back to that day in the Itinerary.</p>
+        <h2 class="text-xl font-extrabold text-forest-900 sm:text-2xl">Activities</h2>
       </div>
-      <div id="activitiesGrid" class="grid grid-cols-1 gap-5 md:grid-cols-2"></div>
+      <div id="activitiesGrid" class="space-y-4"></div>
+      <div class="rounded-2xl border-2 border-tealaccent-600 bg-forest-900 p-5 text-white shadow-sm sm:p-6">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-tealaccent-200">Estimated Subtotal</p>
+            <h3 class="mt-0.5 text-lg font-extrabold">Total Activities Only</h3>
+            <p class="mt-1 text-xs text-forest-100/85">Includes listed activity entry fees (excludes optional/bundled climb package unless itemized).</p>
+          </div>
+          <div class="mt-2 rounded-xl bg-white/10 px-4 py-3 text-left ring-1 ring-white/20 sm:mt-0 sm:text-right">
+            <p id="totalActivitiesAmount" class="text-2xl font-extrabold tracking-tight text-white">RM 0</p>
+            <p class="text-[11px] font-semibold text-tealaccent-200">per pax</p>
+          </div>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -613,17 +680,17 @@
         </span>
         <span>Stays</span>
       </button>
-      <button type="button" data-tab="transport" class="nav-tab flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-semibold text-stone-500 transition">
-        <span class="nav-icon-wrap flex h-8 w-12 items-center justify-center rounded-full transition">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l2-5h10l2 5M4 13h16v4a1 1 0 01-1 1h-1a1 1 0 01-1-1v-1H7v1a1 1 0 01-1 1H5a1 1 0 01-1-1v-4z" /><circle cx="7.5" cy="15" r="0.75" fill="currentColor" /><circle cx="16.5" cy="15" r="0.75" fill="currentColor" /></svg>
-        </span>
-        <span>Transport</span>
-      </button>
       <button type="button" data-tab="activities" class="nav-tab flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-semibold text-stone-500 transition">
         <span class="nav-icon-wrap flex h-8 w-12 items-center justify-center rounded-full transition">
           <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 19l6-10 4 6 3-4 5 8H3z" /></svg>
         </span>
         <span>Activities</span>
+      </button>
+      <button type="button" data-tab="budget" class="nav-tab flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-semibold text-stone-500 transition">
+        <span class="nav-icon-wrap flex h-8 w-12 items-center justify-center rounded-full transition">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        </span>
+        <span>Budget</span>
       </button>
     </div>
   </nav>
@@ -705,11 +772,620 @@
     let selectedStayOptions = {};
     let expandedInactiveDays = new Set();
     let membersData = [];
+    let itineraryPointsData = [];
+    const DEFAULT_AIR_TICKET = 500;
+    let userAirTicketPrice = null; // null means use DEFAULT_AIR_TICKET (RM 500)
+
+    /**
+     * Checks whether a member actually sleeps overnight on a given nightId
+     * (excludes their departure/fly-out day).
+     */
+    function memberStaysNight(mCfg, nightId) {
+      if (!mCfg || !Array.isArray(mCfg.activeDayIds)) return false;
+      const exitId = mCfg.exitDate ? mCfg.exitDate.id : '';
+      return mCfg.activeDayIds.includes(nightId) && nightId !== exitId;
+    }
+
+    /**
+     * Generates night-by-night date chips from check-in (startDate, inclusive)
+     * up to check-out (endDate, exclusive).
+     */
+    function generateStayDates(startDate, endDate) {
+      const start = parseSheetDate(startDate);
+      const end = parseSheetDate(endDate);
+      if (!start || !end) return [];
+      const dates = [];
+      const cur = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+      const endDay = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+      while (cur < endDay) {
+        const y = cur.getFullYear();
+        const m = cur.getMonth() + 1;
+        const d = cur.getDate();
+        dates.push({
+          timestamp: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
+          id: `day-${m}-${d}`
+        });
+        cur.setDate(cur.getDate() + 1);
+      }
+      return dates;
+    }
+
+    /**
+     * Returns stays relevant to the active group, automatically picking the
+     * smallest maxCapacity stay that fits when multiple stays share the same
+     * date range (e.g., the 4 stay options for 3/26–3/29).
+     */
+    function getVisibleStaysForActiveGroup() {
+      const cfg = GROUP_CONFIG[selectedGroup];
+      if (!cfg) return [];
+
+      const relevant = staysData.filter(s => {
+        if (!s || s.isCheckout) return false;
+        const dates = Array.isArray(s.dates) ? s.dates : [];
+        if (dates.length > 0) {
+          return dates.some(dt => memberStaysNight(cfg, dt.id));
+        }
+        return Array.isArray(cfg.activeStayIds) && cfg.activeStayIds.includes(s.id);
+      });
+
+      const byRange = new Map();
+      const order = [];
+      relevant.forEach(s => {
+        const dates = Array.isArray(s.dates) ? s.dates : [];
+        const rangeKey = dates.length > 0
+          ? `${dates[0].id}__${dates[dates.length - 1].id}`
+          : s.id;
+        if (!byRange.has(rangeKey)) {
+          byRange.set(rangeKey, []);
+          order.push(rangeKey);
+        }
+        byRange.get(rangeKey).push(s);
+      });
+
+      const result = [];
+      order.forEach(key => {
+        const group = byRange.get(key);
+        if (group.length === 1) {
+          result.push(group[0]);
+          return;
+        }
+        const nightIds = (Array.isArray(group[0].dates) ? group[0].dates : []).map(dt => dt.id);
+        const paxCount = membersData.filter(m => {
+          const g = String(m.group || '').trim().toUpperCase();
+          return GROUP_CONFIG[g] && nightIds.some(nid => memberStaysNight(GROUP_CONFIG[g], nid));
+        }).length;
+
+        const withCap = [...group].sort((a, b) => (Number(a.maxCapacity) || 999) - (Number(b.maxCapacity) || 999));
+        const matched = withCap.find(s => (Number(s.maxCapacity) || 0) >= Math.max(1, paxCount)) || withCap[withCap.length - 1];
+        if (matched) result.push(matched);
+      });
+
+      return result;
+    }
+
+    /**
+     * Computes dynamic per-pax pricing, formula subtitle, and voter list
+     * for a stay option using unit-based ceiling division:
+     * units = ceil(pax / maxCapacity), perPax = (totalCost * units) / pax
+     */
+    function getDynamicOptionPricing(stay, opt, optIdx, hasMultipleOptions) {
+      const nightIds = (Array.isArray(stay.dates) ? stay.dates : []).map(dt => dt.id);
+      const nights = Math.max(1, nightIds.length);
+      const nightSuffix = nights > 1 ? ` for ${nights} nights` : '';
+
+      const isClimbIncluded = stay.id === 'stay-panalaban' || stay.id === 'stay-layang' || stay.extraId === 'stay-layang';
+      const voters = membersData
+        .filter(m => {
+          const g = String(m.group || '').trim().toUpperCase();
+          const mCfg = GROUP_CONFIG[g];
+          if (!mCfg || !nightIds.some(nid => memberStaysNight(mCfg, nid))) return false;
+          if (!hasMultipleOptions) return true;
+          const chosen = m.stayChoices && m.stayChoices[stay.id] !== undefined
+            ? Number(m.stayChoices[stay.id])
+            : 0;
+          return chosen === optIdx;
+        })
+        .map(m => toStartCase(m.name));
+
+      if (isClimbIncluded) {
+        return {
+          cost: 0,
+          priceLabel: 'Included in activities cost',
+          nightLabel: '',
+          voters
+        };
+      }
+
+      const totalCost = Number((opt && opt.totalCost) || stay.totalCost || 0);
+      const maxCap = Number((opt && opt.maxCapacity) || stay.maxCapacity || 0);
+
+      if (totalCost > 0) {
+        const paxCount = voters.length > 0 ? voters.length : (maxCap > 0 ? maxCap : 1);
+        const capPerUnit = maxCap > 0 ? maxCap : paxCount;
+        const units = Math.max(1, Math.ceil(paxCount / capPerUnit));
+        const perPax = Math.round(((totalCost * units) / paxCount) * 100) / 100;
+        const formattedPerPax = Number.isInteger(perPax) ? perPax.toLocaleString() : perPax.toFixed(2);
+
+        const titleLower = String((opt && opt.title) || stay.roomType || '').toLowerCase();
+        let unitSingular = 'unit';
+        let unitPlural = 'units';
+        if (titleLower.includes('tent') || titleLower.includes('camp')) {
+          unitSingular = 'tent'; unitPlural = 'tents';
+        } else if (titleLower.includes('pod')) {
+          unitSingular = 'pod'; unitPlural = 'pods';
+        } else if (titleLower.includes('cabin')) {
+          unitSingular = 'cabin'; unitPlural = 'cabins';
+        } else if (titleLower.includes('studio')) {
+          unitSingular = 'studio'; unitPlural = 'studios';
+        } else if (titleLower.includes('dorm') || titleLower.includes('bed')) {
+          unitSingular = 'bed'; unitPlural = 'beds';
+        } else if (titleLower.includes('room')) {
+          unitSingular = 'room'; unitPlural = 'rooms';
+        }
+        const unitWord = units === 1 ? unitSingular : unitPlural;
+
+        return {
+          cost: perPax,
+          priceLabel: `RM ${formattedPerPax} / pax${nightSuffix}`,
+          nightLabel: `RM ${totalCost.toLocaleString()} × ${units} ${unitWord} ÷ ${paxCount} pax`,
+          voters
+        };
+      }
+
+      const fallbackCost = Number((opt && opt.cost) || 0);
+      return {
+        cost: fallbackCost,
+        priceLabel: (opt && opt.price) || (fallbackCost > 0 ? `RM ${fallbackCost.toLocaleString()} / pax${nightSuffix}` : 'Included'),
+        nightLabel: (opt && opt.sub) || '',
+        voters
+      };
+    }
+
+    /**
+     * Returns the active stay object for a given night dayId (e.g. 'day-3-26'),
+     * using the dynamically capacity-matched stays for the active group.
+     */
+    function getMatchedStayForNight(dayId) {
+      const visible = getVisibleStaysForActiveGroup();
+      return visible.find(s => Array.isArray(s.dates) && s.dates.some(dt => dt.id === dayId)) || null;
+    }
+
+    /**
+     * Resolves a day's dynamic startStay (previous night's matched stay) and
+     * endStay (tonight's matched stay) based on each stay's startDate/endDate
+     * and the active group's capacity-matched stay variations.
+     */
+    function getDayStayBounds(dayId) {
+      const cfg = GROUP_CONFIG[selectedGroup];
+      const activeDayIds = (cfg && Array.isArray(cfg.activeDayIds)) ? cfg.activeDayIds : [];
+      const dayIdx = daysData.findIndex(d => d.id === dayId);
+      const isFirstActiveDay = dayId === activeDayIds[0];
+      const isLastActiveDay = dayId === activeDayIds[activeDayIds.length - 1];
+
+      const prevDayObj = dayIdx > 0 ? daysData[dayIdx - 1] : null;
+      const startStay = (!isFirstActiveDay && prevDayObj) ? getMatchedStayForNight(prevDayObj.id) : null;
+      const endStay = (!isLastActiveDay && dayId) ? getMatchedStayForNight(dayId) : null;
+
+      return { startStay, endStay, isFirstActiveDay, isLastActiveDay };
+    }
+    function formatItineraryText(text, dayId, session, stayTracker) {
+      let out = String(text || '');
+      if (!out) return '';
+
+      // 1. Dynamic [startstay], [endstay], and legacy [stay] replacement
+      const { startStay, endStay } = getDayStayBounds(dayId);
+      const renderStayBtn = (resolvedStay) => {
+        if (!resolvedStay) return 'Accommodation';
+        const safeName = String(resolvedStay.name || 'Accommodation').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `<button type="button" onclick="event.stopPropagation(); goToStay('${resolvedStay.id}')" class="font-bold text-tealaccent-700 underline decoration-tealaccent-300 underline-offset-2 transition hover:text-forest-900">${safeName}</button>`;
+      };
+
+      out = out.replace(/\[startstay\]/gi, () => renderStayBtn(startStay || endStay));
+      out = out.replace(/\[endstay\]/gi, () => renderStayBtn(endStay || startStay));
+      out = out.replace(/\[stay\]/gi, () => {
+        let resolvedStay;
+        if (stayTracker && typeof stayTracker.count === 'number') {
+          resolvedStay = stayTracker.count === 0 ? (startStay || endStay) : (endStay || startStay);
+          stayTracker.count += 1;
+        } else {
+          const isMorning = String(session || '').toLowerCase() === 'morning';
+          resolvedStay = isMorning ? (startStay || endStay) : (endStay || startStay);
+        }
+        return renderStayBtn(resolvedStay);
+      });
+
+      // 2. Custom link override: [Label](https://...)
+      out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, (_m, label, url) => {
+        return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="font-semibold text-tealaccent-700 underline decoration-tealaccent-300 underline-offset-2 transition hover:text-forest-900">${label}</a>`;
+      });
+
+      // 3. Auto Google Maps search link for remaining [Place] tokens
+      out = out.replace(/\[([^\]]+)\]/g, (_m, place) => {
+        const gmaps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place + ' Sabah')}`;
+        return `<a href="${gmaps}" target="_blank" rel="noopener noreferrer" class="font-semibold text-tealaccent-700 underline decoration-tealaccent-300 underline-offset-2 transition hover:text-forest-900">${place}</a>`;
+      });
+
+      return out;
+    }
+
+    /**
+     * Renders bullet points for a day session from ItineraryPoints (if present),
+     * falling back to the single text field from the Itinerary tab.
+     */
+    function renderSessionPointsHtml(dayId, session, fallbackText, stayTracker) {
+      const pts = itineraryPointsData.filter(p => {
+        if (p.dayId !== dayId || p.session !== session) return false;
+        const g = String(p.groups || '').trim().toUpperCase();
+        if (!g) return true;
+        return g.split(',').map(x => x.trim()).includes(selectedGroup);
+      });
+
+      if (pts.length > 0) {
+        return `
+          <ul class="mt-1.5 space-y-1.5 text-xs leading-relaxed text-stone-700 sm:text-sm">
+            ${pts.map(p => `
+              <li class="flex items-start gap-2">
+                <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-tealaccent-600"></span>
+                <span>${getFlightPillHtml(dayId, p.text)}${formatItineraryText(p.text, dayId, session, stayTracker)}</span>
+              </li>
+            `).join('')}
+          </ul>
+        `;
+      }
+
+      const raw = String(fallbackText || '').trim();
+      if (!raw || raw === '—') {
+        return `<p class="mt-1.5 text-xs text-stone-400 sm:text-sm">—</p>`;
+      }
+      return `<p class="mt-1.5 text-xs leading-relaxed text-stone-700 sm:text-sm">${getFlightPillHtml(dayId, raw)}${formatItineraryText(raw, dayId, session, stayTracker)}</p>`;
+    }
+
+    /**
+     * Calculates food estimate at RM 20/meal (Morning, Afternoon, Night),
+     * excluding Mount Kinabalu climb full-board meals (Days 2–3, Day 4 AM/PM)
+     * and Mengalum Island snorkelling lunch (Day 9 PM).
+     */
+    function calculateFoodEstimate() {
+      const rate = 20;
+      const cfg = GROUP_CONFIG[selectedGroup];
+      const activeIds = cfg ? cfg.activeDayIds : [];
+      let meals = 0;
+      let excludedMeals = 0;
+
+      activeIds.forEach(dayId => {
+        let dayMeals = 3;
+        if (dayId === 'day-3-20' || dayId === 'day-3-21') {
+          excludedMeals += 3;
+          dayMeals = 0;
+        } else if (dayId === 'day-3-22') {
+          excludedMeals += 2;
+          dayMeals = 1;
+        } else if (dayId === 'day-3-27') {
+          excludedMeals += 1;
+          dayMeals = 2;
+        }
+        meals += dayMeals;
+      });
+
+      return { rate, meals, excludedMeals, total: meals * rate };
+    }
+
+    /**
+     * Updates the Air Ticket Save/Saved button state immediately on input.
+     */
+    function handleAirTicketInput(val) {
+      const btn = document.getElementById('budgetAirTicketSaveBtn');
+      const mobileBtn = document.getElementById('budgetAirTicketSaveBtnMobile');
+      const savedVal = userAirTicketPrice !== null ? String(userAirTicketPrice) : '';
+      const isDirty = String(val || '').trim() !== savedVal;
+
+      [btn, mobileBtn].forEach(b => {
+        if (!b) return;
+        if (isDirty) {
+          b.disabled = false;
+          b.textContent = 'Save';
+          b.className = 'rounded-lg bg-tealaccent-600 px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-tealaccent-700 cursor-pointer';
+        } else {
+          b.disabled = true;
+          b.textContent = 'Saved';
+          b.className = 'rounded-lg bg-sand-200 px-2.5 py-1.5 text-[11px] font-bold text-stone-500 cursor-not-allowed';
+        }
+      });
+    }
+
+    /**
+     * Saves the user's custom air ticket price to memory, localStorage, and Google Sheet.
+     */
+    async function saveAirTicketPrice() {
+      const input = document.getElementById('budgetAirTicketInput');
+      if (!input) return;
+      const raw = String(input.value || '').trim();
+      const parsed = raw === '' ? null : Math.max(0, Number(raw));
+      userAirTicketPrice = (parsed !== null && !isNaN(parsed)) ? parsed : null;
+
+      if (userAirTicketPrice !== null) {
+        localStorage.setItem(LS_KEYS.airTicket, String(userAirTicketPrice));
+      } else {
+        localStorage.removeItem(LS_KEYS.airTicket);
+      }
+
+      const savedName = localStorage.getItem(LS_KEYS.name) || '';
+      if (savedName) {
+        const idx = membersData.findIndex(
+          m => String(m.name || '').trim().toLowerCase() === savedName.trim().toLowerCase()
+        );
+        if (idx >= 0) membersData[idx].airTicket = userAirTicketPrice !== null ? userAirTicketPrice : '';
+      }
+
+      renderBudget();
+
+      if (savedName && GOOGLE_SHEET_WEBHOOK_URL) {
+        const statusText = document.getElementById('sheetSyncText');
+        if (statusText) statusText.textContent = 'Saving...';
+        const savedGroup = localStorage.getItem(LS_KEYS.group) || selectedGroup;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8000);
+        try {
+          await fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            signal: controller.signal,
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              name: savedName,
+              group: savedGroup,
+              itinerary: GROUP_CONFIG[savedGroup] ? GROUP_CONFIG[savedGroup].label : savedGroup,
+              stayChoices: JSON.stringify(selectedStayOptions || {}),
+              airTicket: userAirTicketPrice !== null ? userAirTicketPrice : '',
+              updatedAt: new Date().toISOString()
+            })
+          });
+          if (statusText) statusText.textContent = 'Live Sheet';
+        } catch (e) {
+          if (statusText) statusText.textContent = 'Offline Copy';
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+    }
+
+    /**
+     * Renders the structured Budget Estimate breakdown table.
+     */
+    function renderBudget() {
+      const tbody = document.getElementById('budgetBreakdownBody');
+      const totalEl = document.getElementById('budgetGrandTotal');
+      const badgeEl = document.getElementById('budgetGroupBadge');
+      if (!tbody) return;
+
+      const cfg = GROUP_CONFIG[selectedGroup];
+      const activeDaysCount = cfg ? cfg.activeDayIds.length : 0;
+      if (badgeEl && cfg) badgeEl.textContent = cfg.label;
+
+      const airTicketVal = userAirTicketPrice !== null ? userAirTicketPrice : DEFAULT_AIR_TICKET;
+      const airIsCustom = userAirTicketPrice !== null;
+      const accTotal = calculateAccommodationTotal();
+      const actTotal = calculateActivitiesTotal();
+      const transportRate = 50;
+      const transportTotal = transportRate * activeDaysCount;
+      const food = calculateFoodEstimate();
+      const grandTotal = airTicketVal + accTotal + actTotal + transportTotal + food.total;
+
+      tbody.innerHTML = `
+        <tr class="transition hover:bg-sand-50/70">
+          <td class="px-4 py-3.5 sm:px-5">
+            <p class="font-bold text-forest-900">1. Air Ticket</p>
+            <p class="mt-0.5 text-[11px] text-stone-500 sm:hidden">${airIsCustom ? 'Your entered price' : 'Default RM 500 (editable)'}</p>
+            <div class="mt-2 flex items-center gap-1.5 sm:hidden">
+              <span class="text-[11px] font-bold text-stone-500">RM</span>
+              <input
+                type="number"
+                min="0"
+                step="1"
+                value="${airIsCustom ? airTicketVal : ''}"
+                placeholder="500"
+                oninput="const desk=document.getElementById('budgetAirTicketInput'); if(desk) desk.value=this.value; handleAirTicketInput(this.value);"
+                class="w-24 rounded-lg border border-sand-300 bg-sand-50 px-2 py-1 text-xs font-bold text-forest-900 outline-none focus:border-tealaccent-600 focus:bg-white"
+              />
+              <button
+                id="budgetAirTicketSaveBtnMobile"
+                type="button"
+                disabled
+                onclick="saveAirTicketPrice()"
+                class="rounded-lg bg-sand-200 px-2.5 py-1.5 text-[11px] font-bold text-stone-500 cursor-not-allowed"
+              >Saved</button>
+            </div>
+          </td>
+          <td class="hidden px-4 py-3.5 sm:table-cell">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs text-stone-600">RM</span>
+              <input
+                id="budgetAirTicketInput"
+                type="number"
+                min="0"
+                step="1"
+                value="${airIsCustom ? airTicketVal : ''}"
+                placeholder="${DEFAULT_AIR_TICKET}"
+                oninput="handleAirTicketInput(this.value)"
+                class="w-28 rounded-xl border border-sand-300 bg-sand-50 px-2.5 py-1.5 text-xs font-bold text-forest-900 outline-none transition focus:border-tealaccent-600 focus:bg-white"
+              />
+              <button
+                id="budgetAirTicketSaveBtn"
+                type="button"
+                disabled
+                onclick="saveAirTicketPrice()"
+                class="rounded-lg bg-sand-200 px-2.5 py-1.5 text-[11px] font-bold text-stone-500 cursor-not-allowed"
+              >Saved</button>
+              ${!airIsCustom ? `<span class="text-[11px] text-stone-400">Default RM ${DEFAULT_AIR_TICKET}</span>` : ''}
+            </div>
+          </td>
+          <td class="px-4 py-3.5 text-right font-extrabold text-forest-900 sm:px-5">
+            RM ${airTicketVal.toLocaleString()}
+          </td>
+        </tr>
+
+        <tr class="transition hover:bg-sand-50/70">
+          <td class="px-4 py-3.5 sm:px-5">
+            <button type="button" onclick="switchTab('accommodations')" class="text-left font-bold text-forest-900 underline decoration-sand-300 underline-offset-2 transition hover:text-tealaccent-700">
+              2. Accommodation
+            </button>
+            <p class="mt-0.5 text-[11px] text-stone-500 sm:hidden">From your selected stays</p>
+          </td>
+          <td class="hidden px-4 py-3.5 text-xs text-stone-600 sm:table-cell">
+            Sum of selected options on the <strong>Stays</strong> page
+          </td>
+          <td class="px-4 py-3.5 text-right font-extrabold text-forest-900 sm:px-5">
+            RM ${accTotal.toLocaleString()}
+          </td>
+        </tr>
+
+        <tr class="transition hover:bg-sand-50/70">
+          <td class="px-4 py-3.5 sm:px-5">
+            <button type="button" onclick="switchTab('activities')" class="text-left font-bold text-forest-900 underline decoration-sand-300 underline-offset-2 transition hover:text-tealaccent-700">
+              3. Activities
+            </button>
+            <p class="mt-0.5 text-[11px] text-stone-500 sm:hidden">From your group activities</p>
+          </td>
+          <td class="hidden px-4 py-3.5 text-xs text-stone-600 sm:table-cell">
+            Sum of listed costs on the <strong>Activities</strong> page
+          </td>
+          <td class="px-4 py-3.5 text-right font-extrabold text-forest-900 sm:px-5">
+            RM ${actTotal.toLocaleString()}
+          </td>
+        </tr>
+
+        <tr class="transition hover:bg-sand-50/70">
+          <td class="px-4 py-3.5 sm:px-5">
+            <p class="font-bold text-forest-900">4. Local Transportation</p>
+            <p class="mt-0.5 text-[11px] text-stone-500 sm:hidden">RM ${transportRate} × ${activeDaysCount} days (placeholder)</p>
+          </td>
+          <td class="hidden px-4 py-3.5 text-xs text-stone-600 sm:table-cell">
+            Placeholder: RM ${transportRate} / day × ${activeDaysCount} active days
+          </td>
+          <td class="px-4 py-3.5 text-right font-extrabold text-forest-900 sm:px-5">
+            RM ${transportTotal.toLocaleString()}
+          </td>
+        </tr>
+
+        <tr class="transition hover:bg-sand-50/70">
+          <td class="px-4 py-3.5 sm:px-5">
+            <p class="font-bold text-forest-900">5. Food</p>
+            <p class="mt-0.5 text-[11px] text-stone-500 sm:hidden">${food.meals} meals × RM ${food.rate} (${food.excludedMeals} incl.)</p>
+          </td>
+          <td class="hidden px-4 py-3.5 text-xs text-stone-600 sm:table-cell">
+            ${food.meals} meals × RM ${food.rate} <span class="text-stone-400">(${food.excludedMeals} included meals excluded)</span>
+          </td>
+          <td class="px-4 py-3.5 text-right font-extrabold text-forest-900 sm:px-5">
+            RM ${food.total.toLocaleString()}
+          </td>
+        </tr>
+      `;
+
+      if (totalEl) totalEl.textContent = `RM ${grandTotal.toLocaleString()}`;
+    }
+
+    /**
+     * Extracts a numeric MYR price estimate from an activity's cost field.
+     */
+    function extractActivityCost(a) {
+      if (typeof a.cost === 'number' && !isNaN(a.cost)) return a.cost;
+      const num = Number(String(a.cost || '').replace(/[^\d.-]/g, ''));
+      return !isNaN(num) ? num : 0;
+    }
+
+    /**
+     * Formats an activity's cost for display on its card badge.
+     */
+    function formatActivityCostBadge(a) {
+      const cost = extractActivityCost(a);
+      if (cost <= 0) return 'Free Entry';
+      return `RM ${cost.toLocaleString()} / pax`;
+    }
+
+    function updateTotalActivities() {
+      const cfg = GROUP_CONFIG[selectedGroup];
+      const activeActivities = activitiesData.filter(a => !a.targetDay || (cfg && cfg.activeDayIds.includes(a.targetDay)));
+      const total = activeActivities.reduce((sum, a) => sum + extractActivityCost(a), 0);
+      const el = document.getElementById('totalActivitiesAmount');
+      if (el) el.textContent = `RM ${total.toLocaleString()}`;
+    }
+
+    function renderActivities() {
+      const container = document.getElementById('activitiesGrid');
+      if (!container) return;
+      const cfg = GROUP_CONFIG[selectedGroup];
+      const visibleActivities = activitiesData.filter(a => !a.targetDay || (cfg && cfg.activeDayIds.includes(a.targetDay)));
+      container.innerHTML = visibleActivities.map(a => {
+        const mapsUrl = a.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.title + ' Sabah')}`;
+        const fallbackGrad = a.fallbackGrad || 'from-forest-800 to-tealaccent-700';
+        const costLabel = formatActivityCostBadge(a);
+        const costBadgeCls = costLabel === 'Free Entry'
+          ? 'bg-emerald-50 text-emerald-800 ring-emerald-200'
+          : 'bg-tealaccent-50 text-tealaccent-800 ring-tealaccent-200';
+        return `
+          <article id="${a.id}" class="flex flex-col overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-sm transition md:flex-row">
+            <div class="relative h-44 w-full shrink-0 overflow-hidden bg-gradient-to-br ${fallbackGrad} md:h-auto md:w-56">
+              ${a.img ? `<img src="${a.img}" alt="${a.title}" loading="lazy" class="h-full w-full object-cover" onerror="this.style.display='none'" />` : ''}
+              <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent"></div>
+              <div class="absolute bottom-3 left-4 right-4 md:hidden">
+                <h3 class="text-base font-extrabold leading-snug text-white drop-shadow">${a.title}</h3>
+              </div>
+            </div>
+
+            <div class="flex flex-1 flex-col p-4 sm:p-5">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="goToDay('${a.targetDay}')" class="inline-flex items-center gap-1 rounded-full bg-forest-50 px-2.5 py-1 text-[11px] font-bold text-forest-800 ring-1 ring-forest-200 transition hover:bg-forest-800 hover:text-white">
+                      <span>📅 ${formatActivityDateLabel(a)}</span>
+                    </button>
+                    <span class="rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${costBadgeCls}">${costLabel}</span>
+                  </div>
+                  <h3 class="mt-2 hidden text-lg font-extrabold leading-snug text-forest-900 md:block">${a.title}</h3>
+                </div>
+
+                <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-tealaccent-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-tealaccent-700">
+                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z" />
+                    <circle cx="12" cy="11" r="2" />
+                  </svg>
+                  <span>Maps</span>
+                </a>
+              </div>
+
+              <p class="mt-2.5 text-sm leading-relaxed text-stone-600">${a.summary}</p>
+              <ul class="mt-3 space-y-1.5 border-t border-sand-100 pt-3 text-xs leading-relaxed text-stone-700 sm:text-sm">
+                ${(Array.isArray(a.bullets) ? a.bullets : []).map(b => `
+                  <li class="flex items-start gap-2">
+                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-tealaccent-600"></span>
+                    <span>${b}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          </article>
+        `;
+      }).join('');
+      updateTotalActivities();
+    }
+
+    function getFlightPillHtml(dayId, text) {
+      const cfg = GROUP_CONFIG[selectedGroup];
+      if (!cfg) return '';
+      const lower = String(text || '').toLowerCase();
+      if (dayId === cfg.entryDate.id && /(arrive|fly in|landing|kkia|bki)/i.test(lower)) {
+        return `<span class="mr-1.5 inline-flex items-center rounded-full bg-sky-600 px-2 py-0.5 text-[10px] font-bold text-white align-middle">✈ Fly In</span>`;
+      }
+      if (dayId === cfg.exitDate.id && /(departure|depart|fly home|return cars|flight home|fly out)/i.test(lower)) {
+        return `<span class="mr-1.5 inline-flex items-center rounded-full bg-tealaccent-600 px-2 py-0.5 text-[10px] font-bold text-white align-middle">✈ Fly Out</span>`;
+      }
+      return '';
+    }
 
     let daysData = [
       { id: 'day-3-19', day: 1, date: '2027-03-19', title: 'Arrival (KKIA) → Bundu Tuhan', morning: 'Arrive KKIA (BKI), pick up rental car / transfer.', afternoon: 'Drive to Bundu Tuhan (~2 hrs), stop at Pekan Nabalu viewpoint & snacks.', night: 'Early dinner, pack check & rest before climb.', overnight: 'Konunukan Garden', stayId: 'stay-konunukan', band: 'slate' },
       { id: 'day-3-20', day: 2, date: '2027-03-20', title: 'Mt Kinabalu (Day 1)', morning: 'Kinabalu Park HQ registration & transfer to Timpohon Gate for Mount Kinabalu 3D2N Climb.', afternoon: 'Mount Kinabalu Climb Day 1 — hike 6 km to Panalaban Basecamp (3,272m).', night: 'Buffet dinner & early sleep at Panalaban.', overnight: 'Panalaban basecamp', stayId: 'stay-panalaban', band: 'slate' },
-      { id: 'day-3-21', day: 3, date: '2027-03-21', title: 'Mt Kinabalu (Day 2)', morning: '2:00 AM summit push to Low’s Peak (4,095.2m) for sunrise · Mount Kinabalu 3D2N Climb.', afternoon: 'Descend ~4.7 km back to Layang-layang basecamp (KM 4, 2,072m).', night: 'Hot shower, heated bed & recovery dinner.', overnight: 'Layang-layang basecamp', stayId: 'stay-panalaban', band: 'slate' },
+      { id: 'day-3-21', day: 3, date: '2027-03-21', title: 'Mt Kinabalu (Day 2)', morning: '2:00 AM summit push to Low’s Peak (4,095.2m) for sunrise · Mount Kinabalu 3D2N Climb.', afternoon: 'Descend ~4.7 km back to Layang-layang basecamp (KM 4, 2,072m).', night: 'Hot shower, heated bed & recovery dinner.', overnight: 'Layang-layang basecamp', stayId: 'stay-layang', band: 'slate' },
       { id: 'day-3-22', day: 4, date: '2027-03-22', title: 'Mt Kinabalu (Day 3) → Bundu Tuhan', morning: 'Finish remaining 4 km descent to Timpohon Gate · Mount Kinabalu 3D2N Climb.', afternoon: 'Kinabalu Park HQ certificate collection & lunch; reunite at Bundu Tuhan.', night: 'Relaxed celebration dinner.', overnight: 'Konunukan Garden', stayId: 'stay-konunukan-2', band: 'amber' },
       { id: 'day-3-23', day: 5, date: '2027-03-23', title: 'Bundu Tuhan → Kundasang', morning: 'Desa Dairy Farm & Sosodikon Hill (optional nearby stop: Poring Hot Spring).', afternoon: "Check in at Alawa D' Kundasang (pre-pitched tent / dome / room).", night: 'BBQ & highland sunset dinner.', overnight: "Alawa D' Kundasang", stayId: 'stay-alawa', band: 'amber' },
       { id: 'day-3-24', day: 6, date: '2027-03-24', title: 'Kundasang → Melangkap', morning: 'Pack down Alawa; early-exit group heads to KKIA.', afternoon: 'Drive to Melangkap (Kota Belud) & check in at Polumpung Melangkap campsite.', night: 'River swim, BBQ/cooking & campfire.', overnight: 'Polumpung Melangkap campsite', stayId: 'stay-polumpung', band: 'emerald' },
@@ -722,7 +1398,8 @@
 
     let staysData = [
       { id: 'stay-konunukan', name: 'Konunukan Gardenstay', img: 'https://www.hounon.com/img/photos/konunukan-02.jpg', fallbackGrad: 'from-forest-800 to-forest-600', dates: [{ timestamp: '2027-03-19', id: 'day-3-19' }], remarks: [{ label: 'Entry 1 on 3/19', cls: 'bg-sky-100 text-sky-800 ring-sky-200' }], fixedCost: 40, options: [{ tag: '', title: '5 × Dorm Bed', price: 'RM 40 / pax', sub: '', cost: 40 }], mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Konunukan+Garden+Bundu+Tuhan+Sabah' },
-      { id: 'stay-panalaban', extraId: 'stay-layang', name: 'Mount Kinabalu', img: 'https://www.mountkinabalu.com/image/room/laban-rata/SSL-Panalaban-Laban-Rata-Resthouse-Exterior.jpg', fallbackGrad: 'from-slate-800 to-forest-800', dates: [{ timestamp: '2027-03-20', id: 'day-3-20' }, { timestamp: '2027-03-21', id: 'day-3-21' }], remarks: [{ label: '3D2N Climb Package', cls: 'bg-slate-200 text-slate-800 ring-slate-300' }], fixedCost: 0, options: [{ tag: 'Included', title: 'Dorm Bed (Panalaban & Layang-Layang)', price: 'RM 1,302 pkg', sub: 'Excluded from subtotal below', cost: 0 }], mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Panalaban+Base+Camp+Mount+Kinabalu' },
+      { id: 'stay-panalaban', name: 'Panalaban Basecamp', roomType: 'Dorm Bed', remark: 'Included in 3D2N climb package', img: 'https://www.mountkinabalu.com/image/room/laban-rata/SSL-Panalaban-Laban-Rata-Resthouse-Exterior.jpg', fallbackGrad: 'from-slate-800 to-forest-800', dates: [{ timestamp: '2027-03-20', id: 'day-3-20' }], remarks: [{ label: '3D2N Climb Package', cls: 'bg-slate-200 text-slate-800 ring-slate-300' }], fixedCost: 0, options: [{ tag: 'Included', title: 'Dorm Bed', price: 'Included in activities cost', sub: 'Included in 3D2N climb package', cost: 0 }], mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Panalaban+Base+Camp+Mount+Kinabalu' },
+      { id: 'stay-layang', name: 'Layang-Layang Basecamp', roomType: 'Dorm Bed', remark: 'Included in 3D2N climb package', img: 'https://www.mountkinabalu.com/image/room/laban-rata/SSL-Panalaban-Laban-Rata-Resthouse-Exterior.jpg', fallbackGrad: 'from-slate-800 to-forest-800', dates: [{ timestamp: '2027-03-21', id: 'day-3-21' }], remarks: [{ label: '3D2N Climb Package', cls: 'bg-slate-200 text-slate-800 ring-slate-300' }], fixedCost: 0, options: [{ tag: 'Included', title: 'Dorm Bed', price: 'Included in activities cost', sub: 'Included in 3D2N climb package', cost: 0 }], mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Layang+Layang+Hut+Mount+Kinabalu' },
       { id: 'stay-konunukan-2', name: 'Konunukan Gardenstay (Reunion)', img: 'https://www.hounon.com/img/photos/konunukan-02.jpg', fallbackGrad: 'from-forest-800 to-forest-600', dates: [{ timestamp: '2027-03-22', id: 'day-3-22' }], remarks: [{ label: 'Entry 2 on 3/22', cls: 'bg-sky-100 text-sky-800 ring-sky-200' }], options: [{ tag: 'Opt A', title: '2 × Studios', price: 'RM 78 / pax', sub: 'Rest day & steamboat', cost: 78 }, { tag: 'Opt B', title: '1 Studio + 4 Dorm', price: 'RM 57 / pax', sub: 'Mixed group setup', cost: 57 }, { tag: 'Opt C', title: '9 × Dorm Bed', price: 'RM 40 / pax', sub: 'Budget option', cost: 40 }], mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Konunukan+Garden+Bundu+Tuhan+Sabah' },
       { id: 'stay-alawa', name: "Alawa D' Kundasang", img: 'https://r-xx.bstatic.com/xdata/images/hotel/1200x630/886399854.jpg?k=36c1ca49e55dfa7bcaa3b3b2c8798fcfc5171fcee4ae44d6fc43bf4f0b0274f4&o=', fallbackGrad: 'from-emerald-900 to-forest-700', dates: [{ timestamp: '2027-03-23', id: 'day-3-23' }], remarks: [], options: [{ tag: 'Opt A', title: 'Camping (2 pax)', price: 'RM 40 / pax', sub: 'RM 80 / tent', cost: 40 }, { tag: 'Opt B', title: 'Glamping Pod (2 pax)', price: 'RM 60 / pax', sub: 'RM 120 / pod', cost: 60 }, { tag: 'Opt C', title: 'Room (3 pax)', price: 'RM 56 / pax', sub: 'RM 170 / room', cost: 56 }], mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Alawa+D+Kundasang+Sabah' },
       { id: 'stay-polumpung', name: 'Polumpung Melangkap View Camp Site', img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSBPkIoSjRD-U0nDLvioBCeeecj2cYyho_rQ_cOREukikUTbHvadFKE3yVt&s=10', fallbackGrad: 'from-tealaccent-800 to-emerald-700', dates: [{ timestamp: '2027-03-24', id: 'day-3-24' }], remarks: [{ label: 'Exit 1 on 3/24', cls: 'bg-emerald-100 text-emerald-800 ring-emerald-200' }], options: [{ tag: 'Opt A', title: 'Camping', price: 'RM 25 / pax', sub: 'Riverside pitch', cost: 25 }, { tag: 'Opt B', title: 'Cabin', price: 'RM 100 / pax', sub: 'Private cabin', cost: 100 }], mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Polumpung+Melangkap+View+Camp+Site+Kota+Belud' },
@@ -763,31 +1440,50 @@
       let changed = false;
 
       staysData.forEach(s => {
-        if (s.isCheckout) return;
-        if (!cfg.activeStayIds.includes(s.id)) return;
+        if (!s || s.isCheckout) return;
+        const isActive = Array.isArray(cfg.activeStayIds) && cfg.activeStayIds.includes(s.id);
         const options = Array.isArray(s.options) ? s.options : [];
-        if (options.length === 1 && updatedChoices[s.id] !== 0) {
+        if (isActive && options.length === 1 && updatedChoices[s.id] !== 0) {
           updatedChoices[s.id] = 0;
           changed = true;
         }
       });
 
-      selectedStayOptions = updatedChoices;
+      if (changed) {
+        selectedStayOptions = updatedChoices;
+        if (memberName) {
+          syncStayChoicesToGoogleSheet(memberName, selectedStayOptions);
+        }
+      }
+    }
 
-      const targetName = (memberName || localStorage.getItem(LS_KEYS.name) || '').trim();
-      if (targetName) {
-        const idx = membersData.findIndex(
-          m => String(m.name || '').trim().toLowerCase() === targetName.toLowerCase()
-        );
-        if (idx >= 0) {
-          membersData[idx].stayChoices = {
-            ...(membersData[idx].stayChoices || {}),
-            ...updatedChoices
-          };
-        }
-        if (changed) {
-          syncStayChoicesToGoogleSheet(targetName, selectedStayOptions);
-        }
+    async function syncStayChoicesToGoogleSheet(name, choicesObj) {
+      if (!GOOGLE_SHEET_WEBHOOK_URL) return Promise.resolve();
+      const savedGroup = localStorage.getItem(LS_KEYS.group) || selectedGroup;
+      const statusText = document.getElementById('sheetSyncText');
+      if (statusText) statusText.textContent = 'Saving...';
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      try {
+        await fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          signal: controller.signal,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            name,
+            group: savedGroup,
+            itinerary: GROUP_CONFIG[savedGroup] ? GROUP_CONFIG[savedGroup].label : savedGroup,
+            stayChoices: JSON.stringify(choicesObj || {}),
+            updatedAt: new Date().toISOString()
+          })
+        });
+        if (statusText) statusText.textContent = 'Live Sheet';
+      } catch (e) {
+        if (statusText) statusText.textContent = 'Offline Copy';
+      } finally {
+        clearTimeout(timer);
       }
     }
 
@@ -861,10 +1557,12 @@
     function applySiteConfig() {
       document.title = siteConfig.siteName || 'Sabah 2027';
       const elName = document.getElementById('siteName');
+      const elNameMobile = document.getElementById('siteNameMobile');
       const elTag = document.getElementById('siteTagline');
       const elSub = document.getElementById('siteSubtitle');
       const elBadge = document.getElementById('landingBadge');
       if (elName) elName.textContent = siteConfig.siteName || '';
+      if (elNameMobile) elNameMobile.textContent = siteConfig.siteName || '';
       if (elTag) elTag.textContent = siteConfig.tagline || '';
       if (elSub) elSub.textContent = siteConfig.subtitle || '';
       if (elBadge) elBadge.textContent = siteConfig.landingBadge || '';
@@ -900,12 +1598,6 @@
           </div>
           <div style="grid-row: ${row}; grid-column: 2;" class="gantt-col-loc sticky left-[86px] z-20 flex-col justify-center ${bBottom} border-r ${b.border} ${b.bg} px-3.5 py-3 shadow-[4px_0_12px_-4px_rgba(0,0,0,0.06)]">
             <p class="font-bold ${b.text}">${d.title}</p>
-            ${d.stayId ? `
-              <button type="button" onclick="goToStay('${d.stayId}')" class="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-semibold ring-1 transition hover:bg-tealaccent-600 hover:text-white hover:ring-tealaccent-600 ${b.btn}">
-                <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20h14V9.5M9 20v-5h6v5"/></svg>
-                <span>${d.overnight}</span>
-              </button>
-            ` : ''}
           </div>
         `;
       }).join('');
@@ -960,14 +1652,14 @@
       renderItinerary();
     }
 
-    function selectStayOption(stayId, optionIndex) {
+    async function selectStayOption(stayId, optionIndex) {
       const cfg = GROUP_CONFIG[selectedGroup];
       if (!cfg.activeStayIds.includes(stayId)) return;
       const stay = staysData.find(s => s.id === stayId);
       if (!stay || stay.options.length <= 1) return;
       selectedStayOptions[stayId] = optionIndex;
 
-      // Update logged-in member's stayChoices in memory & sync to Google Sheets
+      // Update logged-in member's stayChoices in memory immediately for instant feedback
       const savedName = localStorage.getItem(LS_KEYS.name) || '';
       if (savedName) {
         const idx = membersData.findIndex(
@@ -979,27 +1671,53 @@
           }
           membersData[idx].stayChoices[stayId] = optionIndex;
         }
-        syncStayChoicesToGoogleSheet(savedName, selectedStayOptions);
       }
 
       renderStays();
+      renderBudget();
+
+      // Send to Google Sheet, then immediately re-fetch so the Members table is reflected live
+      if (savedName) {
+        await syncStayChoicesToGoogleSheet(savedName, selectedStayOptions);
+        await new Promise(resolve => setTimeout(resolve, 600));
+        await loadContentFromGoogleSheet();
+      }
     }
 
     function updateTotalAccommodation() {
-      const cfg = GROUP_CONFIG[selectedGroup];
-      let total = 0;
-      staysData.forEach(s => {
-        if (s.isCheckout || !s.options || s.options.length === 0) return;
-        if (!cfg.activeStayIds.includes(s.id)) return;
-        if (s.options.length > 1) {
-          const idx = selectedStayOptions[s.id] ?? 0;
-          total += Number(s.options[idx].cost) || 0;
-        } else {
-          total += Number(s.fixedCost ?? s.options[0].cost) || 0;
-        }
-      });
+      const total = calculateAccommodationTotal();
       const el = document.getElementById('totalAccommodationAmount');
-      if (el) el.textContent = `RM ${total.toLocaleString()}`;
+      if (el) el.textContent = `RM ${total.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+    }
+
+    /**
+     * Calculates total accommodation cost per pax for the active group's
+     * dynamically matched stays using unit-based ceiling division.
+     */
+    function calculateAccommodationTotal() {
+      let total = 0;
+      getVisibleStaysForActiveGroup().forEach(s => {
+        if (!s || s.isCheckout) return;
+        const options = Array.isArray(s.options) ? s.options : [];
+        if (options.length === 0) return;
+        const hasMultipleOptions = options.length > 1;
+        const chosenIdx = hasMultipleOptions ? Number(selectedStayOptions[s.id] ?? 0) : 0;
+        const opt = options[chosenIdx] || options[0];
+        const pricing = getDynamicOptionPricing(s, opt, chosenIdx, hasMultipleOptions);
+        total += Number(pricing.cost) || 0;
+      });
+      return Math.round(total * 100) / 100;
+    }
+
+    /**
+     * Calculates total activities cost per pax for the active group.
+     */
+    function calculateActivitiesTotal() {
+      const cfg = GROUP_CONFIG[selectedGroup];
+      if (!cfg) return 0;
+      return activitiesData
+        .filter(a => !a.targetDay || cfg.activeDayIds.includes(a.targetDay))
+        .reduce((sum, a) => sum + extractActivityCost(a), 0);
     }
 
     function renderItinerary() {
@@ -1055,65 +1773,95 @@
         </article>
       `;
 
+      // Only include days that belong to the user's selected group
+      const activeDays = daysData.filter(d => cfg.activeDayIds.includes(d.id));
+      const isShowingAll = currentMapSliderVal >= 12;
+      const selectedDayObj = !isShowingAll ? daysData[currentMapSliderVal - 1] : null;
+      const daysToRender = isShowingAll
+        ? activeDays
+        : (selectedDayObj && cfg.activeDayIds.includes(selectedDayObj.id) ? [selectedDayObj] : activeDays.slice(0, 1));
+
       const cards = [];
-      daysData.forEach(d => {
-        const isActive = cfg.activeDayIds.includes(d.id);
-        const isExpanded = isActive || expandedInactiveDays.has(d.id);
-        const isEntryDay = d.id === cfg.entryDate.id;
-        const isExitDay = d.id === cfg.exitDate.id;
+      daysToRender.forEach(d => {
         const dayText = getGroupDayText(d);
+        const matchedStay = getMatchedStayForNight(d.id);
+        const resolvedStayId = matchedStay ? matchedStay.id : dayText.stayId;
+        const resolvedOvernight = matchedStay ? matchedStay.name : dayText.overnight;
 
-        if (isEntryDay) cards.push(flyInCard);
-
-        const stayPillHtml = dayText.stayId
-          ? `<button type="button" onclick="event.stopPropagation(); goToStay('${dayText.stayId}')" class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-tealaccent-200 bg-tealaccent-50 px-3 py-1 text-[11px] font-bold text-tealaccent-800 shadow-xs transition hover:bg-tealaccent-600 hover:text-white active:scale-95">
+        const stayPillHtml = resolvedStayId
+          ? `<button type="button" onclick="event.stopPropagation(); goToStay('${resolvedStayId}')" class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-tealaccent-200 bg-tealaccent-50 px-3 py-1 text-[11px] font-bold text-tealaccent-800 shadow-xs transition hover:bg-tealaccent-600 hover:text-white active:scale-95">
               <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20h14V9.5M9 20v-5h6v5"/></svg>
-              <span>${dayText.overnight}</span>
+              <span>${resolvedOvernight}</span>
             </button>`
-          : `<span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-sand-200 bg-white px-3 py-1 text-[11px] font-bold text-stone-600">${dayText.overnight}</span>`;
+          : `<span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-sand-200 bg-white px-3 py-1 text-[11px] font-bold text-stone-600">${resolvedOvernight}</span>`;
 
-        const dimClasses = isActive ? '' : 'opacity-50 grayscale';
-        const headerClick = isActive ? '' : `onclick="toggleInactiveDay('${d.id}')"`;
-        const headerCursor = isActive ? '' : 'cursor-pointer hover:bg-stone-100';
+        const afternoonPtsText = itineraryPointsData
+          .filter(p => {
+            if (p.dayId !== d.id || p.session !== 'afternoon') return false;
+            const g = String(p.groups || '').trim().toUpperCase();
+            if (!g) return true;
+            return g.split(',').map(x => x.trim()).includes(selectedGroup);
+          })
+          .map(p => p.text)
+          .join(' ');
+        const morningPtsText = itineraryPointsData
+          .filter(p => {
+            if (p.dayId !== d.id || p.session !== 'morning') return false;
+            const g = String(p.groups || '').trim().toUpperCase();
+            if (!g) return true;
+            return g.split(',').map(x => x.trim()).includes(selectedGroup);
+          })
+          .map(p => p.text)
+          .join(' ');
+        const combinedMorningText = `${dayText.morning || ''} ${morningPtsText}`;
+        const combinedAfternoonText = `${dayText.afternoon || ''} ${afternoonPtsText}`;
+        const isFlyOutInMorning = d.id === cfg.exitDate.id && /(fly out|flight home|depart|departure|return cars)/i.test(combinedMorningText);
+        const isFlyOutInAfternoon = /(fly out|flight home|depart|departure|return cars)/i.test(combinedAfternoonText);
+
+        const hideMorningBox = d.id === cfg.entryDate.id && /(fly in|arrive|landing|kkia|bki)/i.test(combinedAfternoonText);
+        const hideAfternoonBox = isFlyOutInMorning;
+        const hideNightBox = isFlyOutInMorning || isFlyOutInAfternoon;
+        const visibleSessionCount = (hideMorningBox ? 0 : 1) + (hideAfternoonBox ? 0 : 1) + (hideNightBox ? 0 : 1);
+        const gridColsCls = visibleSessionCount <= 1 ? 'md:grid-cols-1' : (visibleSessionCount === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3');
+        const stayTracker = { count: 0 };
 
         cards.push(`
-          <article id="${d.id}" class="overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-sm transition ${dimClasses}">
-            <div ${headerClick} class="flex flex-wrap items-center justify-between gap-2.5 border-b border-sand-100 bg-forest-50/60 px-4 py-3.5 sm:px-5 ${headerCursor}">
+          <article id="${d.id}" class="overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-sm transition">
+            <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-sand-100 bg-forest-50/60 px-4 py-3.5 sm:px-5">
               <div class="flex items-center gap-3">
-                <span class="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl ${isActive ? 'bg-forest-800 text-white' : 'bg-stone-400 text-white'}">
+                <span class="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-forest-800 text-white">
                   <span class="text-[9px] font-bold uppercase leading-none opacity-80">Day</span>
                   <span class="text-base font-extrabold leading-tight">${d.day}</span>
                 </span>
                 <div>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <p class="text-xs font-bold uppercase tracking-wider text-tealaccent-700">${formatFullDate(d.date)}</p>
-                    ${!isActive ? `<span class="rounded-full bg-stone-200 px-2 py-0.5 text-[10px] font-bold text-stone-600">Not in Group ${selectedGroup} · ${isExpanded ? 'Hide' : 'Show'}</span>` : ''}
-                  </div>
+                  <p class="text-xs font-bold uppercase tracking-wider text-tealaccent-700">${formatFullDate(d.date)}</p>
                   <h3 class="text-sm font-bold text-forest-900 sm:text-base">${d.title}</h3>
                 </div>
               </div>
               <div class="flex items-center gap-2">${stayPillHtml}</div>
             </div>
-            ${isExpanded ? `
-              <div class="grid grid-cols-1 gap-3 p-4 md:grid-cols-3 sm:p-5">
-                <div class="rounded-xl border border-sand-200 bg-sand-50/60 p-3.5">
-                  <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Morning</p>
-                  <p class="mt-1.5 text-sm leading-relaxed text-stone-700">${dayText.morning}</p>
-                </div>
-                <div class="rounded-xl border border-sand-200 bg-sand-50/60 p-3.5">
-                  <p class="text-[11px] font-bold uppercase tracking-wider text-forest-700">Afternoon</p>
-                  <p class="mt-1.5 text-sm leading-relaxed text-stone-700">${dayText.afternoon}</p>
-                </div>
-                <div class="rounded-xl border border-sand-200 bg-sand-50/60 p-3.5">
-                  <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Night</p>
-                  <p class="mt-1.5 text-sm leading-relaxed text-stone-700">${dayText.night}</p>
-                </div>
+            <div class="grid grid-cols-1 gap-3 p-4 ${gridColsCls} sm:p-5">
+              ${hideMorningBox ? '' : `
+              <div class="rounded-xl border border-sand-200 bg-sand-50/60 p-3.5">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Morning</p>
+                ${renderSessionPointsHtml(d.id, 'morning', dayText.morning, stayTracker)}
               </div>
-            ` : ''}
+              `}
+              ${hideAfternoonBox ? '' : `
+              <div class="rounded-xl border border-sand-200 bg-sand-50/60 p-3.5">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-forest-700">Afternoon</p>
+                ${renderSessionPointsHtml(d.id, 'afternoon', dayText.afternoon, stayTracker)}
+              </div>
+              `}
+              ${hideNightBox ? '' : `
+              <div class="rounded-xl border border-sand-200 bg-sand-50/60 p-3.5">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Night</p>
+                ${renderSessionPointsHtml(d.id, 'night', dayText.night, stayTracker)}
+              </div>
+              `}
+            </div>
           </article>
         `);
-
-        if (isExitDay) cards.push(flyOutCard);
       });
 
       container.innerHTML = cards.join('');
@@ -1122,57 +1870,27 @@
     function renderStays() {
       const container = document.getElementById('staysGrid');
       if (!container) return;
-      const cfg = GROUP_CONFIG[selectedGroup];
-
-      const arrivalHtml = `
-        <article id="stay-arrival" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-sky-500/60 bg-sky-50/60 px-5 py-4 shadow-sm">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button type="button" onclick="goToDay('${cfg.entryDate.id}')" class="inline-flex items-center gap-1 rounded-full bg-forest-50 px-2.5 py-1 text-[11px] font-bold text-forest-800 ring-1 ring-forest-200 transition hover:bg-forest-800 hover:text-white">
-              <span>📅 ${cfg.entryDate.label}</span>
-            </button>
-            <h3 class="text-sm font-extrabold text-forest-900 sm:text-base">Arrival &amp; Fly In (KKIA)</h3>
-          </div>
-          <div class="flex flex-wrap gap-1.5">
-            <span class="rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${cfg.entryRemark.cls}">${cfg.entryRemark.label}</span>
-          </div>
-        </article>
-      `;
-
-      const checkoutHtml = `
-        <article id="stay-checkout" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-tealaccent-600/60 bg-tealaccent-50/40 px-5 py-4 shadow-sm">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button type="button" onclick="goToDay('${cfg.exitDate.id}')" class="inline-flex items-center gap-1 rounded-full bg-forest-50 px-2.5 py-1 text-[11px] font-bold text-forest-800 ring-1 ring-forest-200 transition hover:bg-forest-800 hover:text-white">
-              <span>📅 ${cfg.exitDate.label}</span>
-            </button>
-            <h3 class="text-sm font-extrabold text-forest-900 sm:text-base">Check-out &amp; Fly Home</h3>
-          </div>
-          <div class="flex flex-wrap gap-1.5">
-            <span class="rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${cfg.exitRemark.cls}">${cfg.exitRemark.label}</span>
-          </div>
-        </article>
-      `;
 
       const cardsHtml = [];
-      staysData.forEach(s => {
-        if (s.isCheckout) return;
-        if (s.id === cfg.entryBeforeStayId) cardsHtml.push(arrivalHtml);
+      getVisibleStaysForActiveGroup().forEach(s => {
+        if (!s || s.isCheckout) return;
 
-        const isActive = cfg.activeStayIds.includes(s.id);
+        const isActive = true;
         const options = Array.isArray(s.options) ? s.options : [];
         const optCols = options.length <= 1 ? 'grid-cols-1' : (options.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-3');
         const hasMultipleOptions = options.length > 1;
-        const dimClasses = isActive ? '' : 'opacity-45 grayscale';
         const dates = Array.isArray(s.dates) ? s.dates : [];
-        const remarks = Array.isArray(s.remarks) ? s.remarks : [];
+        const safeName = String(s.name || 'Accommodation');
+        const safeImg = String(s.img || '');
 
         cardsHtml.push(`
-          <article id="${s.id}" class="flex flex-col overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-sm transition md:flex-row ${dimClasses}">
+          <article id="${s.id}" class="flex flex-col overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-sm transition md:flex-row">
             ${s.extraId ? `<span id="${s.extraId}" class="sr-only"></span>` : ''}
             <div class="relative h-44 w-full shrink-0 overflow-hidden bg-gradient-to-br ${s.fallbackGrad || 'from-forest-800 to-forest-600'} md:h-auto md:w-56">
-              <img src="${s.img || ''}" alt="${s.name}" loading="lazy" class="h-full w-full object-cover" onerror="this.style.display='none'" />
+              ${safeImg ? `<img src="${safeImg}" alt="${safeName}" loading="lazy" class="h-full w-full object-cover" onerror="this.style.display='none'" />` : ''}
               <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent"></div>
               <div class="absolute bottom-3 left-4 right-4 md:hidden">
-                <h3 class="text-base font-extrabold leading-snug text-white drop-shadow">${s.name}</h3>
+                <h3 class="text-base font-extrabold leading-snug text-white drop-shadow">${safeName}</h3>
               </div>
             </div>
 
@@ -1181,37 +1899,47 @@
                 <div>
                   <div class="flex flex-wrap items-center gap-1.5">
                     ${dates.map(dt => `
-                      <button type="button" onclick="goToDay('${dt.id}')" class="inline-flex items-center gap-1 rounded-full bg-forest-50 px-2.5 py-1 text-[11px] font-bold text-forest-800 ring-1 ring-forest-200 transition hover:bg-forest-800 hover:text-white">
+                      <button type="button" onclick="goToDay('${dt.id || ''}')" class="inline-flex items-center gap-1 rounded-full bg-forest-50 px-2.5 py-1 text-[11px] font-bold text-forest-800 ring-1 ring-forest-200 transition hover:bg-forest-800 hover:text-white">
                         <span>📅 ${formatStayDateLabel(dt)}</span>
                       </button>
                     `).join('')}
-                    ${!isActive ? `<span class="rounded-full bg-stone-200 px-2.5 py-1 text-[11px] font-bold text-stone-600">Not in Group ${selectedGroup}</span>` : ''}
                   </div>
-                  <h3 class="mt-2 hidden text-lg font-extrabold leading-snug text-forest-900 md:block">${s.name}</h3>
+                  <h3 class="mt-2 hidden text-lg font-extrabold leading-snug text-forest-900 md:block">${safeName}</h3>
                 </div>
 
-                ${s.mapsUrl ? `
-                  <a href="${s.mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-tealaccent-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-tealaccent-700">
-                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z" />
-                      <circle cx="12" cy="11" r="2" />
-                    </svg>
-                    <span>Maps</span>
-                  </a>
-                ` : ''}
+                <div class="flex shrink-0 items-center gap-1.5">
+                  ${s.bookingUrl ? `
+                    <a href="${s.bookingUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-forest-200 bg-forest-50 px-3 py-2 text-xs font-bold text-forest-800 shadow-xs transition hover:border-forest-600 hover:bg-forest-100">
+                      <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                      </svg>
+                      <span>Booking</span>
+                    </a>
+                  ` : ''}
+                  ${s.mapsUrl ? `
+                    <a href="${s.mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-tealaccent-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-tealaccent-700">
+                      <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z" />
+                        <circle cx="12" cy="11" r="2" />
+                      </svg>
+                      <span>Maps</span>
+                    </a>
+                  ` : ''}
+                </div>
               </div>
 
               <div class="mt-3.5 grid ${optCols} gap-2.5">
                 ${options.map((opt, idx) => {
-                  const isSelected = isActive && (hasMultipleOptions ? (selectedStayOptions[s.id] === idx) : true);
+                  const isSelected = isActive && (hasMultipleOptions ? (Number(selectedStayOptions[s.id] ?? 0) === idx) : true);
                   const canSelect = isActive && hasMultipleOptions;
+                  const pricing = getDynamicOptionPricing(s, opt, idx, hasMultipleOptions);
                   const boxClasses = isSelected
                     ? `${canSelect ? 'cursor-pointer ' : ''}border-2 border-tealaccent-600 bg-tealaccent-50/75 ring-1 ring-tealaccent-200 shadow-sm`
                     : (canSelect
                         ? 'cursor-pointer border border-sand-200 bg-sand-50/75 hover:border-tealaccent-600/60 hover:bg-tealaccent-50/35'
                         : 'border border-sand-200 bg-sand-50/75');
                   const clickAttr = canSelect ? `onclick="selectStayOption('${s.id}', ${idx})"` : '';
-                  const tagText = String(opt.tag || '').trim();
+                  const tagText = String((opt && opt.tag) || '').trim();
                   const showTag = tagText && tagText.toLowerCase() !== 'included';
                   const tagHtml = showTag
                     ? `<span class="inline-block rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ring-1 ${isSelected ? 'bg-tealaccent-600 text-white ring-tealaccent-600' : 'bg-tealaccent-50 text-tealaccent-800 ring-tealaccent-200'}">${tagText}</span>`
@@ -1219,34 +1947,23 @@
                   return `
                     <div ${clickAttr} class="flex flex-col justify-between rounded-xl p-3 transition ${boxClasses}">
                       <div>
-                        ${(tagHtml || isSelected) ? `<div class="mb-1.5 flex items-center justify-between gap-2">${tagHtml || '<span></span>'}${isSelected ? '<span class="text-[11px] font-bold text-tealaccent-700">✓ Selected</span>' : ''}</div>` : ''}
-                        <p class="text-xs font-bold text-forest-900 sm:text-sm">${opt.title}</p>
-                        ${(() => {
-                          const stayGroupCfg = GROUP_CONFIG[s.id] ? null : GROUP_CONFIG;
-                          const voters = membersData
-                            .filter(m => {
-                              if (!m.name) return false;
-                              const choices = m.stayChoices || {};
-                              const choiceVal = choices[s.id];
-                              if (choiceVal !== undefined && choiceVal !== null && choiceVal !== '') {
-                                return Number(choiceVal) === idx;
-                              }
-                              // Fallback for non-selectable (single-option) stays: show group members
-                              if (!hasMultipleOptions && idx === 0 && stayGroupCfg) {
-                                const mGroup = String(m.group || '').trim().toUpperCase();
-                                const gCfg = stayGroupCfg[mGroup];
-                                return !!(gCfg && Array.isArray(gCfg.activeStayIds) && gCfg.activeStayIds.includes(s.id));
-                              }
-                              return false;
-                            })
-                            .map(m => toStartCase(m.name));
-                          if (voters.length === 0) return '';
-                          return `<div class="mt-2 flex flex-wrap gap-1">${voters.map(v => `<span class="inline-block rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-forest-900 shadow-xs ring-1 ring-tealaccent-200">${v}</span>`).join('')}</div>`;
-                        })()}
+                        <div class="flex items-start justify-between gap-2">
+                          <div class="min-w-0">
+                            ${tagHtml ? `<div class="mb-1">${tagHtml}</div>` : ''}
+                            <p class="text-xs font-bold text-forest-900 sm:text-sm">${(opt && opt.title) || 'Option'}</p>
+                          </div>
+                          ${isSelected ? '<span class="shrink-0 text-[11px] font-bold text-tealaccent-700">✓ Selected</span>' : ''}
+                        </div>
+                        ${hasMultipleOptions
+                          ? ((opt && opt.sub) ? `<p class="mt-0.5 text-[11px] font-medium text-stone-500">${opt.sub}</p>` : '')
+                          : ((s.remark || (opt && opt.sub)) ? `<p class="mt-0.5 text-[11px] font-medium text-stone-500">${s.remark || opt.sub}</p>` : '')}
+                        ${pricing.voters.length > 0
+                          ? `<div class="mt-2 flex flex-wrap gap-1">${pricing.voters.map(v => `<span class="inline-block rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-forest-900 shadow-xs ring-1 ring-tealaccent-200">${v}</span>`).join('')}</div>`
+                          : ''}
                       </div>
                       <div class="mt-2 border-t border-sand-200/80 pt-2">
-                        <p class="text-sm font-extrabold text-tealaccent-700">${opt.price}</p>
-                        ${opt.sub ? `<p class="text-[11px] font-medium text-stone-500">${opt.sub}</p>` : ''}
+                        <p class="text-sm font-extrabold text-tealaccent-700">${pricing.priceLabel}</p>
+                        ${pricing.nightLabel ? `<p class="text-[10px] font-medium text-stone-500">${pricing.nightLabel}</p>` : ''}
                       </div>
                     </div>
                   `;
@@ -1255,46 +1972,484 @@
             </div>
           </article>
         `);
-
-        if (s.id === cfg.exitAfterStayId) cardsHtml.push(checkoutHtml);
       });
 
       container.innerHTML = cardsHtml.join('');
       updateTotalAccommodation();
     }
 
-    function renderActivities() {
-      const container = document.getElementById('activitiesGrid');
-      if (!container) return;
-      container.innerHTML = activitiesData.map(a => `
-        <article id="${a.id}" class="flex flex-col rounded-2xl border border-sand-200 bg-white p-5 shadow-sm transition">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <button type="button" onclick="goToDay('${a.targetDay}')" class="inline-flex items-center gap-1 rounded-full border border-forest-200 bg-forest-50 px-3 py-1 text-xs font-bold text-forest-800 transition hover:bg-forest-800 hover:text-white active:scale-95">
-              <span>📅 ${formatActivityDateLabel(a)}</span>
-            </button>
-            <span class="rounded-full bg-tealaccent-50 px-3 py-1 text-xs font-bold text-tealaccent-800">${a.priceBadge}</span>
-          </div>
-          <h3 class="mt-3 text-lg font-extrabold text-forest-900">${a.title}</h3>
-          <p class="mt-1.5 text-sm leading-relaxed text-stone-600">${a.summary}</p>
-          <ul class="mt-3 space-y-2 border-t border-sand-100 pt-3 text-xs leading-relaxed text-stone-700 sm:text-sm">
-            ${(Array.isArray(a.bullets) ? a.bullets : []).map(b => `
-              <li class="flex items-start gap-2">
-                <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-tealaccent-600"></span>
-                <span>${b}</span>
-              </li>
-            `).join('')}
-          </ul>
-        </article>
-      `).join('');
-    }
-
     function renderAll() {
       applySiteConfig();
       renderGanttMembersRow();
       renderGanttRows();
+      renderMapSliderLabels();
       renderItinerary();
       renderStays();
       renderActivities();
+      renderBudget();
+      if (document.getElementById('page-itinerary')?.classList.contains('active')) {
+        setTimeout(() => updateItineraryMap(currentMapSliderVal), 80);
+      }
+    }
+
+    // ============================================================
+    // INTERACTIVE ROUTE MAP (Leaflet + OpenStreetMap + OSRM Roads)
+    // ============================================================
+    let itineraryMap = null;
+    let mapMarkersLayer = null;
+    let mapRouteLayer = null;
+    let currentMapSliderVal = 12;
+    let isMapStopsExpanded = false;
+    let osrmCache = {};
+
+    function toggleMapStopsExpand() {
+      isMapStopsExpanded = !isMapStopsExpanded;
+      const chipsEl = document.getElementById('mapStopsChips');
+      const iconEl = document.getElementById('mapStopsToggleIcon');
+      if (chipsEl) {
+        chipsEl.classList.toggle('max-h-8', !isMapStopsExpanded);
+      }
+      if (iconEl) {
+        iconEl.classList.toggle('rotate-180', isMapStopsExpanded);
+      }
+    }
+
+    function updateMapStopsOverflowState() {
+      const chipsEl = document.getElementById('mapStopsChips');
+      const toggleBtn = document.getElementById('mapStopsToggleBtn');
+      const iconEl = document.getElementById('mapStopsToggleIcon');
+      if (!chipsEl || !toggleBtn) return;
+
+      chipsEl.classList.add('max-h-8');
+      const hasOverflow = chipsEl.scrollHeight > chipsEl.clientHeight + 4;
+
+      if (hasOverflow) {
+        toggleBtn.classList.remove('hidden');
+        toggleBtn.classList.add('inline-flex');
+        if (isMapStopsExpanded) {
+          chipsEl.classList.remove('max-h-8');
+        }
+        if (iconEl) {
+          iconEl.classList.toggle('rotate-180', isMapStopsExpanded);
+        }
+      } else {
+        toggleBtn.classList.add('hidden');
+        toggleBtn.classList.remove('inline-flex');
+        isMapStopsExpanded = false;
+        if (iconEl) {
+          iconEl.classList.remove('rotate-180');
+        }
+      }
+    }
+
+    // Coordinates for all Sabah 2027 itinerary places
+    const SABAH_COORDS = [
+      { keys: ['kkia', 'bki', 'airport'], name: 'KKIA (BKI)', lat: 5.9372, lng: 116.0512, mode: 'road' },
+      { keys: ['kk city centre', 'api-api', 'gaya street', 'yee fung', 'foo phing', 'sin kee', 'port view', 'welcome seafood', 'filipino handicraft', 'signal hill'], name: 'KK City Centre', lat: 5.9804, lng: 116.0735, mode: 'road' },
+      { keys: ['imago', 'm14'], name: 'Imago Loft D', lat: 5.9668, lng: 116.0665, mode: 'road' },
+      { keys: ['urban retreat', 'sutera avenue', 'hfd'], name: 'Urban retreat @ Sutera Avenue', lat: 5.9668, lng: 116.0665, mode: 'road' },
+      { keys: ['tanjung aru'], name: 'Tanjung Aru Beach', lat: 5.9481, lng: 116.0461, mode: 'road' },
+      { keys: ['sabah state museum'], name: 'Sabah State Museum', lat: 5.9610, lng: 116.0725, mode: 'road' },
+      { keys: ['pekan nabalu', ' nabalu'], name: 'Pekan Nabalu', lat: 6.0005, lng: 116.4342, mode: 'road' },
+      { keys: ['konunukan', 'bundu tuhan'], name: 'Konunukan Gardenstay', lat: 6.0086, lng: 116.5290, mode: 'road' },
+      { keys: ['kinabalu park'], name: 'Kinabalu Park HQ', lat: 6.0044, lng: 116.5419, mode: 'road' },
+      { keys: ['timpohon'], name: 'Timpohon Gate', lat: 6.0289, lng: 116.5476, mode: 'road' },
+      { keys: ['layang-layang', 'layang layang'], name: 'Layang-Layang Basecamp', lat: 6.0485, lng: 116.5625, mode: 'trail' },
+      { keys: ['panalaban', 'laban rata'], name: 'Panalaban Base Camp', lat: 6.0586, lng: 116.5656, mode: 'trail' },
+      { keys: ["low's peak", 'low’s peak', 'summit'], name: "Low's Peak (4,095m)", lat: 6.0750, lng: 116.5586, mode: 'trail' },
+      { keys: ['desa dairy', 'desa farm'], name: 'Desa Dairy Farm', lat: 6.0121, lng: 116.5973, mode: 'road' },
+      { keys: ['sosodikon'], name: 'Sosodikon Hill', lat: 5.9994, lng: 116.6054, mode: 'road' },
+      { keys: ['poring'], name: 'Poring Hot Spring', lat: 6.0472, lng: 116.7044, mode: 'road' },
+      { keys: ['alawa', 'kundasang'], name: "Alawa D' Kundasang", lat: 5.9862, lng: 116.5821, mode: 'road' },
+      { keys: ['polumpung', 'melangkap'], name: 'Polumpung Melangkap', lat: 6.1369, lng: 116.4697, mode: 'road' },
+      { keys: ['kokol', 'mamahill'], name: 'Kokol MamaHill', lat: 5.9926, lng: 116.2124, mode: 'road' },
+      { keys: ['mari mari'], name: 'Mari Mari Cultural Village', lat: 5.9810, lng: 116.2116, mode: 'road' },
+      { keys: ['mengalum'], name: 'Mengalum Island', lat: 6.2016, lng: 115.5913, mode: 'boat' }
+    ];
+
+    function matchPlaceCoord(text) {
+      const lower = String(text || '').toLowerCase();
+      for (const p of SABAH_COORDS) {
+        if (p.keys.some(k => lower.includes(k))) return p;
+      }
+      return null;
+    }
+
+    function extractStopsForDay(dayObj) {
+      const stops = [];
+      const addStop = (place) => {
+        if (!place) return;
+        const last = stops[stops.length - 1];
+        if (!last || last.name !== place.name) stops.push(place);
+      };
+
+      const { startStay, endStay } = getDayStayBounds(dayObj.id);
+      let stayCount = 0;
+
+      const sessions = ['morning', 'afternoon', 'night'];
+      sessions.forEach(sess => {
+        const pts = itineraryPointsData.filter(p => {
+          if (p.dayId !== dayObj.id || p.session !== sess) return false;
+          const g = String(p.groups || '').trim().toUpperCase();
+          if (!g) return true;
+          return g.split(',').map(x => x.trim()).includes(selectedGroup);
+        });
+
+        const sourceTexts = pts.length > 0 ? pts.map(p => p.text) : [dayObj[sess] || ''];
+        sourceTexts.forEach(txt => {
+          const bracketMatches = String(txt).match(/\[([^\]]+)\]/g) || [];
+          if (bracketMatches.length > 0) {
+            bracketMatches.forEach(bm => {
+              const token = bm.slice(1, -1).trim().toLowerCase();
+              if (token === 'startstay') {
+                const resolved = startStay || endStay;
+                if (resolved) addStop(matchPlaceCoord(resolved.name));
+              } else if (token === 'endstay') {
+                const resolved = endStay || startStay;
+                if (resolved) addStop(matchPlaceCoord(resolved.name));
+              } else if (token === 'stay') {
+                const resolved = stayCount === 0 ? (startStay || endStay) : (endStay || startStay);
+                stayCount += 1;
+                if (resolved) addStop(matchPlaceCoord(resolved.name));
+              } else {
+                addStop(matchPlaceCoord(bm));
+              }
+            });
+          } else {
+            addStop(matchPlaceCoord(txt));
+          }
+        });
+      });
+
+      return stops;
+    }
+
+    function updateMapSliderFades() {
+      const wrap = document.getElementById('mapSliderScrollWrap');
+      const fadeL = document.getElementById('mapSliderFadeLeft');
+      const fadeR = document.getElementById('mapSliderFadeRight');
+      if (!wrap || !fadeL || !fadeR) return;
+      const maxScroll = wrap.scrollWidth - wrap.clientWidth;
+      fadeL.style.opacity = wrap.scrollLeft > 4 ? '1' : '0';
+      fadeR.style.opacity = maxScroll > 4 && wrap.scrollLeft < maxScroll - 4 ? '1' : '0';
+    }
+
+    function scrollMapSliderToDay(dayNum) {
+      const wrap = document.getElementById('mapSliderScrollWrap');
+      const btn = wrap ? wrap.querySelector(`[data-map-day="${dayNum}"]`) : null;
+      if (!wrap || !btn) return;
+      // Offset the target slightly left so the next 2–3 upcoming dates stay visible on the right
+      const targetLeft = Math.max(0, btn.offsetLeft - Math.max(24, wrap.clientWidth * 0.28));
+      wrap.scrollTo({ left: targetLeft, behavior: 'smooth' });
+      setTimeout(updateMapSliderFades, 260);
+    }
+
+    function renderMapSliderLabels() {
+      const container = document.getElementById('mapSliderLabels');
+      const allBtn = document.getElementById('mapAllBtn');
+      const cfg = GROUP_CONFIG[selectedGroup];
+      if (allBtn) {
+        const isAll = currentMapSliderVal >= 12;
+        allBtn.className = isAll
+          ? 'shrink-0 rounded-xl border-2 border-tealaccent-600 bg-tealaccent-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-sm transition'
+          : 'shrink-0 rounded-xl border border-sand-200 bg-white px-3.5 py-2 text-xs font-extrabold text-tealaccent-700 shadow-xs transition hover:border-tealaccent-600 hover:bg-tealaccent-50';
+      }
+      if (!container) return;
+
+      // Filter slider buttons strictly to the active group's days (e.g. D4–D11 for Group D)
+      const activeDayEntries = daysData
+        .map((d, idx) => ({ d, dayNum: idx + 1 }))
+        .filter(({ d }) => cfg.activeDayIds.includes(d.id));
+
+      container.innerHTML = activeDayEntries.map(({ d, dayNum }) => {
+        const isActive = currentMapSliderVal === dayNum;
+        const shortDate = formatShortDate(d.date);
+        const cls = isActive
+          ? 'shrink-0 flex h-10 w-10 sm:h-11 sm:w-11 flex-col items-center justify-center rounded-full bg-tealaccent-600 text-[10px] font-extrabold leading-none text-white shadow-md ring-2 ring-tealaccent-200 transition'
+          : 'shrink-0 flex h-9 w-9 sm:h-10 sm:w-10 flex-col items-center justify-center rounded-full bg-white text-[10px] font-bold leading-none text-stone-600 ring-1 ring-sand-300 shadow-xs transition hover:bg-tealaccent-50 hover:text-tealaccent-800 hover:ring-tealaccent-400';
+        return `<button type="button" data-map-day="${dayNum}" onclick="setMapDay(${dayNum})" title="Day ${dayNum} (${shortDate})" class="${cls}"><span>D${dayNum}</span><span class="block text-[7px] font-semibold leading-none opacity-85 mt-0.5">${shortDate}</span></button>`;
+      }).join('');
+
+      requestAnimationFrame(updateMapSliderFades);
+    }
+
+    function setMapDay(dayNum) {
+      currentMapSliderVal = Number(dayNum) || 1;
+      renderMapSliderLabels();
+      scrollMapSliderToDay(currentMapSliderVal);
+      renderItinerary();
+      updateItineraryMap(currentMapSliderVal);
+    }
+
+    function handleMapAllClick() {
+      currentMapSliderVal = 12;
+      renderMapSliderLabels();
+      renderItinerary();
+      updateItineraryMap(12);
+    }
+
+    function handleMapSliderChange(val) {
+      currentMapSliderVal = Number(val) || 1;
+      renderMapSliderLabels();
+      renderItinerary();
+      updateItineraryMap(currentMapSliderVal);
+    }
+
+    function selectGroup(groupKey) {
+      if (!GROUP_CONFIG[groupKey]) return;
+      selectedGroup = groupKey;
+      expandedInactiveDays.clear();
+
+      // Default the slider to the group's first active day if current day isn't in this group
+      const cfg = GROUP_CONFIG[groupKey];
+      const currentDayObj = currentMapSliderVal < 12 ? daysData[currentMapSliderVal - 1] : null;
+      if (currentMapSliderVal < 12 && (!currentDayObj || !cfg.activeDayIds.includes(currentDayObj.id))) {
+        const firstIdx = daysData.findIndex(d => d.id === cfg.activeDayIds[0]);
+        currentMapSliderVal = firstIdx >= 0 ? firstIdx + 1 : 1;
+      }
+
+      document.querySelectorAll('[data-group-header]').forEach(el => {
+        el.classList.toggle('group-selected', el.dataset.groupHeader === groupKey);
+      });
+      document.querySelectorAll('[data-group-bar]').forEach(el => {
+        const isSelected = el.dataset.groupBar === groupKey;
+        el.classList.toggle('group-selected', isSelected);
+        el.classList.toggle('group-dimmed', !isSelected);
+      });
+
+      const labelEl = document.getElementById('overviewSelectedGroupLabel');
+      if (labelEl) labelEl.textContent = GROUP_CONFIG[groupKey].label;
+
+      renderMapSliderLabels();
+      renderItinerary();
+      renderStays();
+      renderActivities();
+      renderBudget();
+    }
+
+    async function drawRouteSegment(from, to) {
+      if (!mapRouteLayer) return;
+      const isNonRoad = from.mode !== 'road' || to.mode !== 'road';
+      if (isNonRoad) {
+        L.polyline([[from.lat, from.lng], [to.lat, to.lng]], {
+          color: to.mode === 'boat' || from.mode === 'boat' ? '#0284c7' : '#d97706',
+          weight: 3.5,
+          opacity: 0.85,
+          dashArray: '6, 8'
+        }).addTo(mapRouteLayer);
+        return 'mixed';
+      }
+
+      const cacheKey = `${from.lat},${from.lng}|${to.lat},${to.lng}`;
+      if (osrmCache[cacheKey]) {
+        L.polyline(osrmCache[cacheKey], { color: '#0f766e', weight: 4, opacity: 0.88 }).addTo(mapRouteLayer);
+        return 'road';
+      }
+
+      try {
+        const url = `https://router.project-osrm.org/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('OSRM failed');
+        const data = await res.json();
+        const coords = data?.routes?.[0]?.geometry?.coordinates;
+        if (Array.isArray(coords) && coords.length > 0) {
+          const latlngs = coords.map(c => [c[1], c[0]]);
+          osrmCache[cacheKey] = latlngs;
+          L.polyline(latlngs, { color: '#0f766e', weight: 4, opacity: 0.88 }).addTo(mapRouteLayer);
+          return 'road';
+        }
+      } catch (e) {}
+
+      // Fallback straight dashed line if OSRM is unavailable
+      L.polyline([[from.lat, from.lng], [to.lat, to.lng]], {
+        color: '#0f766e',
+        weight: 3,
+        opacity: 0.65,
+        dashArray: '5, 6'
+      }).addTo(mapRouteLayer);
+      return 'direct';
+    }
+
+    function initItineraryMap() {
+      const mapEl = document.getElementById('itineraryMap');
+      if (!mapEl || typeof L === 'undefined') return;
+      if (itineraryMap) return;
+
+      itineraryMap = L.map('itineraryMap', {
+        zoomControl: true,
+        scrollWheelZoom: false
+      }).setView([6.01, 116.35], 10);
+
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 19
+      }).addTo(itineraryMap);
+
+      mapRouteLayer = L.layerGroup().addTo(itineraryMap);
+      mapMarkersLayer = L.layerGroup().addTo(itineraryMap);
+    }
+
+    async function updateItineraryMap(sliderVal) {
+      initItineraryMap();
+      if (!itineraryMap || !mapMarkersLayer || !mapRouteLayer) return;
+
+      mapMarkersLayer.clearLayers();
+      mapRouteLayer.clearLayers();
+
+      const labelEl = document.getElementById('mapCurrentLabel');
+      const statusEl = document.getElementById('mapStatusBadge');
+      const chipsEl = document.getElementById('mapStopsChips');
+
+      let stops = [];
+      if (sliderVal >= 12) {
+        if (labelEl) labelEl.textContent = `All Days (Group ${selectedGroup}) · Full Sabah Route`;
+        const cfg = GROUP_CONFIG[selectedGroup];
+        daysData.forEach(d => {
+          if (!cfg.activeDayIds.includes(d.id)) return;
+          extractStopsForDay(d).forEach(s => {
+            const last = stops[stops.length - 1];
+            if (!last || last.name !== s.name) stops.push(s);
+          });
+        });
+      } else {
+        const dayObj = daysData[sliderVal - 1] || daysData[0];
+        if (dayObj) {
+          if (labelEl) labelEl.textContent = `Day ${dayObj.day} · ${formatShortDate(dayObj.date)} — ${dayObj.title}`;
+          stops = extractStopsForDay(dayObj);
+        }
+      }
+
+      if (stops.length === 0) {
+        if (statusEl) statusEl.textContent = 'No stops pinned';
+        if (chipsEl) chipsEl.innerHTML = '';
+        return;
+      }
+
+      const bounds = [];
+      let pinNumber = 0;
+      const nonHomeStops = [];
+
+      // For single-day view, prepend previous night's accommodation and append tonight's accommodation
+      // (except on the group's first day and last day)
+      const cfg = GROUP_CONFIG[selectedGroup];
+      const activeDayIds = cfg.activeDayIds || [];
+      let displayStops = [];
+
+      if (sliderVal >= 12) {
+        displayStops = stops.map(s => ({ ...s, isHome: false }));
+      } else {
+        const dayIdx = sliderVal - 1;
+        const dayObj = daysData[dayIdx] || daysData[0];
+        const prevDayObj = dayIdx > 0 ? daysData[dayIdx - 1] : null;
+        const { startStay: prevMatchedStay, endStay: currMatchedStay, isFirstActiveDay, isLastActiveDay } = getDayStayBounds(dayObj.id);
+
+        const startStay = prevMatchedStay
+          ? (matchPlaceCoord(prevMatchedStay.name) || (prevDayObj ? matchPlaceCoord(prevDayObj.overnight) : null))
+          : ((!isFirstActiveDay && prevDayObj) ? matchPlaceCoord(prevDayObj.overnight) : null);
+        const endStay = currMatchedStay
+          ? (matchPlaceCoord(currMatchedStay.name) || matchPlaceCoord(dayObj.overnight))
+          : (!isLastActiveDay ? matchPlaceCoord(dayObj.overnight) : null);
+
+        if (startStay) {
+          displayStops.push({ ...startStay, isHome: true });
+        }
+
+        stops.forEach(s => {
+          const isStartStayMatch = startStay && s.name === startStay.name;
+          const isEndStayMatch = endStay && s.name === endStay.name;
+          if (isStartStayMatch || isEndStayMatch) {
+            const last = displayStops[displayStops.length - 1];
+            if (!last || last.name !== s.name) {
+              displayStops.push({ ...s, isHome: true });
+            }
+          } else {
+            const last = displayStops[displayStops.length - 1];
+            if (!last || last.name !== s.name) {
+              displayStops.push({ ...s, isHome: false });
+            }
+          }
+        });
+
+        if (endStay) {
+          const last = displayStops[displayStops.length - 1];
+          if (!last || last.name !== endStay.name) {
+            displayStops.push({ ...endStay, isHome: true });
+          } else {
+            last.isHome = true;
+          }
+        }
+      }
+
+      const homeSvg = `<svg style="width:14px;height:14px" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20h14V9.5M9 20v-5h6v5"/></svg>`;
+
+      displayStops.forEach((s) => {
+        bounds.push([s.lat, s.lng]);
+        let icon;
+        let popupTitle;
+        if (s.isHome) {
+          icon = L.divIcon({
+            className: '',
+            html: `<div class="map-pin-home">${homeSvg}</div>`,
+            iconSize: [28, 28],
+            iconAnchor: [14, 14]
+          });
+          popupTitle = `Stay: ${s.name}`;
+        } else {
+          pinNumber += 1;
+          nonHomeStops.push({ ...s, num: pinNumber });
+          icon = L.divIcon({
+            className: '',
+            html: `<div class="map-pin-badge">${pinNumber}</div>`,
+            iconSize: [26, 26],
+            iconAnchor: [13, 13]
+          });
+          popupTitle = `${pinNumber}. ${s.name}`;
+        }
+        const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name + ' Sabah')}`;
+        L.marker([s.lat, s.lng], { icon })
+          .bindPopup(`<div style="font-family:Inter,sans-serif;min-width:140px"><strong style="color:#122e22">${popupTitle}</strong><br/><a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="color:#0f766e;font-weight:700;font-size:12px;text-decoration:underline">Open in Google Maps ↗</a></div>`)
+          .addTo(mapMarkersLayer);
+      });
+
+      if (chipsEl) {
+        chipsEl.innerHTML = nonHomeStops.map((s) =>
+          `<button type="button" onclick="if(itineraryMap){itineraryMap.setView([${s.lat},${s.lng}],13);}" class="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-forest-900 ring-1 ring-sand-200 transition hover:border-tealaccent-600 hover:bg-tealaccent-50">
+            <span class="flex h-4 w-4 items-center justify-center rounded-full bg-tealaccent-600 text-[9px] text-white">${s.num}</span>
+            <span>${s.name}</span>
+          </button>`
+        ).join('');
+        isMapStopsExpanded = false;
+        requestAnimationFrame(updateMapStopsOverflowState);
+      }
+
+      if (bounds.length === 1) {
+        itineraryMap.setView(bounds[0], 13);
+      } else {
+        itineraryMap.fitBounds(bounds, { padding: [36, 36], maxZoom: 13 });
+      }
+
+      if (displayStops.length > 1) {
+        if (statusEl) statusEl.textContent = 'Routing...';
+        let hasMixed = false;
+        for (let i = 0; i < displayStops.length - 1; i++) {
+          const type = await drawRouteSegment(displayStops[i], displayStops[i + 1]);
+          if (type === 'mixed') hasMixed = true;
+        }
+        if (statusEl) statusEl.textContent = hasMixed ? 'Road + Trail/Boat' : 'Actual road route';
+
+        // Re-fit bounds to include the full drawn road geometry (prevents cropping curved roads)
+        const fullBounds = L.latLngBounds(bounds);
+        mapRouteLayer.eachLayer(layer => {
+          if (typeof layer.getBounds === 'function') {
+            fullBounds.extend(layer.getBounds());
+          }
+        });
+        if (fullBounds.isValid()) {
+          itineraryMap.fitBounds(fullBounds, { padding: [48, 48], maxZoom: 13 });
+        }
+      } else {
+        if (statusEl) statusEl.textContent = '1 stop pinned';
+      }
     }
 
     // ============================================================
@@ -1325,8 +2480,39 @@
         if (Array.isArray(payload.itinerary) && payload.itinerary.length > 0) {
           daysData = payload.itinerary;
         }
+        if (Array.isArray(payload.itineraryPoints)) {
+          itineraryPointsData = payload.itineraryPoints;
+        }
         if (Array.isArray(payload.stays) && payload.stays.length > 0) {
-          staysData = payload.stays;
+          const fallbackStays = staysData;
+          staysData = payload.stays.map(s => {
+            const fb = fallbackStays.find(f => f.id === s.id) || {};
+            const generatedDates = (s.startDate && s.endDate)
+              ? generateStayDates(s.startDate, s.endDate)
+              : ((Array.isArray(s.dates) && s.dates.length > 0) ? s.dates : (fb.dates || []));
+            const hasSheetOptions = Array.isArray(s.options) && s.options.length > 0;
+            const hasNewTotal = Number(s.totalCost || 0) > 0;
+            const hasRoomOrRemark = Boolean(s.roomType || s.remarks || s.remark);
+            const builtOptions = hasSheetOptions
+              ? s.options
+              : ((hasNewTotal || hasRoomOrRemark)
+                  ? [{
+                      tag: '',
+                      title: s.roomType || s.remarks || s.remark || fb.name || 'Standard Stay',
+                      sub: s.roomType ? (s.remarks || s.remark || '') : '',
+                      totalCost: Number(s.totalCost) || 0,
+                      maxCapacity: Number(s.maxCapacity) || 0,
+                      price: '',
+                      cost: 0
+                    }]
+                  : (fb.options || []));
+            return {
+              ...fb,
+              ...s,
+              dates: generatedDates,
+              options: builtOptions
+            };
+          });
           initDefaultStayOptions();
         }
         if (Array.isArray(payload.activities) && payload.activities.length > 0) {
@@ -1338,19 +2524,39 @@
             if (m.stayChoices && typeof m.stayChoices === 'object') {
               parsedChoices = m.stayChoices;
             } else if (typeof m.stayChoices === 'string' && m.stayChoices.trim()) {
-              try { parsedChoices = JSON.parse(m.stayChoices); } catch (e) {}
+              try {
+                parsedChoices = JSON.parse(m.stayChoices);
+              } catch (e) {
+                parsedChoices = {};
+              }
             }
-            return { ...m, stayChoices: parsedChoices };
+            return {
+              ...m,
+              stayChoices: parsedChoices
+            };
           });
 
-          // Hydrate the logged-in member's saved stay option choices
+          // Hydrate the logged-in member's saved stay option choices & air ticket price
           const savedName = localStorage.getItem(LS_KEYS.name) || '';
           if (savedName) {
             const me = membersData.find(
               m => String(m.name || '').trim().toLowerCase() === savedName.trim().toLowerCase()
             );
             if (me && me.stayChoices && typeof me.stayChoices === 'object') {
-              selectedStayOptions = { ...selectedStayOptions, ...me.stayChoices };
+              const normalizedChoices = {};
+              Object.keys(me.stayChoices).forEach(k => {
+                const val = Number(me.stayChoices[k]);
+                if (!isNaN(val)) normalizedChoices[k] = val;
+              });
+              selectedStayOptions = { ...selectedStayOptions, ...normalizedChoices };
+            }
+            if (me && me.airTicket !== undefined && me.airTicket !== null && String(me.airTicket).trim() !== '') {
+              const cleanedAir = String(me.airTicket).replace(/[^\d.-]/g, '').trim();
+              const parsedAir = cleanedAir !== '' ? Number(cleanedAir) : NaN;
+              if (!isNaN(parsedAir)) {
+                userAirTicketPrice = parsedAir;
+                localStorage.setItem(LS_KEYS.airTicket, String(parsedAir));
+              }
             }
           }
         }
@@ -1383,6 +2589,14 @@
       });
 
       if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (tabName === 'itinerary') {
+        setTimeout(() => {
+          initItineraryMap();
+          if (itineraryMap) itineraryMap.invalidateSize();
+          updateItineraryMap(currentMapSliderVal);
+        }, 120);
+      }
     }
 
     function goToActivity(activityId) {
@@ -1430,10 +2644,7 @@
       document.getElementById('modalDayLocation').textContent = locationText;
       const stayWrap = document.getElementById('modalDayStayWrap');
       if (stayId && stayName) {
-        stayWrap.innerHTML = `<button type="button" onclick="closeDayModal(); goToStay('${stayId}')" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-tealaccent-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-tealaccent-700">
-          <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20h14V9.5M9 20v-5h6v5"/></svg>
-          <span>${stayName} →</span>
-        </button>`;
+        stayWrap.innerHTML = `<p class="text-xs font-semibold text-stone-600">Overnight: ${stayName}</p>`;
       } else {
         stayWrap.innerHTML = `<p class="text-xs font-medium text-stone-500">Flight home (no overnight stay)</p>`;
       }
@@ -1454,7 +2665,8 @@
     const LS_KEYS = {
       passcode: 'sabah2027_verified_passcode',
       name: 'sabah2027_member_name',
-      group: 'sabah2027_member_group'
+      group: 'sabah2027_member_group',
+      airTicket: 'sabah2027_air_ticket'
     };
 
     const LANDING_GROUP_OPTIONS = [
@@ -1484,25 +2696,6 @@
             group: groupKey,
             itinerary: GROUP_CONFIG[groupKey] ? GROUP_CONFIG[groupKey].label : groupKey,
             stayChoices: JSON.stringify(selectedStayOptions || {}),
-            updatedAt: new Date().toISOString()
-          })
-        }).catch(() => {});
-      } catch (e) {}
-    }
-
-    function syncStayChoicesToGoogleSheet(name, choicesObj) {
-      if (!GOOGLE_SHEET_WEBHOOK_URL) return;
-      const savedGroup = localStorage.getItem(LS_KEYS.group) || selectedGroup;
-      try {
-        fetch(GOOGLE_SHEET_WEBHOOK_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name,
-            group: savedGroup,
-            itinerary: GROUP_CONFIG[savedGroup] ? GROUP_CONFIG[savedGroup].label : savedGroup,
-            stayChoices: JSON.stringify(choicesObj || {}),
             updatedAt: new Date().toISOString()
           })
         }).catch(() => {});
@@ -1699,6 +2892,10 @@
     document.getElementById('passcodeInput').addEventListener('keydown', e => { if (e.key === 'Enter') verifyPasscode(); });
 
     function initLanding() {
+      const savedAir = localStorage.getItem(LS_KEYS.airTicket);
+      if (savedAir !== null && savedAir !== '' && !isNaN(Number(savedAir))) {
+        userAirTicketPrice = Number(savedAir);
+      }
       const verifiedCode = localStorage.getItem(LS_KEYS.passcode);
       const savedName = localStorage.getItem(LS_KEYS.name);
       const savedGroup = localStorage.getItem(LS_KEYS.group);
